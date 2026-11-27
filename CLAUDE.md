@@ -56,6 +56,7 @@ O design v1 (impressora, carimbos amplificar/ocultar, alavanca, 14 vizinhos, 3 d
 - Ferramentas: o projeto tem as ferramentas de IA do Unity e um servidor Unity MCP. Usar o MCP para criar cenas, objetos, componentes, ler a consola e correr o Play Mode. Verificar sempre a consola do Unity por erros depois de alterar scripts, e corrigir antes de avançar.
 - Verificar o trabalho: depois de cada marco, compilar, correr os testes, entrar em Play Mode e confirmar o comportamento. Tirar uma captura da Game View quando o marco for visual.
 - Antes de decidir uma regra de jogo, procurar em `docs/GDD.md`. Se não estiver lá, escolher a opção mais simples coerente com os pilares e registar a decisão em `docs/DECISIONS.md` (data, decisão, motivo). Para regras de simulação (estados, utilidade, contágio) ver também `docs/PrototypeSpec.md`.
+- Quando uma decisão mudar algo que o GDD descreve (mecânica, conteúdo, números, arquitetura, âmbito), acrescentar uma linha a `docs/GDD_CHANGELOG.md` (registo face ao GDD v1 entregue, `docs/GDD_v1.pdf`). É a base para escrever o GDD v3, a versão final. Versões do GDD: v1 (entregue no 2.2, design v1), v2 (`docs/GDD.md`, em curso), v3 (entrega final).
 - Manter `docs/PROGRESS.md` e `PLAN.md` atualizados: o que está feito, o que falta, problemas conhecidos, próximo passo. Quem retomar o trabalho começa por aí.
 - Não avançar de fase sem a anterior jogável e testada com alguém. Cortar âmbito antes de cortar sistemas.
 

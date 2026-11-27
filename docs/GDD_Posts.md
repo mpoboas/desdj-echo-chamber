@@ -1,4 +1,4 @@
-# Posts de exemplo (v0.1, para validar o tom)
+# Posts do GDD v2 (para validar o tom)
 
 Formato dos posts: texto curto, como num feed real. Português de Portugal, aspas retas, sem travessões. O tom é o de uma empresa simpática e vazia: frases curtas, um humor discreto, nada de caricatura.
 

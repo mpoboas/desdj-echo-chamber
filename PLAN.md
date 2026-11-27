@@ -1,12 +1,12 @@
 # Plano: redesign v2 (Central de Feeds)
 
-Fonte de design: `docs/GDD.md` (v0.2) e `docs/GDD_Posts.md`. Antes de qualquer trabalho, ler ambos.
+Fonte de design: `docs/GDD.md` (GDD v2) e `docs/GDD_Posts.md`. Antes de qualquer trabalho, ler ambos.
 Regra: um sistema novo por dia de jogo; nada de código sem passar pela fase anterior jogável.
 
 ## Fase 0: Design (feito)
 
 - [x] Diagnóstico do protótipo v1 (jogo ilegível, sem objetivo, "aprovar tudo" ganha)
-- [x] GDD v0.2 com mecânica "dar um post a um vizinho" e Central de Feeds
+- [x] GDD v2 com mecânica "dar um post a um vizinho" e Central de Feeds
 - [x] 39 posts de exemplo com papéis (base, armadilha, ponte, pista, ruído)
 - [x] Documentação atualizada (CLAUDE.md, DECISIONS.md, PROGRESS.md, banners nos docs legados)
 
@@ -50,6 +50,20 @@ Objetivo: provar que o loop "dar post a alguém, ver a reação" é legível e a
 - [ ] Áudio
 - [ ] Calibração dos dias (metas, duração, nº de posts de fundo)
 - [ ] Build e documentação final
+
+## IA dos vizinhos com Unity Behavior (branch `ai`, 2026-11-27)
+
+Objetivo: o Unity Behavior orquestra o ciclo de cada vizinho (esperar, reagir a um post, decidir, caminhar); a decisão e o contágio ficam em Simulation (C# puro). Ver `docs/AI.md`.
+
+- [x] Commit "Dev menu" no `revamp` e branch `ai`
+- [x] Instalar `com.unity.behavior` 1.0.16 (versão recomendada pelo editor 6000.6.1f1)
+- [x] `NeighbourRoutine` em Simulation (ciclo extraído do `GameSimulation`, modo interno e externo)
+- [x] Nós do Unity Behavior (`Scripts/Game/Behavior`) e driver que os corre por ordem
+- [x] Graph `NeighbourBehavior.asset` gerado por menu
+- [x] Cena de verificação `AiSandbox.unity` (rua + vizinhos, gerada por menu)
+- [x] Testes novos (rotina, equivalência interno/externo)
+- [x] Verificação: consola, testes EditMode, Play Mode com captura
+- [x] `docs/AI.md`, DECISIONS, PROGRESS
 
 ## Notas
 

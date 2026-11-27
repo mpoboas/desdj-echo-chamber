@@ -1,5 +1,15 @@
 # Progress
 
+## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)
+
+- **Docs (2026-11-27):** GDD v1 entregue recuperado do `first-prototype` como `docs/GDD_v1.pdf`; versões do GDD passam a ser v1, v2 (`docs/GDD.md`) e v3 (final). Novo `docs/GDD_CHANGELOG.md` com tudo o que mudou face ao v1. Removidos 6 docs que só serviam o v1 (lista em `docs/DECISIONS.md`). README reescrito para o v2.
+
+- **Feito:** `com.unity.behavior` 1.0.16 instalado. O ciclo de cada vizinho saiu do `GameSimulation` para `Simulation/NeighbourRoutine.cs` (C# puro). Um behavior graph (`Data/AI/NeighbourBehavior.asset`, gerado pelo menu `Echo Chamber/AI/Build Neighbour Behavior Graph`) orquestra o ciclo: andar, reagir a um post (encurta a espera), decidir pelo `UtilityBrain`, esperar. Os nós ficam em `Scripts/Game/Behavior/` e só chamam a simulação. O movimento continua no `NavMeshAgent` do `NeighbourAgent`. Explicação para o professor em `docs/AI.md`; decisões em `docs/DECISIONS.md` (2026-11-27).
+- **Verificado:** compilação sem erros nem avisos novos; 122 testes EditMode a passar (105 antigos + 17 novos em `NeighbourRoutineTests` e `NeighbourGraphAssetTests`); o mesmo SHA1 de 12 corridas headless e de 3000 passos antes e depois da refatoração (comportamento igual); Play Mode na cena `AiSandbox.unity` com os 14 vizinhos a andar no NavMesh, 184 decisões pelo graph e 61 esperas encurtadas por posts em 3 dias de jogo (também com `timeScale` 5), consola sem entradas. Captura: `docs/screenshots/ai_sandbox_playmode.png`.
+- **Por fazer:** a `Game.unity` v2 ainda não tem rua nem vizinhos. Quando a Fase 2 trouxer a rua (estores ao dia 3), o builder da cena tem de chamar `StreetBuilder.Build`, `NeighbourBehaviorSetup.Attach(street.agents, NeighbourGraphBuilder.Build())` e pôr um `NeighbourBehaviorDriver` no `GameManager`. Não foi feito para não mexer no `GameSceneBuilder` (branch `improve`).
+- **Ficheiros partilhados alterados:** nenhum dos builders (`GameSceneBuilder`, `RoomV2Builder`) nem da UI. Alterados: `Scripts/EchoChamber.Game.asmdef` (referência a `Unity.Behavior`), `Packages/manifest.json` e `packages-lock.json` (novo pacote), `Simulation/GameSimulation.cs`, `Neighbour.cs`, `PostDelivery.cs`.
+- **Conhecido:** o construtor do graph usa a API de autoria `internal` do pacote (exposta só a `Assembly-CSharp-Editor`, por isso vive em `Assets/_Project/Behavior/Editor/`); pode partir numa versão futura do pacote. Editar o graph à mão e voltar a gerá-lo perde as alterações. No Play Mode a decisão pode atrasar até um frame em relação ao modo headless. Aviso antigo por resolver: `FeedGameController.pendingFocus` não usado (ficheiro de UI, não mexido).
+
 ## ATUAL (2026-11-08): redesign v2, Fase 1 quase fechada
 
 Estado: o **dia 1 joga-se de ponta a ponta** em `Assets/_Project/Scenes/Game.unity`. Falta o playtest com alguém externo. Nada da Fase 2 foi feito.
@@ -11,7 +21,7 @@ Estado: o **dia 1 joga-se de ponta a ponta** em `Assets/_Project/Scenes/Game.uni
 - **Decisões:** `docs/DECISIONS.md`, entradas de 2026-11-08 (pivot, LCD, decisões da Fase 1). Plano: `PLAN.md`.
 - **Referência visual:** `docs/prototypes/*.html` (só layout e animações, não fazem parte do jogo).
 
-Tudo o que se segue é o histórico do v1 e **não descreve o jogo atual**.
+Tudo o que se segue é o histórico do v1 e **não descreve o jogo atual**. Os ficheiros que este histórico cita (`docs/BALANCE.md`, `docs/PROPOSAL_*.md`, `docs/DRAFT_DilemmaPosts.md`, `docs/UnityPortPlan.md`, `docs/PROMPT_ClaudeCode.md`) foram removidos a 2026-11-27 e podem ser recuperados do git (commit `d8b14ca`). O `docs/BALANCE.md` pode ser gerado de novo pelo menu `Echo Chamber/Write Balance Report`.
 
 ---
 
