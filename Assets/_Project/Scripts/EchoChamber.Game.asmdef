@@ -7,7 +7,8 @@
         "Unity.TextMeshPro",
         "Unity.AI.Navigation",
         "Unity.Cinemachine",
-        "Unity.ugui"
+        "Unity.ugui",
+        "Unity.Behavior"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

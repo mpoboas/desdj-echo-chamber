@@ -23,6 +23,8 @@ namespace EchoChamber
         public readonly WorldRouter Router;
         public readonly PostPicker Picker;
         public readonly PostDelivery Deliverer;
+        /// <summary>Life cycle of each neighbour (walk, wait, react to a post, decide). See NeighbourRoutine.</summary>
+        public readonly NeighbourRoutine Routine;
 
         // Flow state
         public GamePhase Phase = GamePhase.Intro;
@@ -81,6 +83,7 @@ namespace EchoChamber
             Router = new WorldRouter(tuning, content, rng);
             Picker = new PostPicker(tuning, content, rng);
             Deliverer = new PostDelivery(tuning, rng);
+            Routine = new NeighbourRoutine(this);
             RevenueByDay = new int[tuning.daysCount];
             for (int i = 0; i < Weights.Length; i++) Weights[i] = tuning.mixerDefault;
             SpawnNeighbours();
@@ -430,92 +433,11 @@ namespace EchoChamber
                     if (n.Reaction != null && n.Reaction.TimeLeft > 0f) n.Reaction.TimeLeft -= dt;
                 }
 
-                if (n.Path.Count > 0)
-                {
-                    PathPoint p = n.Path[0];
-                    float dx = p.X - n.X, dy = p.Y - n.Y;
-                    float d = (float)Math.Sqrt(dx * dx + dy * dy);
-                    float sp = Tuning.walkSpeed * dt * (n.Stress > Tuning.fastStressThreshold ? Tuning.fastSpeedMultiplier : 1f);
-                    if (p.Cross && !n.Crossing)
-                    {
-                        if (!Traffic.PedGreen)
-                        {
-                            n.Waiting = true;
-                            if (n.IconTime > 0f) n.IconTime -= dt;
-                            continue;
-                        }
-                        n.Crossing = true;
-                        n.Waiting = false;
-                    }
-                    if (d <= sp)
-                    {
-                        n.X = p.X;
-                        n.Y = p.Y;
-                        n.Path.RemoveAt(0);
-                        n.Crossing = false;
-                        if (n.Path.Count == 0) Arrive(n);
-                    }
-                    else
-                    {
-                        n.X += dx / d * sp;
-                        n.Y += dy / d * sp;
-                    }
-                }
-                else
-                {
-                    n.Dwell -= dt;
-                    if (n.Dwell <= 0f) Decide(n);
-                }
+                Routine.Step(n, dt);
                 if (n.IconTime > 0f) n.IconTime -= dt;
             }
 
             if (live) Contagion.Step(Neighbours, dt);
-        }
-
-        private static PlaceId? PlaceOf(ActionKind a)
-        {
-            switch (a)
-            {
-                case ActionKind.Cafe: return PlaceId.Cafe;
-                case ActionKind.Mercearia: return PlaceId.Mercearia;
-                case ActionKind.Livraria: return PlaceId.Livraria;
-                case ActionKind.Junta: return PlaceId.Junta;
-                case ActionKind.Praca: return PlaceId.Praca;
-                default: return null;
-            }
-        }
-
-        private void Decide(Neighbour n)
-        {
-            ActionKind a = Brain.Choose(n, MakeBrainContext());
-            n.Action = a;
-            if (a == ActionKind.Ecra)
-            {
-                n.Dwell = Rng.Range(Tuning.dwellEcra);
-                return;
-            }
-            PlaceId key = a == ActionKind.Casa ? n.Home : PlaceOf(a).Value;
-            if (n.Place.HasValue && n.Place.Value == key)
-            {
-                n.Path.Clear();
-                n.Path.Add(Router.ZonePoint(key));
-                n.Target = key;
-                n.Place = null;
-                return;
-            }
-            Router.RouteTo(n, key);
-        }
-
-        private void Arrive(Neighbour n)
-        {
-            n.Place = n.Target;
-            n.Dwell = n.Action == ActionKind.Casa ? Rng.Range(Tuning.dwellHome) : Rng.Range(Tuning.dwellOther);
-            if (n.Action == ActionKind.Mercearia) n.Compra = Math.Max(0f, n.Compra - Tuning.mercCompraDrop);
-            if (n.Action == ActionKind.Livraria && Day >= 1 && Phase == GamePhase.Simulate)
-            {
-                Rings.Livraria = Math.Min(1f, Rings.Livraria + Tuning.livVisitRing);
-                n.Pert = SimMath.Clamp01(n.Pert + Tuning.livVisitPert);
-            }
         }
 
         // ------------------------------------------------------------------ discovery

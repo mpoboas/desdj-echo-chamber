@@ -132,7 +132,13 @@ namespace EchoChamber
                 if (kind == ReactionKind.Empatia && empL > 1f) n.LivAff = SimMath.Clamp01(n.LivAff + t.livAffReaderBonus);
                 n.IconCategory = p.category;
                 n.IconTime = t.iconDuration;
-                if (!n.IsMoving) n.Dwell = System.Math.Min(n.Dwell, rng.Range(t.dwellAfterPost));
+                if (!n.IsMoving)
+                {
+                    // The wait is cut by NeighbourRoutine.ReactToPost; the random draw stays here so the order of
+                    // draws (and every seeded run) is unchanged.
+                    float after = rng.Range(t.dwellAfterPost);
+                    n.PendingPostDwell = n.PendingPostDwell.HasValue ? System.Math.Min(n.PendingPostDwell.Value, after) : after;
+                }
             }
 
             int rev = Revenue(p, mode, d.Viewers.Count, w, adsNervous);
