@@ -47,19 +47,19 @@ namespace EchoChamber.AiEditor
             // Children run left to right (the package sorts them by X).
             NodeModel tryInOrder = Add(graph, typeof(SelectorComposite), new Vector2(0f, 140f), start);
 
-            NodeModel walking = Add(graph, typeof(SequenceComposite), new Vector2(-660f, 300f), tryInOrder);
-            Add(graph, typeof(IsWalkingAction), new Vector2(-760f, 460f), walking);
-            Add(graph, typeof(FollowRouteAction), new Vector2(-560f, 460f), walking);
+            NodeModel walking = Add(graph, typeof(SequenceComposite), new Vector2(-1000f, 300f), tryInOrder);
+            Add(graph, typeof(IsWalkingAction), new Vector2(-1180f, 480f), walking);
+            Add(graph, typeof(FollowRouteAction), new Vector2(-820f, 480f), walking);
 
-            NodeModel post = Add(graph, typeof(SequenceComposite), new Vector2(-220f, 300f), tryInOrder);
-            Add(graph, typeof(HasNewPostAction), new Vector2(-320f, 460f), post);
-            Add(graph, typeof(ReactToPostAction), new Vector2(-120f, 460f), post);
+            NodeModel post = Add(graph, typeof(SequenceComposite), new Vector2(-250f, 300f), tryInOrder);
+            Add(graph, typeof(HasNewPostAction), new Vector2(-430f, 480f), post);
+            Add(graph, typeof(ReactToPostAction), new Vector2(-70f, 480f), post);
 
-            NodeModel decide = Add(graph, typeof(SequenceComposite), new Vector2(220f, 300f), tryInOrder);
-            Add(graph, typeof(IsWaitOverAction), new Vector2(120f, 460f), decide);
-            Add(graph, typeof(ChooseNextPlaceAction), new Vector2(320f, 460f), decide);
+            NodeModel decide = Add(graph, typeof(SequenceComposite), new Vector2(500f, 300f), tryInOrder);
+            Add(graph, typeof(IsWaitOverAction), new Vector2(320f, 480f), decide);
+            Add(graph, typeof(ChooseNextPlaceAction), new Vector2(680f, 480f), decide);
 
-            Add(graph, typeof(WaitAtPlaceAction), new Vector2(660f, 300f), tryInOrder);
+            Add(graph, typeof(WaitAtPlaceAction), new Vector2(1100f, 300f), tryInOrder);
 
             BehaviorGraph runtime = graph.BuildRuntimeGraph(true);
             graph.SaveAsset();

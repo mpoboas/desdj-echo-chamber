@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 
 namespace EchoChamber.AiEditor
 {
@@ -15,6 +16,27 @@ namespace EchoChamber.AiEditor
     public static class AiSandboxBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/AiSandbox.unity";
+
+        public const string PanelSettingsPath = NeighbourGraphBuilder.Folder + "/AiDebugPanelSettings.asset";
+        private const string ThemePath = "Assets/_Project/UI/FeedTheme.tss";
+
+        /// <summary>Screen-space UI Toolkit panel for the AI demo overlay (own asset, the game's panels stay untouched).</summary>
+        private static PanelSettings EnsureDebugPanelSettings()
+        {
+            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (ps == null)
+            {
+                ps = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(ps, PanelSettingsPath);
+            }
+            ps.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            ps.referenceResolution = new Vector2Int(1920, 1080);
+            ps.match = 1f;
+            ps.sortingOrder = 20;
+            EditorUtility.SetDirty(ps);
+            return ps;
+        }
 
         [MenuItem("Echo Chamber/AI/Build AI Sandbox Scene")]
         public static void Build()
@@ -37,6 +59,12 @@ namespace EchoChamber.AiEditor
             gm.tuning = tuning;
             host.AddComponent<NeighbourBehaviorDriver>();
             host.AddComponent<AiSandboxDirector>();
+            var overlay = host.AddComponent<AiDebugOverlay>();
+            var uiGo = new GameObject("AiDebugUI");
+            uiGo.transform.SetParent(host.transform, false);
+            var doc = uiGo.AddComponent<UIDocument>();
+            doc.panelSettings = EnsureDebugPanelSettings();
+            overlay.document = doc;
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
