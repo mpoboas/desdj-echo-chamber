@@ -2,6 +2,7 @@
 
 ## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)
 
+- **Painel de demonstração (2026-11-27):** a `AiSandbox.unity` mostra a IA de forma visual (`AiDebugOverlay`, UI Toolkit): ramo do graph, estados escondidos, utilidade de cada ação, decisões, rota lógica, caminho no NavMesh e contágio. Guião para o professor em `docs/AI.md` (secção 8b). Verificado em Play Mode com capturas (`docs/screenshots/ai_demo_panel.png`, `ai_behavior_graph_debug.jpg`); 122 testes a passar. **Por confirmar:** os ícones do debugger do Behavior Graph com o editor em primeiro plano (em segundo plano não se atualizaram).
 - **Docs (2026-11-27):** GDD v1 entregue recuperado do `first-prototype` como `docs/GDD_v1.pdf`; versões do GDD passam a ser v1, v2 (`docs/GDD.md`) e v3 (final). Novo `docs/GDD_CHANGELOG.md` com tudo o que mudou face ao v1. Removidos 6 docs que só serviam o v1 (lista em `docs/DECISIONS.md`). README reescrito para o v2.
 
 - **Feito:** `com.unity.behavior` 1.0.16 instalado. O ciclo de cada vizinho saiu do `GameSimulation` para `Simulation/NeighbourRoutine.cs` (C# puro). Um behavior graph (`Data/AI/NeighbourBehavior.asset`, gerado pelo menu `Echo Chamber/AI/Build Neighbour Behavior Graph`) orquestra o ciclo: andar, reagir a um post (encurta a espera), decidir pelo `UtilityBrain`, esperar. Os nós ficam em `Scripts/Game/Behavior/` e só chamam a simulação. O movimento continua no `NavMeshAgent` do `NeighbourAgent`. Explicação para o professor em `docs/AI.md`; decisões em `docs/DECISIONS.md` (2026-11-27).

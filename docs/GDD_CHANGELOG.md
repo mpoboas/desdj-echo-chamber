@@ -73,6 +73,7 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-11-08 | UI em UI Toolkit numa RenderTexture; o rato é lido à mão. | 11 | Feito | DECISIONS |
 | 2026-11-27 | Painel de desenvolvimento (`DevMenu`, F1) para saltar dias e acelerar o jogo no editor. Só ferramenta, não muda o jogo. | 11.3 | Feito | commit "Dev menu" |
 | 2026-11-27 | IA dos vizinhos orquestrada pelo Unity Behavior: graph por vizinho (andar, reagir a post, decidir pelo `UtilityBrain`, esperar); decisão e contágio continuam em C# puro; comportamento igual ao anterior (provado). | 4.2, 11, 11.1 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` |
+| 2026-11-27 | Painel de demonstração da IA na cena `AiSandbox` (ramo do graph, estados escondidos, utilidade, rota, NavMesh, contágio). Ferramenta para explicar a IA, não faz parte do jogo. Pode entrar no GDD v3 como "como se demonstra a feature de IA". | 4, 5 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` 8b |
 
 ## 3. Notas para escrever o GDD v3
 

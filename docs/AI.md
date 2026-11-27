@@ -139,6 +139,41 @@ A posição lógica manda porque o contágio, as relações e o balanço não po
 4. Menu `Echo Chamber/Run EditMode Tests`: corre os testes da simulação.
 5. **Prova de equivalência** (`docs/DECISIONS.md`, 2026-11-27): antes e depois de mover o ciclo para `NeighbourRoutine`, 12 corridas headless (3 políticas x 4 sementes) e 3000 passos de uma corrida com semente 7 deram o mesmo SHA1 de todos os resultados e posições. A refatoração não mudou o comportamento.
 
+## 8b. Como mostrar ao professor (guião de 3 minutos)
+
+Há três coisas visuais, todas na cena `AiSandbox.unity`. Nenhuma faz parte do jogo: servem para explicar a IA.
+
+**1. Painel de demonstração** (`AiDebugOverlay`, aparece sozinho em Play). Captura: `docs/screenshots/ai_demo_panel.png`.
+
+- Clicar num vizinho na rua, ou usar as setas, para o escolher. `H` esconde o painel.
+- **Graph agora:** que ramo do behavior graph está a correr (Follow Route, React to Post, Choose Next Place ou Wait at Place, com os segundos que faltam).
+- **Estados escondidos:** as barras de stress, pertença, desconfiança, apatia, consumo e livraria. No jogo nunca se mostram; aqui é para provar que existem e mudam.
+- **Utilidade de cada ação:** a pontuação que o `UtilityBrain` dá a cada sítio, em tempo real, a verde a que ganha (sem o ruído aleatório; a ação atual já com o desconto). É a parte "personalidade": dois vizinhos no mesmo sítio têm barras diferentes porque os estados e o traço são diferentes.
+- **Últimas decisões:** cada vez que um graph chama o `UtilityBrain`, aparece aqui quem foi para onde.
+- Botões 1x, 2x e 4x para acelerar.
+
+**2. Linhas no mundo** (navegação e contágio):
+
+- **Amarelo:** a rota lógica que a simulação calculou (portas, passeio, passadeiras).
+- **Ciano:** o caminho que o `NavMeshAgent` está a seguir no NavMesh para acompanhar essa rota.
+- **Magenta:** dois vizinhos que estão a trocar contágio neste momento (mesmo sítio, perto, fora de casa e do telemóvel).
+
+**3. Debugger do Unity Behavior** (de série no Unity). Captura: `docs/screenshots/ai_behavior_graph_debug.jpg`.
+
+- Em Play, abrir `Assets/_Project/Data/AI/NeighbourBehavior.asset` (duplo clique). Clicar num vizinho no painel seleciona-o também na Hierarchy, e o editor do graph passa a mostrar esse vizinho (botão "Debug" na barra).
+- Cada nó mostra o estado: a correr, sucesso ou falha.
+- Nota: na verificação feita a 2026-11-27 com o Unity em segundo plano, os ícones da janela não se atualizaram (os estados reais dos nós foram confirmados por código e estão certos). Com o editor em primeiro plano, que é o caso normal numa apresentação, confirmar antes da aula. O painel mostra sempre o ramo certo na linha "Graph agora".
+
+**Ver o NavMesh na Scene view:** com a cena em Play, na Scene view ativar o overlay "AI Navigation" e a opção para mostrar a NavMesh; ao selecionar um vizinho, o `NavMeshAgent` desenha o caminho. (Funcionalidade do pacote AI Navigation; não testada nesta sessão.)
+
+**Guião sugerido:**
+
+1. Play, escolher a Dona Rosa: mostrar as barras de utilidade e explicar a fórmula do café (secção 4).
+2. Esperar que decida: a decisão aparece em "Últimas decisões", a linha amarela mostra a rota e a ciano o NavMesh.
+3. Mostrar uma linha magenta no café e explicar o contágio (secção 5).
+4. Abrir o graph com o vizinho selecionado e mostrar que é o graph que pede a decisão ao `UtilityBrain`.
+5. Fechar com a pergunta "porque não está tudo no graph?" (secção 10).
+
 ## 9. Ligação à visualização de dados e ao jogo v2
 
 Há que ser claros sobre o estado atual:

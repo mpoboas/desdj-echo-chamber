@@ -70,3 +70,11 @@ Format: date, decision, reason.
 - **Registo de alterações:** `docs/GDD_CHANGELOG.md` regista tudo o que muda face ao GDD v1, para escrever o v3 sem esquecer nada. Fica a regra no `CLAUDE.md`: cada decisão que mexa no que o GDD descreve entra nesse registo, e `DECISIONS.md`, `PROGRESS.md` e `PLAN.md` são atualizados a cada passo.
 - **Docs removidos** (só serviam o design v1; recuperáveis no git, commit `d8b14ca`): `PROMPT_ClaudeCode.md`, `UnityPortPlan.md`, `DRAFT_DilemmaPosts.md`, `PROPOSAL_ForecastOnSlip.md`, `PROPOSAL_PinsOnCorkBoard.md`, `BALANCE.md` (este pode ser gerado de novo pelo menu `Echo Chamber/Write Balance Report`). As entradas antigas deste ficheiro que os citam ficam como histórico.
 - **README** reescrito para o design v2 (apontava para a cena `Main.unity`, que já não existe).
+
+## 2026-11-27: Painel de demonstração da IA
+
+- **Decisão:** a cena `AiSandbox.unity` ganha um painel (`AiDebugOverlay`) que mostra o ramo do graph em curso, os estados escondidos, a utilidade de cada ação em tempo real e as últimas decisões, e desenha no mundo a rota lógica (amarelo), o caminho do NavMesh (ciano) e os pares em contágio (magenta). Clicar num vizinho também o seleciona na Hierarchy para o debugger do Unity Behavior. Motivo: mostrar a IA ao professor de forma visual.
+- **Pilar "descobres, não és informado":** o painel mostra estados internos, por isso só existe na cena de demonstração e nunca na `Game.unity`.
+- **UI Toolkit e não IMGUI:** a primeira versão em IMGUI (`OnGUI`) saía com as cores lavadas ou transparentes. É um problema conhecido do IMGUI em espaço de cor Linear, em particular na Game View em Unity 6 + URP + macOS; a Unity recomenda outro sistema de UI. O painel usa UI Toolkit em modo ecrã, com um `PanelSettings` próprio (`Data/AI/AiDebugPanelSettings.asset`, tema `UI/FeedTheme.tss`), sem tocar nos painéis do jogo.
+- **Debugger do Unity Behavior:** liga-se aos agentes mesmo corridos à mão pelo `NeighbourBehaviorDriver` (o pacote dispara o evento de estado em cada tick). Na verificação com o Unity em segundo plano os ícones da janela não se atualizaram; os estados reais dos nós foram lidos por código e estão certos. Falta confirmar com o editor em primeiro plano.
+- **Layout do graph:** nós mais afastados no `NeighbourGraphBuilder` para não se sobreporem no editor.

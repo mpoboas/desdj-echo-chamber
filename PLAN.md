@@ -64,6 +64,8 @@ Objetivo: o Unity Behavior orquestra o ciclo de cada vizinho (esperar, reagir a 
 - [x] Testes novos (rotina, equivalência interno/externo)
 - [x] Verificação: consola, testes EditMode, Play Mode com captura
 - [x] `docs/AI.md`, DECISIONS, PROGRESS
+- [x] Painel de demonstração da IA na `AiSandbox` (UI Toolkit) e guião para o professor
+- [ ] Confirmar o debugger do Behavior Graph com o editor em primeiro plano
 
 ## Notas
 
