@@ -90,6 +90,12 @@ namespace EchoChamber
             }
         }
 
+        /// <summary>Seconds until the next planned post reaches the dock, or -1 when none is left.</summary>
+        public float NextPostIn { get { return plan.Count > 0 ? Math.Max(0f, plan[0].at - Time) : -1f; } }
+
+        /// <summary>Dev helper: adds (or removes) minutes of app time to the day total.</summary>
+        public void DevAddMinutes(float minutes) { penalty -= minutes; }
+
         public FeedViewer ViewerFor(FeedPerson p)
         {
             foreach (var v in Viewers) if (v.Person == p) return v;

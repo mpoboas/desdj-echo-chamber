@@ -97,20 +97,61 @@ namespace EchoChamber
             return Modal;
         }
 
+        private readonly List<IVisualElementScheduledItem> cardItems = new List<IVisualElementScheduledItem>();
+        private Action cardDone;
+
         public void ShowDayCard(string title, string subtitle, float seconds, Action done)
         {
             Modal = true;
             cardTitle.text = title;
             cardSub.text = subtitle;
+            cardDone = done;
             card.AddToClassList("hud-card--show");
-            card.schedule.Execute(() => card.AddToClassList("hud-card--on")).StartingIn(30);
-            card.schedule.Execute(() => card.RemoveFromClassList("hud-card--on")).StartingIn((long)(seconds * 1000f));
-            card.schedule.Execute(() =>
-            {
-                card.RemoveFromClassList("hud-card--show");
-                Modal = false;
-                done?.Invoke();
-            }).StartingIn((long)(seconds * 1000f) + 700);
+            cardItems.Clear();
+            cardItems.Add(card.schedule.Execute(() => card.AddToClassList("hud-card--on")).StartingIn(30));
+            cardItems.Add(card.schedule.Execute(() => card.RemoveFromClassList("hud-card--on")).StartingIn((long)(seconds * 1000f)));
+            cardItems.Add(card.schedule.Execute(FinishCard).StartingIn((long)(seconds * 1000f) + 700));
+        }
+
+        private void FinishCard()
+        {
+            foreach (var i in cardItems) i.Pause();
+            cardItems.Clear();
+            card.RemoveFromClassList("hud-card--on");
+            card.RemoveFromClassList("hud-card--show");
+            Modal = false;
+            var cb = cardDone;
+            cardDone = null;
+            cb?.Invoke();
+        }
+
+        /// <summary>Dev helper: finishes whatever is on screen (day card, ringing phone, dialogue or summary) as if the player had clicked through it. Returns false when nothing was open.</summary>
+        public bool DevSkip()
+        {
+            if (cardDone != null) { FinishCard(); return true; }
+            if (Ringing) { AnswerRing(); return true; }
+            if (lines != null) { lineIndex = lines.Count; NextLine(); return true; }
+            if (summary.ClassListContains("hud-summary--on")) { CloseSummary(); return true; }
+            return false;
+        }
+
+        /// <summary>Dev helper: drops every pending callback and hides all overlays, so the day flow can be restarted cleanly.</summary>
+        public void DevReset()
+        {
+            foreach (var i in cardItems) i.Pause();
+            cardItems.Clear();
+            cardDone = null;
+            onAnswered = null;
+            onDialogueDone = null;
+            onSummary = null;
+            lines = null;
+            Ringing = false;
+            Modal = false;
+            chip.RemoveFromClassList("hud-chip--on");
+            sub.RemoveFromClassList("hud-sub--on");
+            card.RemoveFromClassList("hud-card--on");
+            card.RemoveFromClassList("hud-card--show");
+            summary.RemoveFromClassList("hud-summary--on");
         }
 
         public void ShowRing(Action answered)

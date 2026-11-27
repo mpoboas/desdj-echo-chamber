@@ -80,6 +80,8 @@ namespace EchoChamber
             }
             RoomEvents.Clicked += OnRoomClicked;
             StartCareer();
+            // true in the Editor and in development builds only
+            if (Debug.isDebugBuild && GetComponent<DevMenu>() == null) gameObject.AddComponent<DevMenu>();
         }
 
         private void OnRoomClicked(ClickAction a, RoomClickable c)
@@ -103,8 +105,22 @@ namespace EchoChamber
             // the screen is a unit quad scaled to the LCD size: local x,y in [-0.5, 0.5] map to the texture
             var local = screenCollider.transform.InverseTransformPoint(hit.point);
             float u = Mathf.Clamp01(local.x + 0.5f), v = Mathf.Clamp01(local.y + 0.5f);
-            float k = panelSettings != null && panelSettings.scale > 0f ? panelSettings.scale : 1f;
+            float k = PanelScale();
             return new Vector2(u * screenTexture.width / k, (1f - v) * screenTexture.height / k);
+        }
+
+        /// <summary>Texture pixels per logical UI pixel of the LCD panel.</summary>
+        private float PanelScale()
+        {
+            if (panelSettings == null) return 1f;
+            if (panelSettings.scaleMode == PanelScaleMode.ScaleWithScreenSize && screenTexture != null)
+            {
+                var r = panelSettings.referenceResolution;
+                float w = screenTexture.width / (float)Mathf.Max(1, r.x), h = screenTexture.height / (float)Mathf.Max(1, r.y);
+                float m = Mathf.Clamp01(panelSettings.match);
+                return Mathf.Pow(w, 1f - m) * Mathf.Pow(h, m);
+            }
+            return panelSettings.scale > 0f ? panelSettings.scale : 1f;
         }
 
         public void StartCareer()
@@ -183,6 +199,7 @@ namespace EchoChamber
         {
             var m = Mouse.current;
             if (m == null || cam == null || View == null) return;
+            if (DevMenu.Blocking) return;
             if (Hud != null && m.leftButton.wasPressedThisFrame)
             {
                 var sp0 = m.position.ReadValue();
@@ -222,16 +239,9 @@ namespace EchoChamber
             if (Hud != null)
             {
                 if (Hud.Ringing && PhoneView.Instance != null) PhoneView.Instance.Ring(0.2f);
-                if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = Hud.Modal;
+                if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = Hud.Modal || DevMenu.Blocking;
             }
-            float dt = Mathf.Min(Time.deltaTime, 0.1f) * timeScale;
-            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.05f));
-            for (int i = 0; i < steps; i++)
-            {
-                Career.Current.Step(dt / steps);
-                foreach (var p in order)
-                    foreach (var e in p.viewer.DrainEvents()) Handle(p, e);
-            }
+            Advance(Mathf.Min(Time.deltaTime, 0.1f) * timeScale);
             var day = Career.Current;
             if (day.DockChanged)
             {
@@ -245,6 +255,66 @@ namespace EchoChamber
                 View.Phone.SetTyping(focus.viewer.TypedText);
                 View.Phone.Tick(Time.time);
             }
+        }
+
+        /// <summary>Steps the simulation by dt game seconds (in 50 ms slices) and turns viewer events into presentation.</summary>
+        private void Advance(float dt)
+        {
+            int steps = Mathf.Max(1, Mathf.CeilToInt(dt / 0.05f));
+            for (int i = 0; i < steps; i++)
+            {
+                Career.Current.Step(dt / steps);
+                foreach (var p in order)
+                    foreach (var e in p.viewer.DrainEvents()) Handle(p, e);
+            }
+        }
+
+        // ---- Dev menu hooks (see DevMenu) ----
+
+        /// <summary>Skips whatever overlay is up (day card, phone ring, dialogue, summary). Returns false when nothing was open.</summary>
+        public bool DevSkipHud() { return Hud != null && Hud.DevSkip(); }
+
+        /// <summary>Fast-forwards the running day by the given game seconds.</summary>
+        public void DevSkipTime(float seconds)
+        {
+            if (Career == null || !Career.Current.Running) return;
+            Advance(seconds);
+        }
+
+        /// <summary>Fast-forwards until the next post reaches the dock.</summary>
+        public void DevNextPost()
+        {
+            if (Career == null || !Career.Current.Running) return;
+            float n = Career.Current.NextPostIn;
+            if (n >= 0f) Advance(n + 0.05f);
+        }
+
+        /// <summary>Fast-forwards to the end of the day (viewers then finish their current video).</summary>
+        public void DevFinishDay()
+        {
+            if (Career == null || !Career.Current.Running) return;
+            Advance(Mathf.Max(0.1f, tuning.dayLength - Career.Current.Time + 0.1f));
+        }
+
+        public void DevAddMinutes(float minutes)
+        {
+            if (Career != null) Career.Current.DevAddMinutes(minutes);
+        }
+
+        /// <summary>Abandons the current day and restarts the full day flow (card, calls) at the given day.</summary>
+        public void DevJumpToDay(int day, bool clearWarnings = true)
+        {
+            if (Career == null) return;
+            StopAllCoroutines();
+            if (Hud != null) Hud.DevReset();
+            Career.DevJumpToDay(day, clearWarnings);
+            SyncViewers();
+            View.SetDay(Career.Day);
+            View.ClearLog();
+            View.RenderDock(Career.Current.Dock);
+            if (focus == null && order.Count > 0) Focus(0);
+            if (Hud != null) StartCoroutine(DayFlow());
+            else Career.Current.Running = true;
         }
 
         private string ClockText()

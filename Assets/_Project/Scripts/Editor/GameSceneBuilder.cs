@@ -158,8 +158,11 @@ namespace EchoChamber.Editor
             }
             ps.themeStyleSheet = theme;
             ps.targetTexture = rt;
-            ps.scaleMode = PanelScaleMode.ConstantPixelSize;
-            ps.scale = 1.6f; // 2560x1440 texture, 1600x900 layout
+            // layout is always 1600x900 logical px, scaled to whatever the LCD texture size is (the vw/vh idea)
+            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            ps.referenceResolution = new Vector2Int(1600, 900);
+            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            ps.match = 0.5f;
             ps.clearColor = true;
             ps.colorClearValue = new Color(0.04f, 0.05f, 0.08f, 1f);
             EditorUtility.SetDirty(ps);

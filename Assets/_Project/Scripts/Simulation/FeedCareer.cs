@@ -41,6 +41,14 @@ namespace EchoChamber
             Current = new FeedDay(content, t, rng, Day, System, viewers, used);
         }
 
+        /// <summary>Dev helper: abandons the current day and starts a fresh one at the given day (clamped to the goals table).</summary>
+        public void DevJumpToDay(int day, bool clearWarnings)
+        {
+            Day = day < 1 ? 1 : (day > t.dayGoals.Length ? t.dayGoals.Length : day);
+            if (clearWarnings) Warnings = 0;
+            StartDay();
+        }
+
         /// <summary>Closes the current day. Returns true if the goal was met (no warning).</summary>
         public bool EndDay()
         {
