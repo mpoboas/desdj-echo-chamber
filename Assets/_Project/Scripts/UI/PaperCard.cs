@@ -1,5 +1,3 @@
-// Parked: built on v1 UI (HudView, SubtitleView, OverlayView) removed in v2. Port pending, see PLAN.md.
-#if ECHO_V1_UI_PENDING_PORT
 using System;
 using TMPro;
 using UnityEngine;
@@ -146,5 +144,3 @@ namespace EchoChamber
         }
     }
 }
-
-#endif

@@ -106,8 +106,7 @@ namespace EchoChamber
             if (home != null && home.vcam != null)
             {
                 Vector3 p = home.position;
-                // TODO(pause port): use PauseMenuView.Instance.IsOpen once the pause menu is ported to v2.
-                bool paused = Time.timeScale == 0f;
+                bool paused = PauseMenuView.Instance != null && PauseMenuView.Instance.IsOpen;
                 if (Current == ViewId.Home && Mouse.current != null && !paused)
                 {
                     Vector2 m = Mouse.current.position.ReadValue();

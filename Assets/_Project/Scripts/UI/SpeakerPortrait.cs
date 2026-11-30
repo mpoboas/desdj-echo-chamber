@@ -1,6 +1,5 @@
-// Parked: built on v1 UI (HudView, SubtitleView, OverlayView) removed in v2. Port pending, see PLAN.md.
-#if ECHO_V1_UI_PENDING_PORT
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EchoChamber
@@ -15,6 +14,8 @@ namespace EchoChamber
         public Sprite hint;
         [Tooltip("Used for Alarm-style lines; falls back to Normal.")]
         public Sprite alarm;
+        [Tooltip("Named expressions (e.g. satisfied, annoyed, pointing) picked by FeedLine.mood.")]
+        public List<PortraitMood> moods = new List<PortraitMood>();
 
         public bool Matches(string who)
         {
@@ -28,7 +29,14 @@ namespace EchoChamber
             if (style == SubtitleView.Style.Hint && hint != null) return hint;
             return normal;
         }
+
+        /// <summary>Sprite for a named mood; falls back to Normal when the mood is empty or unknown.</summary>
+        public Sprite For(string mood)
+        {
+            if (!string.IsNullOrEmpty(mood))
+                foreach (var m in moods)
+                    if (string.Equals(m.name, mood, StringComparison.OrdinalIgnoreCase) && m.sprite != null) return m.sprite;
+            return normal;
+        }
     }
 }
-
-#endif

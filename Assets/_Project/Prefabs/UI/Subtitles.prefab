@@ -1131,15 +1131,27 @@ MonoBehaviour:
     normal: {fileID: 21300000, guid: 3bddf0f43b6a54702a06293d92d11a6b, type: 3}
     hint: {fileID: 21300000, guid: d3508bf801d174148b2df4309fd9e24c, type: 3}
     alarm: {fileID: 21300000, guid: 14cb36ca2d2f8435b993f4f3867bd858, type: 3}
-  - speakerContains: Dica
-    normal: {fileID: 21300000, guid: 45c6ffb90c2234acbada43d361db4000, type: 3}
-    hint: {fileID: 0}
+    moods:
+    - name: neutral
+      sprite: {fileID: 21300000, guid: 3bddf0f43b6a54702a06293d92d11a6b, type: 3}
+    - name: annoyed
+      sprite: {fileID: 21300000, guid: d3508bf801d174148b2df4309fd9e24c, type: 3}
+    - name: furious
+      sprite: {fileID: 21300000, guid: 14cb36ca2d2f8435b993f4f3867bd858, type: 3}
+    - name: nervous
+      sprite: {fileID: 21300000, guid: 71e81703de33442e988c04c46d1c94b3, type: 3}
+    - name: satisfied
+      sprite: {fileID: 21300000, guid: ff8f2488718f54e329f16d40e7677af7, type: 3}
+  - speakerContains: Sara
+    normal: {fileID: 21300000, guid: ac992f1044a904bf3aa8c7a4e2b5fd36, type: 3}
+    hint: {fileID: 21300000, guid: 45c6ffb90c2234acbada43d361db4000, type: 3}
     alarm: {fileID: 0}
-  - speakerContains: Mesa
-    normal: {fileID: 21300000, guid: 6e23fbb0f8b8341e098309c3fdef11d8, type: 3}
-    hint: {fileID: 0}
-    alarm: {fileID: 0}
-  - speakerContains: "Tal\xE3o"
-    normal: {fileID: 21300000, guid: 6e23fbb0f8b8341e098309c3fdef11d8, type: 3}
-    hint: {fileID: 0}
-    alarm: {fileID: 0}
+    moods:
+    - name: neutral
+      sprite: {fileID: 21300000, guid: ac992f1044a904bf3aa8c7a4e2b5fd36, type: 3}
+    - name: encouraging
+      sprite: {fileID: 21300000, guid: 3aa0097e7c93149d0bdd3998fc69350c, type: 3}
+    - name: pointing
+      sprite: {fileID: 21300000, guid: 45c6ffb90c2234acbada43d361db4000, type: 3}
+    - name: reminder
+      sprite: {fileID: 21300000, guid: 6e23fbb0f8b8341e098309c3fdef11d8, type: 3}

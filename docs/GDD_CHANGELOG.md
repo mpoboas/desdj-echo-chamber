@@ -38,7 +38,7 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 6.1 Posts | Feito | 39 posts do jogador com tema, temperatura, papel e vizinhos (mais 8 de fundo), em vídeo 2D com texto por cima. Saem as 5 categorias com cor. | `docs/GDD_Posts.md`, `docs/data/feed_posts.json` |
 | 6.2 Vizinhos | Parcial | 5 vizinhos em destaque que entram por etapas (Rosa, Armando, Tiago; Leonor ao dia 2; Hugo ao dia 4). Os outros ficam figurantes. | GDD §8 |
 | 6.3 Locais | Mantém-se | Locais e passadeiras continuam na simulação; só se veem a partir do dia 3 (estores). | GDD §9 |
-| 7.1 Sala de controlo | Feito | Secretária, LCD 16:9 (Central de Feeds), telefone, janela com estores, candeeiro. Saem impressora, carimbos, mesa de mistura, CRT, alavanca, tubo. Caderno e cortiça ao dia 3 (por fazer). | GDD §11, RoomV2Builder |
+| 7.1 Sala de controlo | Feito | Secretária, LCD 16:9 (Central de Feeds), telefone, janela com estores, candeeiro. Saem impressora, carimbos, mesa de mistura, CRT, alavanca, tubo. Cortiça ao dia 3 (feita, vazia); caderno por fazer. | GDD §11, RoomV2Builder |
 | 7.2 Controlos | Feito | Rato para tudo (arrastar, clicar, focar), Esc volta à mesa. Saem A/O/N e Espaço. | CLAUDE.md |
 | 7.3 Fluxo de vistas | Feito | Clicar no LCD faz zoom; Esc volta. | PROGRESS |
 | 8 História e personagens | Parcial | Sara (colega, ambígua) e Dr. Valente ao telefone (feitos no dia 1, falas dos 5 dias escritas). 5 dias com uma novidade por dia. Sai a história da livraria, boatos e fundo imobiliário. | GDD §8, §9, `docs/data/feed_dialogue.json` |
@@ -74,7 +74,7 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-11-27 | Painel de desenvolvimento (`DevMenu`, F1) para saltar dias e acelerar o jogo no editor. Só ferramenta, não muda o jogo. | 11.3 | Feito | commit "Dev menu" |
 | 2026-11-27 | IA dos vizinhos orquestrada pelo Unity Behavior: graph por vizinho (andar, reagir a post, decidir pelo `UtilityBrain`, esperar); decisão e contágio continuam em C# puro; comportamento igual ao anterior (provado). | 4.2, 11, 11.1 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` |
 | 2026-11-27 | Painel de demonstração da IA na cena `AiSandbox` (ramo do graph, estados escondidos, utilidade, rota, NavMesh, contágio). Ferramenta para explicar a IA, não faz parte do jogo. Pode entrar no GDD v3 como "como se demonstra a feature de IA". | 4, 5 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` 8b |
-| 2026-11-30 | UI de ecrã (menu principal, pausa, legendas com retratos do Valente e da Sara, HUD, cartões de papel) em uGUI + TextMeshPro, com a arte e as fontes do Guilherme; o LCD continua em UI Toolkit. | 9, 11 | Em curso | DECISIONS |
+| 2026-11-30 | UI de ecrã (menu principal, pausa, legendas com retratos do Valente e da Sara, HUD, cartões de papel) em uGUI + TextMeshPro, com a arte e as fontes do Guilherme; o LCD continua em UI Toolkit. | 9, 11 | Feito | DECISIONS 2026-11-30 |
 
 ## 3. Notas para escrever o GDD v3
 

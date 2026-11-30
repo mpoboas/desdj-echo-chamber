@@ -95,7 +95,7 @@ namespace EchoChamber.Editor
 
         private static FeedLine Line(JToken l)
         {
-            return new FeedLine { speaker = (string)l["speaker"], text = (string)l["text"] };
+            return new FeedLine { speaker = (string)l["speaker"], text = (string)l["text"], mood = (string)l["mood"] };
         }
 
         private static FeedTheme ParseTheme(string s)

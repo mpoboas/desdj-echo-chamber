@@ -806,13 +806,17 @@ MonoBehaviour:
         pre:
         - speaker: Sara
           text: "Ol\xE1! Sou a Sara, trabalho aqui ao lado. Primeiro dia, n\xE3o \xE9?"
+          mood: encouraging
         - speaker: Sara
           text: "\xC9 f\xE1cil: chega-te um post, arrastas para o telem\xF3vel de quem quiseres. Clica num vizinho \xE0 esquerda para o veres de perto."
+          mood: pointing
         - speaker: Sara
           text: "Vai tocar o telefone. \xC9 o Dr. Valente. Atende sempre."
+          mood: 
         call:
         - speaker: Dr. Valente
           text: "Bom dia! Dr. Valente. Hoje o objetivo s\xE3o {goal} minutos de tempo na app. Simples, n\xE3o \xE9?"
+          mood: 
       - day: 2
         title: Dia 2
         subtitle: "Mais uma manh\xE3"
@@ -820,8 +824,10 @@ MonoBehaviour:
         call:
         - speaker: Dr. Valente
           text: 'Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.'
+          mood: satisfied
         - speaker: Sara
           text: "Ouvi dizer que as pol\xE9micas rendem. N\xE3o fui eu que disse."
+          mood: 
       - day: 3
         title: Dia 3
         subtitle: Um dia diferente
@@ -829,8 +835,10 @@ MonoBehaviour:
         call:
         - speaker: Dr. Valente
           text: 'Meta de hoje: {goal} minutos. Ah, mandei abrir os estores, isto estava muito escuro.'
+          mood: 
         - speaker: Sara
           text: "Agora podes ver a rua. Eu n\xE3o olharia demasiado."
+          mood: 
       - day: 4
         title: Dia 4
         subtitle: Segunda metade da semana
@@ -838,6 +846,7 @@ MonoBehaviour:
         call:
         - speaker: Dr. Valente
           text: '{goal} minutos. O Hugo entra hoje. Preciso de mais, e sem desculpas.'
+          mood: annoyed
       - day: 5
         title: Dia 5
         subtitle: "\xDAltimo dia"
@@ -845,12 +854,16 @@ MonoBehaviour:
         call:
         - speaker: Dr. Valente
           text: "\xDAltimo dia. {goal} minutos. Sei que consegue."
+          mood: nervous
       met:
       - speaker: Dr. Valente
         text: Meta cumprida. Excelente trabalho.
+        mood: satisfied
       missed:
       - speaker: Dr. Valente
         text: "N\xE3o cheg\xE1mos \xE0 meta. Isto fica registado."
+        mood: annoyed
       fired:
       - speaker: Dr. Valente
         text: Vamos ter de nos despedir.
+        mood: furious

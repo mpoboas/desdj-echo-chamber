@@ -8,6 +8,8 @@ namespace EchoChamber
     {
         public string speaker;
         public string text;
+        /// <summary>Optional portrait expression (e.g. "annoyed", "pointing"); empty means neutral.</summary>
+        public string mood;
     }
 
     [Serializable]

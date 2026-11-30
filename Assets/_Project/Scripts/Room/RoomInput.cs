@@ -41,7 +41,14 @@ namespace EchoChamber
 
             var kb = Keyboard.current;
             if (kb == null) return;
-            if (kb.escapeKey.wasPressedThisFrame) RoomEvents.RaiseViewRequested(ViewId.Home);
+            if (kb.escapeKey.wasPressedThisFrame)
+            {
+                // Esc first returns to the desk view; at the desk it opens the pause menu.
+                var pause = PauseMenuView.Instance;
+                bool atHome = CameraRig.Instance == null || CameraRig.Instance.Current == ViewId.Home;
+                if (atHome && pause != null && !pause.ClosedThisFrame) pause.Show(FeedGameController.BackToMenu);
+                else RoomEvents.RaiseViewRequested(ViewId.Home);
+            }
         }
 
         private static bool PointerOverUi()

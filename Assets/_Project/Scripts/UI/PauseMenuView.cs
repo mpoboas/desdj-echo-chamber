@@ -1,5 +1,3 @@
-// Parked: built on v1 UI (HudView, SubtitleView, OverlayView) removed in v2. Port pending, see PLAN.md.
-#if ECHO_V1_UI_PENDING_PORT
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,6 +12,8 @@ namespace EchoChamber
     public class PauseMenuView : MonoBehaviour
     {
         public static PauseMenuView Instance { get; private set; }
+        /// <summary>Raised with true when the menu opens and false when it closes.</summary>
+        public static event Action<bool> PauseChanged;
         public bool IsOpen => root != null && root.activeSelf;
 
         [SerializeField] private GameObject root;
@@ -43,6 +43,7 @@ namespace EchoChamber
             Time.timeScale = 0f;
             AudioListener.pause = true;
             SetGameUiVisible(false);
+            PauseChanged?.Invoke(true);
             if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = true;
             if (TooltipView.Instance != null) TooltipView.Instance.Hide();
         }
@@ -54,6 +55,7 @@ namespace EchoChamber
             Time.timeScale = 1f;
             AudioListener.pause = false;
             SetGameUiVisible(true);
+            PauseChanged?.Invoke(false);
             if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = false;
         }
 
@@ -84,5 +86,3 @@ namespace EchoChamber
         }
     }
 }
-
-#endif
