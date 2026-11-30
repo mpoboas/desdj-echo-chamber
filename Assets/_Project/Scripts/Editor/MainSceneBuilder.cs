@@ -15,6 +15,17 @@ namespace EchoChamber.Editor
     public static class MainSceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Main.unity";
+        public const string SlipPrefabPath = "Assets/_Project/Prefabs/Room/Slip.prefab";
+
+        public static readonly string[] UiPrefabPaths =
+        {
+            "Assets/_Project/Prefabs/UI/Tooltip.prefab",
+            "Assets/_Project/Prefabs/UI/Subtitles.prefab",
+            "Assets/_Project/Prefabs/UI/Overlay.prefab",
+            "Assets/_Project/Prefabs/UI/HUD.prefab",
+            "Assets/_Project/Prefabs/UI/MainMenu.prefab",
+            "Assets/_Project/Prefabs/UI/PauseMenu.prefab",
+        };
 
         [MenuItem("Echo Chamber/Build Main Scene")]
         public static void BuildMainScene()
@@ -123,10 +134,13 @@ namespace EchoChamber.Editor
             var ri = inputGo.AddComponent<RoomInput>();
             ri.cam = cam;
             var uiGo = new GameObject("UI");
-            uiGo.AddComponent<TooltipView>();
-            uiGo.AddComponent<SubtitleView>();
-            uiGo.AddComponent<OverlayView>();
-            uiGo.AddComponent<HudView>();
+            // Screen UI is authored as prefabs (layout and style edited in the Inspector, not built in code).
+            foreach (var path in UiPrefabPaths)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (prefab != null) PrefabUtility.InstantiatePrefab(prefab, uiGo.transform);
+                else Debug.LogError("UI prefab missing at " + path);
+            }
             uiGo.AddComponent<GameFlow>();
             uiGo.AddComponent<ObservationController>();
             UiFactoryEditor.EnsureEventSystem();
@@ -141,7 +155,7 @@ namespace EchoChamber.Editor
             tm.stamps = room.stamps;
             tm.lever = room.lever;
             tm.tube = room.tube;
-            tm.paperEdge = Mat("#EEE7D7", 0.95f);
+            tm.slipPrefab = AssetDatabase.LoadAssetAtPath<SlipView>(SlipPrefabPath);
             var mixerView = room.mixer;
             mixerView.cam = cam;
 

@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace EchoChamber
 {
-    /// <summary>Stack of short captions at the bottom of the screen (boss phone calls, radio, hints).</summary>
+    /// <summary>
+    /// Stack of short captions at the bottom of the screen (boss phone calls, radio, hints).
+    /// Layout and style live in Prefabs/UI/Subtitles.prefab; this only spawns the item template.
+    /// Lifetimes use scaled time, so captions freeze while the game is paused.
+    /// </summary>
     public class SubtitleView : MonoBehaviour
     {
         public enum Style
@@ -17,6 +20,21 @@ namespace EchoChamber
 
         public static SubtitleView Instance { get; private set; }
 
+        [SerializeField] private RectTransform stack;
+        [SerializeField] private SubtitleItem template;
+        [SerializeField] private int maxVisible = 3;
+
+        [Header("Style")]
+        [SerializeField] private Color normalColor = new Color(1f, 0.71f, 0.28f);
+        [SerializeField] private Color radioColor = new Color(0.3f, 0.49f, 1f);
+        [SerializeField] private Color hintColor = new Color(0.18f, 0.7f, 0.49f);
+        [SerializeField] private Color alarmColor = new Color(1f, 0.31f, 0.545f);
+        [SerializeField] private Color strokeColor = new Color(1f, 1f, 1f, 0.10f);
+        [SerializeField] private string boldColorHex = "#FFB547";
+
+        [Header("Portraits")]
+        [SerializeField] private List<SpeakerPortrait> portraits = new List<SpeakerPortrait>();
+
         private class Item
         {
             public GameObject go;
@@ -24,17 +42,11 @@ namespace EchoChamber
         }
 
         private readonly List<Item> items = new List<Item>();
-        private RectTransform stack;
 
         private void Awake()
         {
             Instance = this;
-            var canvas = UiFactory.CreateCanvas("SubtitleCanvas", transform, 20, new Vector2(1920, 1080));
-            stack = UiFactory.Rect("Stack", canvas.transform);
-            UiFactory.Anchor(stack, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 28f), new Vector2(980f, 10f));
-            var v = UiFactory.VLayout(stack.gameObject, 8f, new RectOffset(0, 0, 0, 0));
-            v.childAlignment = TextAnchor.LowerCenter;
-            v.reverseArrangement = false;
+            if (template != null) template.gameObject.SetActive(false);
         }
 
         public static void Say(string who, string text, Style style = Style.Normal, float seconds = 5.2f)
@@ -42,16 +54,35 @@ namespace EchoChamber
             if (Instance != null) Instance.Add(who, text, style, seconds);
         }
 
+        private Color ColorFor(Style style)
+        {
+            switch (style)
+            {
+                case Style.Radio: return radioColor;
+                case Style.Hint: return hintColor;
+                case Style.Alarm: return alarmColor;
+                default: return normalColor;
+            }
+        }
+
+        private Sprite PortraitFor(string who, Style style)
+        {
+            foreach (var p in portraits)
+                if (p.Matches(who)) return p.For(style);
+            return null;
+        }
+
         private void Add(string who, string text, Style style, float seconds)
         {
-            var bg = UiFactory.Image(stack, UiPalette.Panel, "Subtitle");
-            var v = UiFactory.VLayout(bg.gameObject, 2f, new RectOffset(18, 18, 10, 12));
-            v.childAlignment = TextAnchor.UpperCenter;
-            Color whoCol = style == Style.Radio ? UiPalette.Blue : style == Style.Hint ? UiPalette.Green : style == Style.Alarm ? UiPalette.Pink : UiPalette.Amber;
-            var w = UiFactory.Text(bg.transform, who.ToUpperInvariant(), 17, whoCol, TextAnchor.UpperCenter, FontStyle.Bold, "Who");
-            var t = UiFactory.Text(bg.transform, text.Replace("<b>", "<color=#FFB547><b>").Replace("</b>", "</b></color>"), 26, UiPalette.Paper, TextAnchor.UpperCenter, FontStyle.Normal, "Body");
-            items.Add(new Item { go = bg.gameObject, until = Time.unscaledTime + seconds });
-            while (items.Count > 3)
+            var item = Instantiate(template, stack, false);
+            item.name = "Subtitle";
+            item.gameObject.SetActive(true);
+            item.transform.SetAsLastSibling();
+            string body = text.Replace("<b>", "<color=" + boldColorHex + "><b>").Replace("</b>", "</b></color>");
+            item.Set(who.ToUpperInvariant(), ColorFor(style), body, PortraitFor(who, style),
+                style == Style.Alarm ? alarmColor : strokeColor);
+            items.Add(new Item { go = item.gameObject, until = Time.time + seconds });
+            while (items.Count > maxVisible)
             {
                 Destroy(items[0].go);
                 items.RemoveAt(0);
@@ -62,7 +93,7 @@ namespace EchoChamber
         {
             for (int i = items.Count - 1; i >= 0; i--)
             {
-                if (Time.unscaledTime >= items[i].until)
+                if (Time.time >= items[i].until)
                 {
                     Destroy(items[i].go);
                     items.RemoveAt(i);

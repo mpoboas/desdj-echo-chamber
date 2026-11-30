@@ -9,6 +9,7 @@
         "Unity.AI.Navigation.Editor",
         "Unity.Cinemachine",
         "Unity.ugui",
+        "Unity.TextMeshPro",
         "UnityEditor.TestRunner",
         "UnityEngine.TestRunner",
         "Unity.RenderPipelines.Universal.Runtime",

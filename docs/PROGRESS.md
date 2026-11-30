@@ -1,6 +1,6 @@
 # Progress
 
-Branch: `feature/unity-port`. Resume here after any interruption (also read `git log`).
+Branch: `improve` (the port was merged into `main` from `feature/unity-port`). Resume here after any interruption (also read `git log`).
 
 ## Final status (all milestones done)
 
@@ -26,9 +26,9 @@ Completion criteria check:
 ## How to run everything
 
 - Play: open `Assets/_Project/Scenes/Main.unity` and press Play (needs Unity 6000.6.1f1). Or run the build `Builds/macOS/EchoChamber.app`.
-- Rebuild the scene from code: menu `Echo Chamber/Build Main Scene` (street, room, camera rig, UI, audio, NavMesh). Manual scene edits are lost on rebuild; change the builders in `Assets/_Project/Scripts/Editor`.
+- Rebuild the scene from code: menu `Echo Chamber/Build Main Scene` (street, room, camera rig, UI, audio, NavMesh). Manual scene edits are lost on rebuild; change the builders in `Assets/_Project/Scripts/Editor`. UI is not built by code: edit the prefabs in `Assets/_Project/Prefabs/UI` and `Assets/_Project/Prefabs/Room` (the builders only instantiate them).
 - Re-import content: menu `Echo Chamber/Import Content From docs-data` (`docs/data/*.json` to `GameContent` asset). Tuning numbers live in `Assets/_Project/Data/TuningConfig.asset`.
-- Tests: menu `Echo Chamber/Run EditMode Tests`, results in `Logs/test-results.txt` (52 tests).
+- Tests: menu `Echo Chamber/Run EditMode Tests`, results in `Logs/test-results.txt` (78 tests).
 - Balance report: menu `Echo Chamber/Write Balance Report` writes `docs/BALANCE.md` (about 1 min).
 - Console mirror: `Logs/console.txt` (written by `ConsoleCapture`).
 - Build: `unity command build run --target StandaloneOSX --outputPath <path>.app --confirm true`, then poll `unity command build status`.
@@ -51,8 +51,8 @@ Visual check (2026-11-07): the user played and tested all of points 1, 3, 4 and 
 - Dilemma posts make target-balance (rule by category) lock the neighbourhood in 16% of runs and the slip pattern "observado: medo x3" less reliable. Feel it in play, and add a tutorial hint that the category colour no longer says everything.
 - Parked proposals: pins on the cork board (`docs/PROPOSAL_PinsOnCorkBoard.md`) and slip forecast (`docs/PROPOSAL_ForecastOnSlip.md`), best done together.
 - Sixth ending "Despedido": only when there are more days and posts.
-- Nothing from the design review is committed to git yet (points 1, 3, 4, 5 and the Silenciado reaction).
-- `Builds/macOS/EchoChamber.app` was built before the design review changes; rebuild it before delivering. No Windows build.
+- Design review points 1, 3, 4, 5 and the Silenciado reaction are committed (`79d49e5`). The UI redesign (2026-11-26/27) is not committed yet.
+- `Builds/macOS/EchoChamber.app` was built before the design review and UI redesign changes; rebuild it before delivering. No Windows build.
 
 ## Known problems and future improvements
 
@@ -66,3 +66,11 @@ Visual check (2026-11-07): the user played and tested all of points 1, 3, 4 and 
 - URP logs that Depth of Field and Panini post-process shaders are stripped in the build. They are not used.
 - Windows build not done (only the macOS module is installed).
 - `unity test` cannot run while the Editor has the project open, hence the menu-based test runner.
+
+## UI redesign (2026-11-26)
+
+- Done: all screen UI is authored prefabs in `Assets/_Project/Prefabs/UI` (HUD, Subtitles, Tooltip, Overlay) with TMP and the prototype fonts; `MainSceneBuilder` instantiates them. Paper card elements are templates inside `Overlay.prefab` (`Templates` object). Menu shows the logo; subtitles show boss/coworker portraits on a teal card. 78 EditMode tests green. A bot played the full 3 days in Play Mode with no console errors; menu, how-to, newspaper, end of day, final report and subtitles were checked with screenshots at 1280x720.
+- Done (2026-11-27): world-space UI is authored too: `Prefabs/Room/Slip.prefab`, `CorkBoard.prefab`, `CRTScreen.prefab` (+ `Art/Materials/crt_screen.renderTexture` and `.mat`); all 3D texts are TextMeshPro. A bot played the full 3 days with 0 console errors; slips, CRT during simulation and cork board checked with screenshots.
+- Done (2026-11-27): full-screen title menu `Prefabs/UI/MainMenu.prefab` (background, logo, Continuar Jogo / Novo Jogo / Sair). "Continuar Jogo" stays disabled (no save). Separate pause menu `Prefabs/UI/PauseMenu.prefab` on Esc at the desk (translucent, logo and Continuar / Voltar ao Menu in the centre; time, audio and subtitle timers paused; HUD and subtitles hidden; camera ignores the mouse; Esc resumes). `DebugTurnBot` presses Novo Jogo. Checked with a screenshot at 1280x720 and Novo Jogo opens the intro card.
+- To do: unused portraits (boss satisfied/nervous, coworker encouraging/neutral). `Echo Chamber/Build Main Scene` was updated for the prefabs but not re-run (it would rebuild Main.unity from scratch); run it once and compare before relying on it.
+- Known: the final report is taller than the 960 px paper and scrolls (as before). Subtitles sit under open paper cards (sort order 20 vs 40, as before). The paper keeps its 0.4 degree tilt, which slightly softens thin lines. Not checked at resolutions other than 1280x720.

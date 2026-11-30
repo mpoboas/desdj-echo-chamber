@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace EchoChamber
 {
-    /// <summary>Main menu, how-to-play card, final impact report with chart, and restart.</summary>
+    /// <summary>Main menu, final impact report with chart, and restart.</summary>
     public class GameFlow : MonoBehaviour
     {
         public static GameFlow Instance { get; private set; }
@@ -20,54 +20,36 @@ namespace EchoChamber
             ShowMenu();
         }
 
+        /// <summary>Title menu. Continuar only works while a game is in progress (there is no save file).</summary>
         public void ShowMenu()
         {
-            var ov = OverlayView.Instance;
-            var card = ov.Open(980f);
-            card.Eyebrow("Invisible Systems · DESDJ · ISEP");
-            card.Title("Echo Chamber", 84);
-            card.Para("És o algoritmo da <b>Vizinhança</b>, a rede social de um bairro do Porto. Numa cave, decides que posts são amplificados ou ocultados e observas o que isso faz a 14 vizinhos.", 28);
-            card.Para("O sistema invisível é o próprio bairro. Só o descobres a observar o que as pessoas fazem.", 28);
-            card.Space(10f);
-            card.Button("Jogar", () =>
+            var sim = GameManager.Instance.Sim;
+            bool inProgress = sim != null && sim.Phase != GamePhase.Intro && sim.Phase != GamePhase.End;
+            if (MainMenuView.Instance == null)
             {
-                ov.Close();
+                TurnManager.Instance.ShowIntroCard();
+                return;
+            }
+            MainMenuView.Instance.Show(inProgress, null, () =>
+            {
+                if (inProgress) Restart(false);
                 TurnManager.Instance.ShowIntroCard();
             });
-            card.Button("Como jogar", () => ShowHowTo(), false);
-            card.Button("Sair", () =>
-            {
-#if UNITY_EDITOR
-                UnityEditor.EditorApplication.isPlaying = false;
-#else
-                Application.Quit();
-#endif
-            }, false);
-            card.Space(6f);
-            card.Small("Projeto da cadeira DESDJ. Modelos: Kenney, KayKit e pmndrs (licenças livres).");
-            card.Done();
         }
 
-        private void ShowHowTo()
+        /// <summary>Pause menu (Esc at the desk). "Voltar ao Menu" ends the game and returns to the title menu.</summary>
+        public void ShowPause()
         {
-            var ov = OverlayView.Instance;
-            var card = ov.Open(1100f);
-            card.Eyebrow("Como jogar");
-            card.Title("Uma cave, uma impressora, um bairro.", 46);
-            card.Para("• <b>A</b> amplifica o post, <b>O</b> oculta, <b>N</b> envia para o cesto sem mexer. Podes também clicar nos carimbos e no cesto.", 26);
-            card.Para("• <b>Espaço</b> puxa a alavanca e publica o turno. <b>Esc</b> volta à vista da mesa.", 26);
-            card.Para("• Arrasta os faders da mesa de mistura para dar mais ou menos alcance a cada categoria.", 26);
-            card.Para("• Durante a simulação, clica nos vizinhos que mostram um símbolo por cima para anotar a reação no caderno e no quadro de cortiça.", 26);
-            card.Para("• Receita e bairro andam em sentidos opostos: o que rende tende a fazer mal à coesão. Se a tensão passar de 70%, a receita cai para metade.", 26);
-            card.Button("Voltar", ShowMenu);
-            card.Done();
+            var pause = PauseMenuView.Instance;
+            if (pause == null || pause.IsOpen || pause.ClosedThisFrame) return;
+            pause.Show(() => Restart());
         }
 
-        public void Restart()
+        public void Restart(bool showStartScreen = true)
         {
             var gm = GameManager.Instance;
             gm.CreateSimulation();
-            TurnManager.Instance.ResetForNewGame();
+            TurnManager.Instance.ResetForNewGame(showStartScreen);
             RoomEvents.RaiseViewRequested(ViewId.Home);
         }
 
@@ -82,10 +64,10 @@ namespace EchoChamber
             var card = ov.Open(1240f);
 
             card.Eyebrow("Relatório de impacto social");
-            card.Title(ending.headline, 50);
+            card.Title(ending.headline);
             card.Para(ending.text, 25);
             card.Para("<i>" + Texts.Epilogue(sim.Understanding, sim.Tuning, sim.BalanceMissedForUnderstanding) + "</i>", 24);
-            BuildChart(card.Root, sim);
+            BuildChart(card, sim);
             for (int i = 0; i < sim.DayResults.Count; i++)
             {
                 var goals = sim.DayResults[i];
@@ -118,10 +100,10 @@ namespace EchoChamber
             card.Done();
         }
 
-        private static void BuildChart(Transform parent, GameSimulation sim)
+        private static void BuildChart(PaperCard card, GameSimulation sim)
         {
             const float W = 1100f, H = 240f, padL = 70f, padR = 20f, padT = 30f, padB = 40f;
-            var holder = UiFactory.Image(parent, Color.white, "Chart");
+            var holder = UiFactory.Image(card.Root, new Color(1f, 1f, 1f, 0.55f), "Chart");
             var le = holder.gameObject.AddComponent<LayoutElement>();
             le.minHeight = H;
             le.preferredHeight = H;
@@ -132,7 +114,7 @@ namespace EchoChamber
                 float y = padT + (1f - v) * (H - padT - padB);
                 var grid = UiFactory.Image(rt, UiPalette.Rule, "Grid");
                 Anchor(grid.rectTransform, padL, y, W - padL - padR, 2f);
-                var lab = UiFactory.Text(rt, Mathf.RoundToInt(v * 100f) + "%", 20, ReactionStyle.Hex("#6B6455"), TextAnchor.MiddleRight, FontStyle.Bold, "GridLabel");
+                var lab = card.Label(rt, Mathf.RoundToInt(v * 100f) + "%", ReactionStyle.Hex("#6B6455"), TMPro.TextAlignmentOptions.MidlineRight);
                 Anchor(lab.rectTransform, 4f, y - 12f, padL - 12f, 24f);
             }
 
@@ -165,11 +147,11 @@ namespace EchoChamber
                 }
             }
 
-            var l1 = UiFactory.Text(rt, "coesão", 22, UiPalette.Blue, TextAnchor.MiddleLeft, FontStyle.Bold, "LegendBlue");
+            var l1 = card.Label(rt, "COESÃO", UiPalette.Blue);
             Anchor(l1.rectTransform, W - 280f, 4f, 120f, 26f);
-            var l2 = UiFactory.Text(rt, "tensão", 22, UiPalette.Pink, TextAnchor.MiddleLeft, FontStyle.Bold, "LegendPink");
+            var l2 = card.Label(rt, "TENSÃO", UiPalette.Pink);
             Anchor(l2.rectTransform, W - 150f, 4f, 120f, 26f);
-            var foot = UiFactory.Text(rt, "turno a turno, 3 dias", 20, ReactionStyle.Hex("#6B6455"), TextAnchor.MiddleLeft, FontStyle.Bold, "Foot");
+            var foot = card.Label(rt, "TURNO A TURNO, 3 DIAS", ReactionStyle.Hex("#6B6455"));
             Anchor(foot.rectTransform, padL, H - 34f, 400f, 26f);
         }
 

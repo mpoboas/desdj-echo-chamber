@@ -23,7 +23,7 @@ namespace EchoChamber
         public StampView stamps;
         public LeverView lever;
         public TubeView tube;
-        public Material paperEdge;
+        public SlipView slipPrefab;
 
         public string PhaseText { get; private set; } = "-";
 
@@ -120,14 +120,16 @@ namespace EchoChamber
             }
         }
 
-        public void ResetForNewGame()
+        /// <param name="showStartScreen">False when the caller opens the intro card itself (Novo jogo from the menu).</param>
+        public void ResetForNewGame(bool showStartScreen = true)
         {
             if (sim != null) sim.EventRaised -= OnSimEvent;
             sim = GameManager.Instance.Sim;
             sim.EventRaised += OnSimEvent;
             ClearSlips();
             turnKey = -1;
-            introShown = reportShown = dayEndShown = endShown = simStarted = false;
+            introShown = !showStartScreen;
+            reportShown = dayEndShown = endShown = simStarted = false;
             firstDecisionHinted = false;
             pendingAct = null;
         }
@@ -237,7 +239,7 @@ namespace EchoChamber
         {
             var post = printQueue.Dequeue();
             string author = sim.AuthorOf(post);
-            var slip = SlipView.Create(post, author, paperEdge, slipParent);
+            var slip = SlipView.Create(slipPrefab, post, author, slipParent);
             if (sim.IsImposed(post)) slip.SetImposed();
             slip.SetInk(sim.InkLeft);
             slips.Add(slip);
@@ -521,14 +523,7 @@ namespace EchoChamber
             var day = sim.CurrentDay;
             var card = ov.Open(1240f);
 
-            var mast = UiFactory.Rect("Mast", card.Root);
-            var mh = UiFactory.HLayout(mast.gameObject, 10f, new RectOffset(0, 0, 0, 8));
-            mh.childForceExpandWidth = true;
-            mh.childAlignment = TextAnchor.LowerLeft;
-            var mt = UiFactory.Text(mast, "O Jornal do Bairro", 50, UiPalette.Ink, TextAnchor.LowerLeft, FontStyle.Bold, "Mast");
-            mt.gameObject.AddComponent<LayoutElement>().flexibleWidth = 2f;
-            var ms = UiFactory.Text(mast, (day.name + " · edição da " + Texts.TurnNames[sim.Turn].ToLowerInvariant()).ToUpperInvariant(), 19, UiPalette.Ink, TextAnchor.LowerRight, FontStyle.Bold, "Edition");
-            ms.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1.4f;
+            card.Masthead("O Jornal do Bairro", day.name + " · edição da " + Texts.TurnNames[sim.Turn].ToLowerInvariant());
             card.Rule();
 
             string headline;
@@ -539,20 +534,17 @@ namespace EchoChamber
                 headline = dot > 0 ? t.Substring(0, dot) : t;
             }
             else headline = log.Posts.Exists(e => e.Mode == DecisionMode.Amplify) ? "O bairro passou o turno colado ao telemóvel" : "Turno calmo no bairro";
-            card.Title(headline, 44);
+            card.Headline(headline);
 
             card.Columns(1.4f, 1f, out var left, out var right);
             card.Key("O que publicaste e o que aconteceu", left);
             foreach (var e in log.Posts)
             {
-                var row = UiFactory.Rect("Chain", left);
-                UiFactory.VLayout(row.gameObject, 2f, new RectOffset(0, 0, 4, 6));
                 string who = e.ViewerNames.Count == 0 ? "ninguém"
                     : string.Join(", ", e.ViewerNames.GetRange(0, Mathf.Min(3, e.ViewerNames.Count))) + (e.ViewerNames.Count > 3 ? $" e mais {e.ViewerNames.Count - 3}" : "");
                 string col = "#" + ColorUtility.ToHtmlStringRGB(ReactionStyle.CategoryColor(e.Post.category));
                 string rev = e.Revenue > 0 ? $" · +{e.Revenue} €" : "";
-                var line = UiFactory.Text(row, $"<b>[{Texts.ModeLabel(e.Mode)}]</b> <color={col}>●</color> <i>\"{e.Post.text}\"</i> → {e.Viewers} vizinhos{rev}", 24, UiPalette.Ink, TextAnchor.UpperLeft, FontStyle.Normal, "ChainText");
-                var fx = UiFactory.Text(row, "viram: " + who, 20, ReactionStyle.Hex("#4A4536"), TextAnchor.UpperLeft, FontStyle.Normal, "Who");
+                card.Chain($"<b>[{Texts.ModeLabel(e.Mode)}]</b> <color={col}>●</color> <font=\"Newsreader-Italic SDF\">\"{e.Post.text}\"</font> → {e.Viewers} vizinhos{rev}", "viram: " + who, left);
             }
 
             card.Key("Acontecimentos", right);
@@ -594,7 +586,7 @@ namespace EchoChamber
             var card = ov.Open(1100f);
             string dayShort = day.name.Contains("·") ? day.name.Substring(0, day.name.IndexOf('·')).Trim().ToLowerInvariant() : day.name.ToLowerInvariant();
             card.Eyebrow("Fim do " + dayShort);
-            card.Title(sim.RevenueDay >= day.target ? "O chefe está satisfeito." : "O chefe não atende o telefone.", 50);
+            card.Title(sim.RevenueDay >= day.target ? "O chefe está satisfeito." : "O chefe não atende o telefone.");
             foreach (var g in goals)
             {
                 string label = g.Kind == DayGoalKind.Revenue ? $"Meta do chefe: {day.target} €"
@@ -610,7 +602,7 @@ namespace EchoChamber
             card.Para("Os vizinhos dormem sobre o que viram hoje. Acordam um pouco mais calmos, mas a desconfiança e os hábitos ficam.", 26);
             card.Space(6f);
             card.Eyebrow("A seguir");
-            card.Title(next.name, 42);
+            card.Title(next.name);
             card.Para(next.brief, 26);
             card.Button("Abrir a sala", () =>
             {

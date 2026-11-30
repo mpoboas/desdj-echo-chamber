@@ -155,12 +155,40 @@ namespace EchoChamber.Editor
             return go;
         }
 
-        public static Font DefaultFont()
+        /// <summary>TMP font asset from Assets/_Project/UI/Fonts (e.g. "FamiljenGrotesk-Bold").</summary>
+        public static TMPro.TMP_FontAsset UiFont(string name)
         {
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/_Project/UI/Fonts/" + name + " SDF.asset");
         }
 
-        /// <summary>Flat sign with text (TextMesh) facing +Z.</summary>
+        /// <summary>
+        /// World-space TextMeshPro text. legacySize is the old TextMesh characterSize * fontSize
+        /// (0.894 converts it to a TMP font size with the same glyph height).
+        /// </summary>
+        public static TMPro.TextMeshPro WorldText(GameObject go, string text, float legacySize, TextAnchor anchor, Color color, string font = "FamiljenGrotesk-Bold")
+        {
+            var tmp = go.AddComponent<TMPro.TextMeshPro>();
+            tmp.font = UiFont(font);
+            tmp.text = text;
+            tmp.fontSize = legacySize * 0.894f;
+            tmp.color = color;
+            tmp.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            tmp.overflowMode = TMPro.TextOverflowModes.Overflow;
+            tmp.alignment = anchor == TextAnchor.UpperLeft ? TMPro.TextAlignmentOptions.TopLeft
+                : anchor == TextAnchor.UpperRight ? TMPro.TextAlignmentOptions.TopRight
+                : anchor == TextAnchor.UpperCenter ? TMPro.TextAlignmentOptions.Top
+                : anchor == TextAnchor.MiddleLeft ? TMPro.TextAlignmentOptions.MidlineLeft
+                : anchor == TextAnchor.MiddleRight ? TMPro.TextAlignmentOptions.MidlineRight
+                : anchor == TextAnchor.LowerLeft ? TMPro.TextAlignmentOptions.BottomLeft
+                : anchor == TextAnchor.LowerRight ? TMPro.TextAlignmentOptions.BottomRight
+                : anchor == TextAnchor.LowerCenter ? TMPro.TextAlignmentOptions.Bottom
+                : TMPro.TextAlignmentOptions.Midline;
+            var rt = (RectTransform)go.transform;
+            rt.sizeDelta = Vector2.zero;
+            return tmp;
+        }
+
+        /// <summary>Flat sign with text (TextMeshPro) facing +Z.</summary>
         public static GameObject Label(string name, string text, Vector2 size, string bgHex, string fgHex, Vector3 localPos, Transform parent, float textScale = 0.5f)
         {
             var bg = Quad(name, size, Unlit(bgHex), localPos, parent);
@@ -169,16 +197,9 @@ namespace EchoChamber.Editor
             t.transform.localPosition = new Vector3(0f, 0f, 0.01f);
             // Quad is scaled by size; counter-scale so the text keeps its proportions.
             t.transform.localScale = new Vector3(1f / size.x, 1f / size.y, 1f);
-            var tm = t.AddComponent<TextMesh>();
-            tm.text = text;
-            tm.font = DefaultFont();
-            tm.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.color = Hex(fgHex);
-            tm.fontSize = 64;
-            // 64pt LegacyRuntime: about 0.041 wide per char and 0.0715 tall at characterSize 0.01
-            tm.characterSize = 0.01f * Mathf.Min(0.9f * size.x / (0.041f * Mathf.Max(1, text.Length)), textScale * size.y / 0.0715f);
+            // sized as the old TextMesh: about 0.041 wide per char and 0.0715 tall per 0.64 legacy size
+            float legacy = 0.64f * Mathf.Min(0.9f * size.x / (0.041f * Mathf.Max(1, text.Length)), textScale * size.y / 0.0715f);
+            WorldText(t, text, legacy, TextAnchor.MiddleCenter, Hex(fgHex));
             return bg;
         }
 

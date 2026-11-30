@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace EchoChamber
@@ -5,7 +6,7 @@ namespace EchoChamber
     /// <summary>Sticky note on the CRT with the boss target for today.</summary>
     public class StickyNoteView : MonoBehaviour
     {
-        public TextMesh text;
+        public TMP_Text text;
 
         private void Update()
         {

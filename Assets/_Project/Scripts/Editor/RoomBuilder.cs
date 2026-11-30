@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 using static EchoChamber.Editor.SceneBuilderUtil;
 
@@ -71,17 +72,13 @@ namespace EchoChamber.Editor
             go.transform.localPosition = localPos;
             // lying on a horizontal surface, readable from the player seat (+Z side looking towards -Z)
             go.transform.localRotation = Quaternion.Euler(90f, 180f + yaw, 0f);
-            var tm = go.AddComponent<TextMesh>();
-            tm.font = DefaultFont();
-            go.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
-            tm.text = text;
-            tm.fontSize = 64;
-            tm.characterSize = charSize;
-            tm.anchor = anchor;
-            tm.alignment = TextAlignment.Center;
-            tm.color = Hex(colHex);
+            WorldText(go, text, charSize * 64f, anchor, Hex(colHex));
             return go;
         }
+
+        public const string CrtPrefabPath = "Assets/_Project/Prefabs/Room/CRTScreen.prefab";
+        public const string CrtScreenMaterialPath = "Assets/_Project/Art/Materials/crt_screen.mat";
+        public const string CorkBoardPrefabPath = "Assets/_Project/Prefabs/Room/CorkBoard.prefab";
 
         public static Result Build(ContentSet content, TuningData tuning, Transform parent)
         {
@@ -206,7 +203,7 @@ namespace EchoChamber.Editor
             Label("CrtBrand", "VZ-14 COLOR", new Vector2(0.11f, 0.02f), "#E0D6BD", "#6B6455", P(-0.18f, 0.125f, 0.251f), crt, 0.7f);
             var note = Label("StickyNote", "meta: 140", new Vector2(0.085f, 0.085f), "#FFE86B", "#1E2333", P(0.25f, 0.56f, 0.252f), crt, 0.3f);
             note.transform.localRotation = Quaternion.Euler(0f, 180f, 0.12f * Mathf.Rad2Deg);
-            note.AddComponent<StickyNoteView>().text = note.GetComponentInChildren<TextMesh>();
+            note.AddComponent<StickyNoteView>().text = note.GetComponentInChildren<TMPro.TMP_Text>();
             // keyboard
             var kb = B("KeyboardBase", crt, new Vector3(0.5f, 0.028f, 0.18f), new Vector3(0f, 0.014f, 0.37f), beige);
             kb.transform.localRotation = Quaternion.Euler(0.05f * Mathf.Rad2Deg, 0f, 0f);
@@ -220,19 +217,22 @@ namespace EchoChamber.Editor
             var clockSub = MakeText("ClockSub", "TEMPO PARA DECIDIR", clockFace.transform, new Vector3(0f, -0.3f, -0.01f), 0.0036f, "#8C93AB");
             clockSub.transform.localScale = new Vector3(1f / 0.26f, 1f / 0.104f, 1f);
             var cv = crt.gameObject.AddComponent<ClockView>();
-            cv.main = clockMain.GetComponent<TextMesh>();
-            cv.sub = clockSub.GetComponent<TextMesh>();
+            cv.main = clockMain.GetComponent<TMPro.TMP_Text>();
+            cv.sub = clockSub.GetComponent<TMPro.TMP_Text>();
             res.clock = cv;
-            var crtMon = crt.gameObject.AddComponent<CRTMonitor>();
-            crtMon.screen = screen.GetComponent<Renderer>();
-            crtMon.circle = TextureGen.Spr("spr_disc");
-            crtMon.ring = TextureGen.Spr("spr_ring");
-            crtMon.diamond = TextureGen.Spr("spr_diamond");
-            crtMon.triangle = TextureGen.Spr("spr_triangle");
-            crtMon.star = TextureGen.Spr("spr_star");
-            crtMon.house = TextureGen.Spr("spr_house");
-            crtMon.scanlines = TextureGen.Spr("spr_scanlines");
-            crtMon.vignette = TextureGen.Spr("spr_vignette");
+            // CRT content is an authored prefab rendering into a RenderTexture asset shown by the screen material
+            var crtPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CrtPrefabPath);
+            CRTMonitor crtMon = null;
+            if (crtPrefab != null)
+            {
+                // the CRT camera and canvas live far from the room so nothing else is in their view
+                var crtInst = (GameObject)PrefabUtility.InstantiatePrefab(crtPrefab);
+                crtInst.transform.position = new Vector3(2000f, 2000f, 2000f);
+                crtMon = crtInst.GetComponent<CRTMonitor>();
+            }
+            else Debug.LogError("CRT prefab missing at " + CrtPrefabPath);
+            var crtMat = AssetDatabase.LoadAssetAtPath<Material>(CrtScreenMaterialPath);
+            if (crtMat != null) screen.GetComponent<Renderer>().sharedMaterial = crtMat;
             res.crt = crtMon;
             var glow = new GameObject("CrtGlow").AddComponent<Light>();
             glow.transform.SetParent(t, false);
@@ -355,7 +355,7 @@ namespace EchoChamber.Editor
                 mv.knobs[i] = knobG;
                 FlatText("CatLabel", catNames[i], mixer, P(x, 0.0525f, -0.158f), 0.0016f, col);
                 var val = FlatText("Value", "50%", mixer, P(x, 0.0525f, 0.15f), 0.0021f, "#F1ECE0");
-                mv.valueLabels[i] = val.GetComponent<TextMesh>();
+                mv.valueLabels[i] = val.GetComponent<TMPro.TMP_Text>();
             }
             res.mixer = mv;
 
@@ -397,8 +397,10 @@ namespace EchoChamber.Editor
             var boardQuad = Quad("BoardSurface", new Vector2(1.12f, 0.77f), TextureGen.TexMat("tex_cork", Vector2.one, 0.95f), Vector3.zero, boardAnchor.transform);
             Hit(boardQuad, new Vector3(1f, 1f, 0.1f), Vector3.zero, ClickAction.Zoom, "Quadro dos vizinhos (clica para ver)", ViewId.Board);
             res.boardAnchor = boardAnchor.transform;
-            var cork = boardAnchor.AddComponent<CorkBoardView>();
-            cork.disc = TextureGen.Spr("spr_disc");
+            // board content is an authored prefab (Prefabs/Room/CorkBoard.prefab)
+            var corkPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorkBoardPrefabPath);
+            if (corkPrefab != null) PrefabUtility.InstantiatePrefab(corkPrefab, boardAnchor.transform);
+            else Debug.LogError("Cork board prefab missing at " + CorkBoardPrefabPath);
 
             // pneumatic tube
             var tubeGlass = Mat("#DDE8F0", 0.05f, 0f, null, 1f, 0.28f);
@@ -503,15 +505,7 @@ namespace EchoChamber.Editor
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
-            var tm = go.AddComponent<TextMesh>();
-            tm.font = DefaultFont();
-            go.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
-            tm.text = text;
-            tm.fontSize = 64;
-            tm.characterSize = charSize;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.alignment = TextAlignment.Center;
-            tm.color = Hex(colHex);
+            WorldText(go, text, charSize * 64f, TextAnchor.MiddleCenter, Hex(colHex), "JetBrainsMono-Bold");
             return go;
         }
 

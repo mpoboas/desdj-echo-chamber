@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,7 +10,7 @@ namespace EchoChamber
         public static bool Dragging { get; private set; }
 
         public Transform[] knobs = new Transform[5];
-        public TextMesh[] valueLabels = new TextMesh[5];
+        public TMP_Text[] valueLabels = new TMP_Text[5];
         public float zAtZero = 0.1f;
         public float zAtFull = -0.1f;
         public float surfaceWorldY = -0.1f;

@@ -1,257 +1,129 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace EchoChamber
 {
     /// <summary>
-    /// The CRT monitor: an orthographic camera renders a uGUI map of the neighbourhood into a RenderTexture.
-    /// Shows places, crisis rings, neighbours as neutral dots, who received which post, cohesion and tension.
-    /// Never shows hidden neighbour states (pillar: see only what people do).
+    /// The CRT monitor (Prefabs/Room/CRTScreen.prefab): an orthographic camera renders a uGUI map of the
+    /// neighbourhood into a RenderTexture asset shown on the monitor. Shows places, crisis rings, neighbours as
+    /// neutral dots, who received which post, cohesion and tension. Never shows hidden neighbour states
+    /// (pillar: see only what people do). Static parts are authored in the prefab; places are spawned from
+    /// the place template at their data positions.
     /// </summary>
     public class CRTMonitor : MonoBehaviour
     {
-        public Renderer screen;
-        public Sprite circle;
-        public Sprite ring;
-        public Sprite diamond;
-        public Sprite triangle;
-        public Sprite star;
-        public Sprite house;
-        public Sprite scanlines;
-        public Sprite vignette;
-        public Vector3 offscreenOrigin = new Vector3(2000f, 2000f, 2000f);
+        [Header("Layers and templates")]
+        [SerializeField] private RectTransform placeLayer;
+        [SerializeField] private RectTransform linkLayer;
+        [SerializeField] private RectTransform lineLayer;
+        [SerializeField] private RectTransform dotLayer;
+        [SerializeField] private CrtPlace placeTemplate;
+        [SerializeField] private Image linkTemplate;
+        [SerializeField] private Image lineTemplate;
+        [SerializeField] private Image dotTemplate;
+        [SerializeField] private RectTransform antennaPulse;
 
-        private const int W = 640, H = 480;
-        private static readonly Color Bg = ReactionStyle.Hex("#0F1A2E");
+        [Header("Header")]
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text phase;
+        [SerializeField] private TMP_Text metrics;
 
-        private RenderTexture rt;
-        private Camera crtCam;
-        private RectTransform root;
-        private Text topLeft, topLeft2, topRight;
-        private readonly Dictionary<PlaceId, Image> placeIcon = new Dictionary<PlaceId, Image>();
-        private readonly Dictionary<PlaceId, Text> placeLabel = new Dictionary<PlaceId, Text>();
-        private readonly Dictionary<PlaceId, Image> ringFill = new Dictionary<PlaceId, Image>();
-        private readonly Dictionary<PlaceId, Text> ringLabel = new Dictionary<PlaceId, Text>();
+        [Header("Places")]
+        [SerializeField] private List<CrtPlaceStyle> placeStyles = new List<CrtPlaceStyle>();
+
+        [Header("Map (world 1000 x 640 to screen pixels)")]
+        [SerializeField] private Vector2 mapOrigin = new Vector2(30f, 70f);
+        [SerializeField] private Vector2 mapSize = new Vector2(580f, 380f);
+        [SerializeField] private Vector2 antennaWorld = new Vector2(505f, 318f);
+        [SerializeField] private int linkPoolSize = 40;
+        [SerializeField] private int linePoolSize = 160;
+        [SerializeField] private float refreshRate = 20f;
+
+        [Header("Colours")]
+        [SerializeField] private Color iconColor = new Color(0.945f, 0.925f, 0.878f);
+        [SerializeField] private Color closedIconColor = new Color(0.227f, 0.271f, 0.376f);
+        [SerializeField] private Color labelColor = new Color(0.788f, 0.808f, 0.867f);
+        [SerializeField] private Color closedLabelColor = new Color(1f, 0.31f, 0.545f);
+        [SerializeField] private Color dotColor = new Color(0.851f, 0.871f, 0.918f);
+        [SerializeField] private Color linkColor = new Color(0.945f, 0.925f, 0.878f, 0.25f);
+        [SerializeField] private Color simulateColor = new Color(0.239f, 1f, 0.541f);
+        [SerializeField] private Color idleColor = new Color(0.549f, 0.576f, 0.671f);
+
+        private readonly Dictionary<PlaceId, CrtPlace> places = new Dictionary<PlaceId, CrtPlace>();
         private readonly List<Image> dots = new List<Image>();
         private readonly List<Image> linkPool = new List<Image>();
         private readonly List<Image> linePool = new List<Image>();
-        private Image antenna, antennaPulse;
+        private bool built;
         private float timer;
 
-        private static float Mx(float lx) => 30f + lx / 1000f * 580f;
-        private static float My(float ly) => 70f + ly / 640f * 380f;
+        private float Mx(float lx) => mapOrigin.x + lx / 1000f * mapSize.x;
+        private float My(float ly) => mapOrigin.y + ly / 640f * mapSize.y;
 
-        private struct RingDef
-        {
-            public string label;
-            public Color col;
-            public bool inverse;
-            public bool good;
-        }
-
-        private static readonly Dictionary<PlaceId, RingDef> Rings = new Dictionary<PlaceId, RingDef>
-        {
-            { PlaceId.Mercearia, new RingDef { label = "MEDO", col = ReactionStyle.Hex("#FF4F8B") } },
-            { PlaceId.Junta, new RingDef { label = "REVOLTA", col = ReactionStyle.Hex("#FF4F8B") } },
-            { PlaceId.Livraria, new RingDef { label = "VIDA", col = ReactionStyle.Hex("#2FB37E"), inverse = true } },
-            { PlaceId.Praca, new RingDef { label = "COMUNIDADE", col = ReactionStyle.Hex("#4C7DFF"), good = true } },
-        };
-
-        private Sprite ShapeFor(PlaceId id)
-        {
-            switch (id)
-            {
-                case PlaceId.Cafe: return circle;
-                case PlaceId.Mercearia: return UiFactory.White();
-                case PlaceId.CasasN:
-                case PlaceId.CasasS: return house;
-                case PlaceId.Junta: return diamond;
-                case PlaceId.Livraria: return triangle;
-                default: return star;
-            }
-        }
-
-        private static string ShortName(PlaceId id)
-        {
-            switch (id)
-            {
-                case PlaceId.Cafe: return "CAFÉ";
-                case PlaceId.Mercearia: return "MERCEARIA";
-                case PlaceId.CasasN: return "CASAS";
-                case PlaceId.Junta: return "JUNTA";
-                case PlaceId.Livraria: return "LIVRARIA";
-                case PlaceId.CasasS: return "PRÉDIO";
-                default: return "PRAÇA";
-            }
-        }
+        private static readonly string[] TurnNames = { "MANHÃ", "TARDE", "NOITE" };
 
         private void Start()
         {
             Build();
         }
 
-        private void OnDestroy()
+        private CrtPlaceStyle StyleFor(PlaceId id)
         {
-            if (rt != null) rt.Release();
+            foreach (var s in placeStyles)
+                if (s.place == id) return s;
+            return new CrtPlaceStyle { place = id, shortName = id.ToString().ToUpperInvariant(), shape = null };
         }
 
-        private RectTransform Place(Transform parent, string name, float x, float y, float w, float h)
+        private static T Spawn<T>(T template, RectTransform parent) where T : Component
         {
-            var r = UiFactory.Rect(name, parent);
-            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
-            r.pivot = new Vector2(0.5f, 0.5f);
-            r.anchoredPosition = new Vector2(x, -y);
-            r.sizeDelta = new Vector2(w, h);
-            return r;
-        }
-
-        private Image Img(Transform parent, string name, float x, float y, float w, float h, Color c, Sprite s = null)
-        {
-            var im = UiFactory.Image(parent, c, name, s);
-            var r = im.rectTransform;
-            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
-            r.pivot = new Vector2(0.5f, 0.5f);
-            r.anchoredPosition = new Vector2(x, -y);
-            r.sizeDelta = new Vector2(w, h);
-            return im;
-        }
-
-        private Text Txt(Transform parent, string name, string text, int size, Color c, TextAnchor a, float x, float y, float w = 300f)
-        {
-            var t = UiFactory.Text(parent, text, size, c, a, FontStyle.Bold, name);
-            var r = t.rectTransform;
-            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
-            r.pivot = a == TextAnchor.MiddleLeft || a == TextAnchor.UpperLeft ? new Vector2(0f, 0.5f)
-                : a == TextAnchor.MiddleRight || a == TextAnchor.UpperRight ? new Vector2(1f, 0.5f) : new Vector2(0.5f, 0.5f);
-            r.anchoredPosition = new Vector2(x, -y);
-            r.sizeDelta = new Vector2(w, size + 6);
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            return t;
+            var c = Instantiate(template, parent, false);
+            c.gameObject.SetActive(true);
+            return c;
         }
 
         private void Build()
         {
             var gm = GameManager.Instance;
+            if (gm == null) return;
             var content = gm.Content;
+            placeTemplate.gameObject.SetActive(false);
+            linkTemplate.gameObject.SetActive(false);
+            lineTemplate.gameObject.SetActive(false);
+            dotTemplate.gameObject.SetActive(false);
 
-            rt = new RenderTexture(W, H, 16, RenderTextureFormat.ARGB32) { name = "CRT" };
-            rt.Create();
-
-            var camGo = new GameObject("CRTCamera");
-            camGo.transform.SetParent(transform, false);
-            camGo.transform.position = offscreenOrigin;
-            crtCam = camGo.AddComponent<Camera>();
-            crtCam.orthographic = true;
-            crtCam.orthographicSize = H / 2f;
-            crtCam.clearFlags = CameraClearFlags.SolidColor;
-            crtCam.backgroundColor = Bg;
-            crtCam.cullingMask = 1 << 5;
-            crtCam.targetTexture = rt;
-            crtCam.nearClipPlane = 0.1f;
-            crtCam.farClipPlane = 10f;
-            crtCam.depth = -50;
-            crtCam.allowHDR = false;
-            crtCam.allowMSAA = false;
-
-            var cgo = new GameObject("CRTCanvas");
-            cgo.transform.SetParent(transform, false);
-            cgo.layer = 5;
-            var canvas = cgo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = crtCam;
-            canvas.planeDistance = 5f;
-            var scaler = cgo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            scaler.scaleFactor = 1f;
-            var rootRect = cgo.GetComponent<RectTransform>();
-            root = UiFactory.Rect("Root", cgo.transform);
-            UiFactory.Stretch(root);
-            SetLayerRecursive(cgo, 5);
-
-            Img(root, "Bg", W / 2f, H / 2f, W, H, Bg);
-
-            // streets
-            Color street = ReactionStyle.Hex("#22355A");
-            Img(root, "StreetH", (Mx(0) + Mx(1000)) / 2f, My(318f), Mx(1000) - Mx(0), 22f, street);
-            Img(root, "StreetV", Mx(505f), (My(20f) + My(318f)) / 2f, 22f, My(318f) - My(20f), street);
-
-            // contagion link pool
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < linkPoolSize; i++)
             {
-                var l = Img(root, "Link", 0, 0, 1, 1.5f, new Color(0.945f, 0.925f, 0.878f, 0.25f));
+                var l = Spawn(linkTemplate, linkLayer);
                 l.gameObject.SetActive(false);
                 linkPool.Add(l);
             }
 
-            // places and rings
             foreach (var p in content.places)
             {
-                float cx = Mx(p.rect[0] + p.rect[2] / 2f), cy = My(p.rect[1] + p.rect[3] / 2f);
-                bool isHome = p.id == PlaceId.CasasN || p.id == PlaceId.CasasS;
-                float r = isHome ? 11f : 15f;
-                if (Rings.TryGetValue(p.id, out var rd))
-                {
-                    Img(root, "RingTrack", cx, cy, 64f, 64f, new Color(1f, 1f, 1f, 0.08f), ring);
-                    var fill = Img(root, "RingFill_" + p.id, cx, cy, 64f, 64f, rd.col, ring);
-                    fill.type = Image.Type.Filled;
-                    fill.fillMethod = Image.FillMethod.Radial360;
-                    fill.fillOrigin = 2;
-                    fill.fillClockwise = true;
-                    ringFill[p.id] = fill;
-                    ringLabel[p.id] = Txt(root, "RingLabel", rd.label, 12, rd.col, TextAnchor.MiddleCenter, cx, cy - 40f);
-                }
-                var icon = Img(root, "Place_" + p.id, cx, cy, r * 2.4f, r * 2.4f, ReactionStyle.Hex("#F1ECE0"), ShapeFor(p.id));
-                placeIcon[p.id] = icon;
-                placeLabel[p.id] = Txt(root, "PlaceLabel", ShortName(p.id), 14, ReactionStyle.Hex("#C9CEDD"), TextAnchor.MiddleCenter, cx, cy + (rd.label != null ? 50f : 30f));
+                var style = StyleFor(p.id);
+                var marker = Spawn(placeTemplate, placeLayer);
+                marker.name = "Place_" + p.id;
+                var r = (RectTransform)marker.transform;
+                r.anchoredPosition = new Vector2(Mx(p.rect[0] + p.rect[2] / 2f), -My(p.rect[1] + p.rect[3] / 2f));
+                marker.Setup(style);
+                places[p.id] = marker;
             }
 
-            // antenna
-            float ax = Mx(505f), ay = My(318f);
-            antennaPulse = Img(root, "AntennaPulse", ax, ay, 28f, 28f, new Color(1f, 0.71f, 0.28f, 0.5f), ring);
-            antenna = Img(root, "Antenna", ax, ay, 18f, 18f, UiPalette.Amber, circle);
-
-            // delivery line pool
-            for (int i = 0; i < 160; i++)
+            for (int i = 0; i < linePoolSize; i++)
             {
-                var l = Img(root, "Line", 0, 0, 1, 3f, Color.white);
+                var l = Spawn(lineTemplate, lineLayer);
                 l.gameObject.SetActive(false);
                 linePool.Add(l);
             }
 
-            // neighbour dots
             for (int i = 0; i < content.neighbours.Count; i++)
-                dots.Add(Img(root, "Dot_" + i, 0, 0, 14f, 14f, ReactionStyle.Hex("#D9DEEA"), circle));
-
-            // header
-            Img(root, "Header", W / 2f, 26f, W, 52f, ReactionStyle.Hex("#152440"));
-            topLeft = Txt(root, "Title", "", 18, UiPalette.Amber, TextAnchor.MiddleLeft, 16f, 22f);
-            topLeft2 = Txt(root, "Phase", "", 18, UiPalette.Muted, TextAnchor.MiddleLeft, 16f, 42f);
-            topRight = Txt(root, "Metrics", "", 18, UiPalette.Paper, TextAnchor.MiddleRight, W - 16f, 32f, 400f);
-
-            // legend
-            Txt(root, "Legend1", "o vizinho (a app não sabe o que sentem)", 12, ReactionStyle.Hex("#D9DEEA"), TextAnchor.MiddleLeft, 16f, H - 12f, 340f);
-            Txt(root, "Legend2", "- juntos   anel cheio = crise", 12, UiPalette.Muted, TextAnchor.MiddleLeft, 380f, H - 12f, 250f);
-
-            // CRT finish
-            var scan = Img(root, "Scanlines", W / 2f, H / 2f, W, H, new Color(1f, 1f, 1f, 1f), scanlines);
-            scan.type = Image.Type.Tiled;
-            var vig = Img(root, "Vignette", W / 2f, H / 2f, W, H, Color.white, vignette);
-
-            if (screen != null)
             {
-                var mat = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-                mat.SetTexture("_BaseMap", rt);
-                mat.mainTexture = rt;
-                screen.sharedMaterial = mat;
+                var d = Spawn(dotTemplate, dotLayer);
+                d.name = "Dot_" + i;
+                dots.Add(d);
             }
-        }
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            foreach (Transform t in go.transform) SetLayerRecursive(t.gameObject, layer);
+            built = true;
         }
 
         private static void SetLine(Image img, Vector2 a, Vector2 b, float width, Color c)
@@ -269,12 +141,10 @@ namespace EchoChamber
         private void Update()
         {
             timer -= Time.deltaTime;
-            if (timer > 0f || root == null) return;
-            timer = 1f / 20f;
+            if (timer > 0f || !built) return;
+            timer = 1f / refreshRate;
             Redraw();
         }
-
-        private static readonly string[] TurnNames = { "MANHÃ", "TARDE", "NOITE" };
 
         private void Redraw()
         {
@@ -288,33 +158,30 @@ namespace EchoChamber
             string dayName = content.days[Mathf.Clamp(sim.Day, 0, content.days.Count - 1)].name;
             int dot = dayName.IndexOf('·');
             string dayShort = (dot > 0 ? dayName.Substring(0, dot).Trim() : dayName).ToUpperInvariant();
-            topLeft.text = $"{dayShort} · {TurnNames[Mathf.Clamp(sim.Turn, 0, 2)]}";
-            topLeft2.text = phaseTxt;
-            topLeft2.color = sim.Phase == GamePhase.Simulate ? ReactionStyle.Hex("#3DFF8A") : UiPalette.Muted;
-            topRight.text = $"COESÃO {Mathf.RoundToInt(sim.Metrics.Cohesion * 100f)}%  TENSÃO {Mathf.RoundToInt(sim.Metrics.Tension * 100f)}%";
+            title.text = $"{dayShort} · {TurnNames[Mathf.Clamp(sim.Turn, 0, 2)]}";
+            phase.text = phaseTxt;
+            phase.color = sim.Phase == GamePhase.Simulate ? simulateColor : idleColor;
+            metrics.text = $"COESÃO {Mathf.RoundToInt(sim.Metrics.Cohesion * 100f)}%  TENSÃO {Mathf.RoundToInt(sim.Metrics.Tension * 100f)}%";
 
             // places and rings
             foreach (var p in content.places)
             {
+                var m = places[p.id];
                 bool closed = (p.id == PlaceId.Mercearia && !sim.Rings.MerceariaOpen) || (p.id == PlaceId.Livraria && !sim.Rings.LivrariaOpen);
-                placeIcon[p.id].color = closed ? ReactionStyle.Hex("#3A4560") : ReactionStyle.Hex("#F1ECE0");
-                var lab = placeLabel[p.id];
-                lab.text = closed ? "FECHADO" : ShortName(p.id);
-                lab.color = closed ? ReactionStyle.Hex("#FF4F8B") : ReactionStyle.Hex("#C9CEDD");
+                m.icon.color = closed ? closedIconColor : iconColor;
+                m.label.text = closed ? "FECHADO" : m.style.shortName;
+                m.label.color = closed ? closedLabelColor : labelColor;
 
-                if (Rings.TryGetValue(p.id, out var rd))
-                {
-                    bool visible = !(p.id == PlaceId.Livraria && sim.Day < 1);
-                    ringFill[p.id].gameObject.SetActive(visible);
-                    ringLabel[p.id].gameObject.SetActive(visible);
-                    if (!visible) continue;
-                    float v = p.id == PlaceId.Mercearia ? sim.Rings.Mercearia : p.id == PlaceId.Junta ? sim.Rings.Junta
-                        : p.id == PlaceId.Livraria ? sim.Rings.Livraria : sim.Rings.Praca;
-                    bool warn = rd.inverse ? v < 0.25f : (!rd.good && v > 0.75f);
-                    bool blink = Mathf.FloorToInt(Time.time * 1000f / 220f) % 2 == 1;
-                    ringFill[p.id].fillAmount = v;
-                    ringFill[p.id].color = warn && blink ? Color.white : rd.col;
-                }
+                if (!m.style.hasRing) continue;
+                bool visible = !(p.id == PlaceId.Livraria && sim.Day < 1);
+                m.ring.SetActive(visible);
+                if (!visible) continue;
+                float v = p.id == PlaceId.Mercearia ? sim.Rings.Mercearia : p.id == PlaceId.Junta ? sim.Rings.Junta
+                    : p.id == PlaceId.Livraria ? sim.Rings.Livraria : sim.Rings.Praca;
+                bool warn = m.style.inverse ? v < 0.25f : (!m.style.good && v > 0.75f);
+                bool blink = Mathf.FloorToInt(Time.time * 1000f / 220f) % 2 == 1;
+                m.ringFill.fillAmount = v;
+                m.ringFill.color = warn && blink ? Color.white : m.style.ringColor;
             }
 
             // contagion links between neighbours that are close at the same place
@@ -327,17 +194,17 @@ namespace EchoChamber
                     var b = ns[j];
                     if (!sim.Contagion.CanInteract(a, b)) continue;
                     if (li >= linkPool.Count) break;
-                    SetLine(linkPool[li++], new Vector2(Mx(a.X), My(a.Y)), new Vector2(Mx(b.X), My(b.Y)), 1.5f, new Color(0.945f, 0.925f, 0.878f, 0.25f));
+                    SetLine(linkPool[li++], new Vector2(Mx(a.X), My(a.Y)), new Vector2(Mx(b.X), My(b.Y)), 1.5f, linkColor);
                 }
             for (; li < linkPool.Count; li++) linkPool[li].gameObject.SetActive(false);
 
             // antenna pulse
             float pulse = 14f + (Time.time * 1000f / 40f) % 16f;
-            antennaPulse.rectTransform.sizeDelta = new Vector2(pulse * 2f, pulse * 2f);
+            antennaPulse.sizeDelta = new Vector2(pulse * 2f, pulse * 2f);
 
             // deliveries (Mini Metro style lines)
             int ci = 0;
-            float ax = Mx(505f), ay = My(318f);
+            float ax = Mx(antennaWorld.x), ay = My(antennaWorld.y);
             foreach (var d in sim.Deliveries)
             {
                 if (!d.Started) continue;
@@ -359,14 +226,14 @@ namespace EchoChamber
             for (; ci < linePool.Count; ci++) linePool[ci].gameObject.SetActive(false);
 
             // neighbours as neutral dots
-            for (int i = 0; i < ns.Count; i++)
+            for (int i = 0; i < ns.Count && i < dots.Count; i++)
             {
                 var n = ns[i];
                 bool inside = !n.IsMoving && n.Place.HasValue && content.FindPlace(n.Place.Value).indoor;
                 float r = inside ? 10f : 14f;
                 dots[i].rectTransform.anchoredPosition = new Vector2(Mx(n.X), -My(n.Y));
                 dots[i].rectTransform.sizeDelta = new Vector2(r, r);
-                var c = ReactionStyle.Hex("#D9DEEA");
+                var c = dotColor;
                 c.a = inside ? 0.45f : 1f;
                 dots[i].color = c;
             }

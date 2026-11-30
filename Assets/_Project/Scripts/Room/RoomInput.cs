@@ -45,7 +45,13 @@ namespace EchoChamber
             if (kb.oKey.wasPressedThisFrame) RoomEvents.RaiseClicked(ClickAction.Hide, null);
             if (kb.nKey.wasPressedThisFrame) RoomEvents.RaiseClicked(ClickAction.Normal, null);
             if (kb.spaceKey.wasPressedThisFrame) RoomEvents.RaiseClicked(ClickAction.Lever, null);
-            if (kb.escapeKey.wasPressedThisFrame) RoomEvents.RaiseViewRequested(ViewId.Home);
+            if (kb.escapeKey.wasPressedThisFrame)
+            {
+                // Esc first returns to the desk view; at the desk it opens the pause menu.
+                bool atHome = CameraRig.Instance == null || CameraRig.Instance.Current == ViewId.Home;
+                if (atHome && GameFlow.Instance != null) GameFlow.Instance.ShowPause();
+                else RoomEvents.RaiseViewRequested(ViewId.Home);
+            }
         }
 
         private static bool PointerOverUi()

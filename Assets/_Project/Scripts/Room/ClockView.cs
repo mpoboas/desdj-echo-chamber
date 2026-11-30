@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace EchoChamber
@@ -5,8 +6,8 @@ namespace EchoChamber
     /// <summary>Digital clock on top of the CRT: decision countdown, "AO VIVO" during the simulation.</summary>
     public class ClockView : MonoBehaviour
     {
-        public TextMesh main;
-        public TextMesh sub;
+        public TMP_Text main;
+        public TMP_Text sub;
 
         private static readonly string[] TurnNames = { "MANHÃ", "TARDE", "NOITE" };
 

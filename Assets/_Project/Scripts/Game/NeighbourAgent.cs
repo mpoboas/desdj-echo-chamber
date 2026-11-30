@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,7 +15,7 @@ namespace EchoChamber
         public int index;
         public Transform visual;
         public SpriteRenderer iconDisc;
-        public TextMesh iconGlyph;
+        public TMP_Text iconGlyph;
         public GameObject protestSign;
         public float catchUpSpeed = 1.35f;
 

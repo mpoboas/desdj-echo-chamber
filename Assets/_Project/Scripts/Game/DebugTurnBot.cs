@@ -24,6 +24,13 @@ namespace EchoChamber
             wait -= Time.deltaTime;
             if (wait > 0f) return;
 
+            if (MainMenuView.Instance != null && MainMenuView.Instance.IsOpen)
+            {
+                if (closeOverlays) MainMenuView.Instance.NewGame();
+                wait = 0.5f;
+                return;
+            }
+
             if (OverlayView.Instance != null && OverlayView.Instance.IsOpen)
             {
                 if (closeOverlays && !(stopAtEnd && sim.Phase == GamePhase.End))
