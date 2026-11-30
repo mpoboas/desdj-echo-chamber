@@ -23,6 +23,11 @@ namespace EchoChamber
         public PlaceId Target;
         public ActionKind Action = ActionKind.Casa;
         public float Dwell;
+        /// <summary>
+        /// Wait rolled when a post reached this neighbour, not applied yet. The routine (or the behaviour graph)
+        /// cuts Dwell to this value. Null when there is no post to react to.
+        /// </summary>
+        public float? PendingPostDwell;
         public bool Crossing;
         public bool Waiting;
 

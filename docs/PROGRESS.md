@@ -1,6 +1,32 @@
 # Progress
 
-Branch: `feature/unity-port`. Resume here after any interruption (also read `git log`).
+## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)
+
+- **Painel de demonstração (2026-11-27):** a `AiSandbox.unity` mostra a IA de forma visual (`AiDebugOverlay`, UI Toolkit): ramo do graph, estados escondidos, utilidade de cada ação, decisões, rota lógica, caminho no NavMesh e contágio. Guião para o professor em `docs/AI.md` (secção 8b). Verificado em Play Mode com capturas (`docs/screenshots/ai_demo_panel.png`, `ai_behavior_graph_debug.jpg`); 122 testes a passar. **Por confirmar:** os ícones do debugger do Behavior Graph com o editor em primeiro plano (em segundo plano não se atualizaram).
+- **Docs (2026-11-27):** GDD v1 entregue recuperado do `first-prototype` como `docs/GDD_v1.pdf`; versões do GDD passam a ser v1, v2 (`docs/GDD.md`) e v3 (final). Novo `docs/GDD_CHANGELOG.md` com tudo o que mudou face ao v1. Removidos 6 docs que só serviam o v1 (lista em `docs/DECISIONS.md`). README reescrito para o v2.
+
+- **Feito:** `com.unity.behavior` 1.0.16 instalado. O ciclo de cada vizinho saiu do `GameSimulation` para `Simulation/NeighbourRoutine.cs` (C# puro). Um behavior graph (`Data/AI/NeighbourBehavior.asset`, gerado pelo menu `Echo Chamber/AI/Build Neighbour Behavior Graph`) orquestra o ciclo: andar, reagir a um post (encurta a espera), decidir pelo `UtilityBrain`, esperar. Os nós ficam em `Scripts/Game/Behavior/` e só chamam a simulação. O movimento continua no `NavMeshAgent` do `NeighbourAgent`. Explicação para o professor em `docs/AI.md`; decisões em `docs/DECISIONS.md` (2026-11-27).
+- **Verificado:** compilação sem erros nem avisos novos; 122 testes EditMode a passar (105 antigos + 17 novos em `NeighbourRoutineTests` e `NeighbourGraphAssetTests`); o mesmo SHA1 de 12 corridas headless e de 3000 passos antes e depois da refatoração (comportamento igual); Play Mode na cena `AiSandbox.unity` com os 14 vizinhos a andar no NavMesh, 184 decisões pelo graph e 61 esperas encurtadas por posts em 3 dias de jogo (também com `timeScale` 5), consola sem entradas. Captura: `docs/screenshots/ai_sandbox_playmode.png`.
+- **Por fazer:** a `Game.unity` v2 ainda não tem rua nem vizinhos. Quando a Fase 2 trouxer a rua (estores ao dia 3), o builder da cena tem de chamar `StreetBuilder.Build`, `NeighbourBehaviorSetup.Attach(street.agents, NeighbourGraphBuilder.Build())` e pôr um `NeighbourBehaviorDriver` no `GameManager`. Não foi feito para não mexer no `GameSceneBuilder` (branch `improve`).
+- **Ficheiros partilhados alterados:** nenhum dos builders (`GameSceneBuilder`, `RoomV2Builder`) nem da UI. Alterados: `Scripts/EchoChamber.Game.asmdef` (referência a `Unity.Behavior`), `Packages/manifest.json` e `packages-lock.json` (novo pacote), `Simulation/GameSimulation.cs`, `Neighbour.cs`, `PostDelivery.cs`.
+- **Conhecido:** o construtor do graph usa a API de autoria `internal` do pacote (exposta só a `Assembly-CSharp-Editor`, por isso vive em `Assets/_Project/Behavior/Editor/`); pode partir numa versão futura do pacote. Editar o graph à mão e voltar a gerá-lo perde as alterações. No Play Mode a decisão pode atrasar até um frame em relação ao modo headless. Aviso antigo por resolver: `FeedGameController.pendingFocus` não usado (ficheiro de UI, não mexido).
+
+## ATUAL (2026-11-08): redesign v2, Fase 1 quase fechada
+
+Estado: o **dia 1 joga-se de ponta a ponta** em `Assets/_Project/Scenes/Game.unity`. Falta o playtest com alguém externo. Nada da Fase 2 foi feito.
+
+- **Como correr:** abrir `Game.unity` (ou menu `Echo Chamber/Build Game Scene (v2)` para a reconstruir) e Play. Clicar no LCD faz zoom, Esc volta à sala. Menus úteis: `Import Feed Content (v2)`, `Import Feed Clips`, `Run EditMode Tests` (resultado em `Logs/test-results.txt`, 105 testes a passar).
+- **Feito:** simulação v2 em C# puro (`FeedSystem`, `FeedViewer`, `FeedDay`, `FeedCareer`), 47 posts (39 do jogador + 8 de fundo) com clip e texto, Central de Feeds em UI Toolkit no LCD 16:9, 11 vídeos 2D, rato lido à mão, telefone com a Sara e o Valente, fim de dia com avisos, janela com estores fechados, código v1 de apresentação removido.
+- **Por fazer (Fase 2):** estores a abrir ao dia 3 e a rua com os 6 sinais ligados ao estado escondido dos vizinhos, caderno e cortiça, misturar e posts-ponte (dia 4), finais, dia 5. Calibração das metas só com playtest.
+- **Conhecido:** o Game view do editor pode renderizar a meia resolução em ecrãs Retina (menu ⋮ do Game view, desmarcar "Low Resolution Aspect Ratios"). Antes de o dia começar o telemóvel em foco está preto. O simulador de rato do MCP só faz cliques simples: para testar arrastos, injetar estados de rato com `InputSystem.QueueStateEvent`.
+- **Decisões:** `docs/DECISIONS.md`, entradas de 2026-11-08 (pivot, LCD, decisões da Fase 1). Plano: `PLAN.md`.
+- **Referência visual:** `docs/prototypes/*.html` (só layout e animações, não fazem parte do jogo).
+
+Tudo o que se segue é o histórico do v1 e **não descreve o jogo atual**. Os ficheiros que este histórico cita (`docs/BALANCE.md`, `docs/PROPOSAL_*.md`, `docs/DRAFT_DilemmaPosts.md`, `docs/UnityPortPlan.md`, `docs/PROMPT_ClaudeCode.md`) foram removidos a 2026-11-27 e podem ser recuperados do git (commit `d8b14ca`). O `docs/BALANCE.md` pode ser gerado de novo pelo menu `Echo Chamber/Write Balance Report`.
+
+---
+
+Branch (v1): `feature/unity-port`. Resume here after any interruption (also read `git log`).
 
 ## Final status (all milestones done)
 
@@ -35,6 +61,25 @@ Completion criteria check:
 - QA bot: add `DebugTurnBot` to the GameManager object in Play Mode (not in the scene by default) and raise `GameManager.timeScale`.
 - Controls: A amplify, O hide, N normal, Space lever, Esc back to desk view, mouse for everything else. Debug: `GameManager.timeScale`.
 
+## Design iteration (2026-11-06)
+
+Point 1 of the design review done: boss pressure and imposed posts (see `docs/DECISIONS.md`). 58 EditMode tests green. In `docs/BALANCE.md` all-normal went from 100% "Alive" to 85% (7% Locked), tension 25% to 47%; target-balance still wins 72%. Not yet checked visually in Play Mode: the "IMPOSTO" tag on the slip, the boss line and the end-of-day warning.
+Point 4 done: limited stamp ink (2 hides per turn) plus resentment of silenced authors; all-hide went from 100% to 76% "Alive", target-balance 76%. 63 EditMode tests green. Silenced authors now show a visible `Silenciado` reaction (`x`, purple) that can be noted on the cork board; 67 tests green. 
+Next from the review: point 2 (proposal approved in principle but parked, see `docs/PROPOSAL_PinsOnCorkBoard.md`; decisions still to confirm), point 3 is done (epilogue by tier and "Equilibrio raro" needs 40% understanding; the slip forecast is parked in `docs/PROPOSAL_ForecastOnSlip.md`). 72 EditMode tests green. Point 5 done: 15 dilemma posts imported (`dilemma: true` in `docs/data/posts.json`, reviewed by the user; post 12 is Seguros Fonseca), 50% of random slots. Balance report: oracle-per-post 84% Balance vs target-balance 52% (was 76%), so reading posts beats the category rule; 78 EditMode tests green. Side effect: all-normal is back to 95% Alive. Remaining from the review: 6 (playtest with someone who never saw the game).
+
+Visual check (2026-11-07): the user played and tested all of points 1, 3, 4 and 5 (slip tags and ink label, boss lines, `x` Silenciado icon, epilogue, dilemma posts) in the editor and confirmed everything works. Sixth ending "Despedido" is deferred until there are more days and posts.
+
+## Open items after the design review (2026-11-07)
+
+- Point 6: playtest with someone who never saw the game (are the reactions readable from the window? is the tutorial enough?). Not done.
+- Passivity is still safe: all-normal ends "Alive" in 95% of runs (`docs/BALANCE.md`).
+- The "Bairro percebido" threshold for "Equilibrio raro" (40%) is lenient: 1 note per turn already passes. Raise `endingBalanceUnderstanding` in `TuningData` (and in `TuningConfig.asset`) if it should demand more.
+- Dilemma posts make target-balance (rule by category) lock the neighbourhood in 16% of runs and the slip pattern "observado: medo x3" less reliable. Feel it in play, and add a tutorial hint that the category colour no longer says everything.
+- Parked proposals: pins on the cork board (`docs/PROPOSAL_PinsOnCorkBoard.md`) and slip forecast (`docs/PROPOSAL_ForecastOnSlip.md`), best done together.
+- Sixth ending "Despedido": only when there are more days and posts.
+- Nothing from the design review is committed to git yet (points 1, 3, 4, 5 and the Silenciado reaction).
+- `Builds/macOS/EchoChamber.app` was built before the design review changes; rebuild it before delivering. No Windows build.
+
 ## Known problems and future improvements
 
 - Reaction symbols use ASCII glyphs (`!`, `#`, `+`, `$`, `z`) instead of the prototype heart and euro icons.
@@ -42,7 +87,7 @@ Completion criteria check:
 - Characters are small from the window view (same scale as the prototype). Window view camera shows the building edge at the bottom.
 - Square string lights at night were not confirmed visually.
 - Relations are discovered generously: one observation can reveal many pairs (same rule as the prototype), so the cork board can get crowded with red strings late in the game.
-- Doing nothing (all NORMAL) ends as "Bairro vivo, app em perda" every time (see `docs/BALANCE.md`), as in the prototype numbers.
+- Doing nothing (all NORMAL) now ends as "Bairro vivo, app em perda" in 85% of seeds (was 100%), see `docs/BALANCE.md`. Hiding everything is 76% (stamp ink and silenced authors).
 - The Unity AI generators (audio, image) report `NoSubscription` for this account, so audio is synthesised in code. Sound design is functional, not polished; levels were not checked by ear.
 - URP logs that Depth of Field and Panini post-process shaders are stripped in the build. They are not used.
 - Windows build not done (only the macOS module is installed).
