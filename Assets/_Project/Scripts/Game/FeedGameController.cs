@@ -27,11 +27,15 @@ namespace EchoChamber
         [Tooltip("Show the title menu first and start the day on Novo Jogo (when a MainMenuView is in the scene).")]
         public bool showMainMenu = true;
         public FeedTuning tuning = new FeedTuning();
+        [Tooltip("Logo shown on the day card inside the LCD.")]
+        public Sprite logo;
+        [Tooltip("Call portraits by speaker and mood (set by GameSceneBuilder from Art/Characters).")]
+        public List<SpeakerPortrait> portraits = new List<SpeakerPortrait>();
 
         public static FeedGameController Instance { get; private set; }
         public FeedCareer Career { get; private set; }
         public CentralFeedsView View { get; private set; }
-        public ScreenHud Hud { get; private set; }
+        public LcdOverlay Hud { get; private set; }
 
         private class Pres
         {
@@ -49,7 +53,6 @@ namespace EchoChamber
         private readonly Dictionary<FeedViewer, Pres> map = new Dictionary<FeedViewer, Pres>();
         private Pres focus;
         private System.Random vis;
-        private Font osFont;
         private Vector2 lastDown = new Vector2(-1, -1), lastUp = new Vector2(-1, -1);
 
         public Vector2 DebugMap(Vector2 screen) { return ScreenToPanel(screen); }
@@ -69,13 +72,12 @@ namespace EchoChamber
             View = new CentralFeedsView();
             View.Build(root);
             View.OnFocus = i => Focus(i);
-            osFont = Font.CreateDynamicFontFromOSFont(new[] { "SF Pro Text", "Helvetica Neue", "Arial" }, 16);
-            if (osFont != null) View.Root.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(osFont));
             View.OnSpeed = s => timeScale = s;
             View.OnDropOnViewer = (post, i) => Give(post, i);
             View.OnDropTrash = Discard;
             if (panelSettings != null) panelSettings.SetScreenToPanelSpaceFunction(ScreenToPanel);
-            Hud = ScreenHud.Instance != null ? ScreenHud.Instance : FindAnyObjectByType<ScreenHud>();
+            Hud = new LcdOverlay { PortraitFor = PortraitFor };
+            Hud.Build(root, logo);
             RoomEvents.Clicked += OnRoomClicked;
             PauseMenuView.PauseChanged += OnPauseChanged;
             if (showMainMenu && !autoStartDay && MainMenuView.Instance != null)
@@ -89,6 +91,20 @@ namespace EchoChamber
         private void OnRoomClicked(ClickAction a, RoomClickable c)
         {
             if (a == ClickAction.Phone && Hud != null) Hud.AnswerRing();
+        }
+
+        private Sprite PortraitFor(string speaker, string mood)
+        {
+            foreach (var p in portraits)
+                if (p.Matches(speaker)) return p.For(mood);
+            return null;
+        }
+
+        /// <summary>Brings the camera to the LCD (the day flow happens on the screen).</summary>
+        private static void ZoomToLcd()
+        {
+            if (CameraRig.Instance != null && CameraRig.Instance.Current != ViewId.Crt)
+                RoomEvents.RaiseViewRequested(ViewId.Crt);
         }
 
         /// <summary>Pauses the feed videos while the pause menu is open (game time already stops with timeScale 0).</summary>
@@ -224,11 +240,6 @@ namespace EchoChamber
             if (m == null || cam == null || View == null) return;
             if (DevMenu.Blocking) return;
             if (PauseMenuView.Instance != null && PauseMenuView.Instance.IsOpen) return;
-            if (Hud != null && (Hud.Modal || Hud.Ringing || Hud.ClickConsumedThisFrame))
-            {
-                if (View.Dragging) View.EndDrag(Vector2.zero, false);
-                return;
-            }
             bool zoomed = CameraRig.Instance != null && CameraRig.Instance.Current == ViewId.Crt;
             if (!zoomed)
             {
@@ -238,6 +249,18 @@ namespace EchoChamber
             }
             var pp = ScreenToPanel(m.position.ReadValue());
             bool valid = !float.IsNaN(pp.x);
+            if (Hud != null)
+            {
+                Hud.Hover(pp, valid);
+                if (Hud.Modal)
+                {
+                    if (View.Dragging) View.EndDrag(Vector2.zero, false);
+                    View.Hover(Vector2.zero, false);
+                    if (m.leftButton.wasPressedThisFrame && valid) Hud.TryClick(pp);
+                    return;
+                }
+                if (Hud.Ringing && m.leftButton.wasPressedThisFrame && valid && Hud.TryClick(pp)) return;
+            }
             View.Hover(pp, valid);
             if (m.leftButton.wasPressedThisFrame && valid)
             {
@@ -265,6 +288,8 @@ namespace EchoChamber
                 if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = Hud.Modal || DevMenu.Blocking || paused;
             }
             Advance(Mathf.Min(Time.deltaTime, 0.1f) * timeScale);
+            if (Hud != null) Hud.Tick(Time.time);
+            View.SetStatus(Career.Current.Running ? ClockText() : "-", Career.Warnings, tuning.warningsToBeFired);
             var day = Career.Current;
             if (day.DockChanged)
             {
@@ -379,7 +404,7 @@ namespace EchoChamber
                     break;
                 case ViewerEventKind.Liked:
                     p.likes++;
-                    p.tile.Pulse(new Color(1f, 0.23f, 0.42f));
+                    p.tile.Pulse(new Color(1f, 0.31f, 0.545f));
                     if (e.Post != null && !e.Post.filler) Log(p, "gostou de «" + Short(e.Post) + "»");
                     if (f)
                     {
@@ -398,7 +423,7 @@ namespace EchoChamber
                     p.list.Add(c);
                     if (p.list.Count > 8) p.list.RemoveAt(0);
                     bool angry = p.viewer.Person.Aggression > 0.6f && e.Post.inflamed;
-                    p.tile.Pulse(angry ? new Color(1f, 0.35f, 0.24f) : new Color(0.36f, 0.55f, 1f));
+                    p.tile.Pulse(angry ? new Color(0.88f, 0.29f, 0.17f) : new Color(0.3f, 0.49f, 1f));
                     p.tile.SetStatus("comentou: \"" + e.Text + "\"");
                     Log(p, "comentou: \"" + e.Text + "\"");
                     if (f)
@@ -464,7 +489,8 @@ namespace EchoChamber
                 var dd = dlg.Day(Career.Day);
                 string goal = Mathf.RoundToInt(day.Goal).ToString();
                 bool done = false;
-                Hud.ShowDayCard(dd != null ? dd.title : "Dia " + Career.Day, dd != null ? dd.subtitle : "", 2f, () => done = true);
+                ZoomToLcd();
+                Hud.ShowDayCard(dd != null ? dd.title : "Dia " + Career.Day, dd != null ? dd.subtitle : "", Time.time, 2.5f, () => done = true);
                 yield return new WaitUntil(() => done);
                 if (dd != null && dd.pre.Count > 0)
                 {
@@ -485,6 +511,7 @@ namespace EchoChamber
                 while (day.Running) yield return null;
                 yield return new WaitForSeconds(2.5f);
                 bool met = day.GoalMet;
+                ZoomToLcd();
                 done = false;
                 Hud.ShowRing(() => done = true);
                 yield return new WaitUntil(() => done);

@@ -22,7 +22,7 @@ namespace EchoChamber
         public bool DragEnabled = true;
 
         private VisualElement rail, center, profile, log, cards, trash, phoneHolder;
-        private Label dayLabel, goalValue;
+        private Label dayLabel, goalValue, clockLabel, warnLabel;
         private VisualElement barFill;
         private readonly List<Label> speedButtons = new List<Label>();
         private readonly List<float> speedValues = new List<float>();
@@ -49,6 +49,11 @@ namespace EchoChamber
             brandBox.Add(brand);
             brandBox.Add(dayLabel);
             top.Add(brandBox);
+            var status = new VisualElement();
+            status.AddToClassList("cf-status-box");
+            clockLabel = StatusItem(status, "HORA");
+            warnLabel = StatusItem(status, "AVISOS");
+            top.Add(status);
             var goal = new VisualElement();
             goal.AddToClassList("cf-goal");
             var row = new VisualElement();
@@ -125,6 +130,29 @@ namespace EchoChamber
             trash.Add(tt);
             dock.Add(trash);
             right.Add(dock);
+        }
+
+        private static Label StatusItem(VisualElement parent, string label)
+        {
+            var box = new VisualElement();
+            box.AddToClassList("cf-stat");
+            var l = new Label(label);
+            l.AddToClassList("cf-stat-label");
+            var v = new Label("-");
+            v.AddToClassList("cf-stat-value");
+            box.Add(l);
+            box.Add(v);
+            parent.Add(box);
+            return v;
+        }
+
+        /// <summary>Clock and boss warnings in the top bar ("-" for the clock while the day is not running).</summary>
+        public void SetStatus(string clock, int warnings, int maxWarnings)
+        {
+            if (clockLabel.text != clock) clockLabel.text = clock;
+            string w = warnings + " / " + maxWarnings;
+            if (warnLabel.text != w) warnLabel.text = w;
+            warnLabel.EnableInClassList("cf-stat-value--bad", warnings > 0);
         }
 
         public void SetSpeedHighlight(float s)

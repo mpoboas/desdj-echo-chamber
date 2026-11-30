@@ -17,7 +17,9 @@ namespace EchoChamber.Editor
         private const string Gen = "Assets/_Project/Art/Generated";
         private const string UiDir = "Assets/_Project/UI";
         private const string UiPrefabDir = "Assets/_Project/Prefabs/UI";
-        private static readonly string[] UiPrefabs = { "HUD", "Subtitles", "Tooltip", "Overlay", "MainMenu", "PauseMenu" };
+        private static readonly string[] UiPrefabs = { "Tooltip", "MainMenu", "PauseMenu" };
+        private const string LogoPath = "Assets/_Project/UI/Logo/echo-chamber-logo.png";
+        private const string CharactersDir = "Assets/_Project/Art/Characters";
         private const string CorkBoardPrefab = "Assets/_Project/Prefabs/Room/CorkBoard.prefab";
 
         [MenuItem("Echo Chamber/Build Game Scene (v2)")]
@@ -97,10 +99,12 @@ namespace EchoChamber.Editor
             ctl.cam = cam;
             ctl.screenCollider = room.lcdCollider;
 
-            // screen UI (uGUI + TextMeshPro) is authored in prefabs; the builder only instantiates them
+            ctl.logo = AssetDatabase.LoadAssetAtPath<Sprite>(LogoPath);
+            ctl.portraits = BuildPortraits();
+
+            // full-screen menus (uGUI + TextMeshPro) are authored prefabs; the day flow UI lives inside the LCD
             var uiRoot = new GameObject("ScreenUI");
             foreach (var name in UiPrefabs) InstantiatePrefab(UiPrefabDir + "/" + name + ".prefab", uiRoot.transform);
-            uiRoot.AddComponent<ScreenHud>();
 
             BuildCorkBoard(room.root);
 
@@ -195,6 +199,26 @@ namespace EchoChamber.Editor
             rc.view = ViewId.Board;
             rc.tooltip = "Quadro de cortiça (clica para ver)";
             InstantiatePrefab(CorkBoardPrefab, anchor.transform);
+        }
+
+        /// <summary>Call portraits: Dr. Valente uses the boss sprites, Sara the coworker ones (Art/Characters, file name = mood).</summary>
+        private static System.Collections.Generic.List<SpeakerPortrait> BuildPortraits()
+        {
+            var list = new System.Collections.Generic.List<SpeakerPortrait>();
+            foreach (var (speaker, folder, prefix) in new[] { ("Valente", "Boss", "boss"), ("Sara", "Coworker", "coworker") })
+            {
+                var p = new SpeakerPortrait { speakerContains = speaker };
+                foreach (var guid in AssetDatabase.FindAssets("t:Sprite " + prefix + "-", new[] { CharactersDir + "/" + folder }))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                    string mood = Path.GetFileNameWithoutExtension(path).Substring(prefix.Length + 1);
+                    p.moods.Add(new PortraitMood { name = mood, sprite = sprite });
+                    if (mood == "neutral") p.normal = sprite;
+                }
+                list.Add(p);
+            }
+            return list;
         }
 
         private static GameObject InstantiatePrefab(string path, Transform parent)
