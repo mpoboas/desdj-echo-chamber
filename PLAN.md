@@ -86,6 +86,18 @@ Regra de UI: UI Toolkit dentro do LCD; uGUI + TextMeshPro no que fica por cima d
 - [x] Compilar, testes, Play Mode do dia 1 com capturas
 - [x] Merge de `integrate/improve-ui` no `main`
 
+## UI do jogo dentro do LCD, com o estilo do Guilherme (2026-11-30)
+
+Motivo: a UI de ecrã (HUD, legendas, cartões) sobrepunha-se ao LCD. Menu principal e pausa ficam em ecrã inteiro (não colidem).
+
+- [x] `LcdOverlay` (UI Toolkit, dentro do painel do LCD): toque com "Atender", chamadas com retrato, cartão do dia e resumo em papel; mesma API do `ScreenHud`
+- [x] Barra de topo do LCD com dia, hora e avisos
+- [x] Zoom automático ao LCD no início de cada dia e na chamada de fim de dia
+- [x] Retratos e logo passados ao controlador pelo `GameSceneBuilder`
+- [x] Tirar do jogo `ScreenHud`, `HudView`, `HudGauge`, `SubtitleView`, `SubtitleItem`, `OverlayView`, `PaperCard` e os prefabs HUD, Subtitles e Overlay
+- [x] `CentralFeeds.uss` com a paleta e as fontes do Guilherme (teal, creme, castanho, laranja; Rubik Mono One, Familjen Grotesk, JetBrains Mono), sem mudar layout nem lógica
+- [x] Compilar, testes, Play Mode com capturas
+
 ## Notas
 
 - O código v1 (impressora, carimbos, alavanca, mesa de mistura, jornal) é removido por fases, não de uma vez. O que não for usado na fase corrente pode ficar até a fase 2.

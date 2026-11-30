@@ -3,11 +3,11 @@
 ## ATUAL (2026-11-30): v2 no `main` com a UI e a arte do Guilherme
 
 - **Feito:** o `main` antigo (v1) ficou na tag `v1-final`; o `ai` entrou no `main` (PR #1); o `improve` foi integrado no ramo `integrate/improve-ui` e adaptado ao v2, depois juntado ao `main`.
-- **UI de ecrã (uGUI + TMP, prefabs do Guilherme):** menu principal no arranque (o dia só começa em "Novo Jogo"; recomeçar e "Voltar ao Menu" recarregam a cena), pausa no Esc à secretária (pára tempo, áudio e vídeos; esconde HUD e legendas), chamadas da Sara e do Valente nas legendas com retrato por expressão (campo `mood` em `feed_dialogue.json`), cartão do dia e resumo de fim de dia em papel (`PaperCard`), HUD com dia, hora, avisos, som e "Voltar à mesa". `ScreenHud` substitui o `FeedHud` (UI Toolkit). O LCD continua em UI Toolkit.
+- **UI (2026-11-30, ramo `lcd-ui`):** tudo o que é do dia está dentro do LCD (`LcdOverlay`): aviso do telefone com "Atender", chamadas da Sara e do Valente com retrato por expressão, cartão do dia e resumo em papel, hora e avisos na barra de topo. A câmara vai sozinha para o LCD no início do dia e na chamada de fim de dia. O LCD usa a paleta e as fontes do Guilherme. Menu principal e pausa (Esc à secretária) continuam em ecrã inteiro.
 - **Cortiça:** na parede esquerda (posição do v1), aparece ao dia 3, com vista de zoom (`ViewId.Board`). Ainda vazia: o caderno e as notas são da Fase 2.
-- **Verificado:** compila sem erros; 122 testes EditMode a passar; Play Mode com menu, cartão do dia, falas com retratos, telefone, pausa, resumo e cortiça ao dia 3 (capturas `docs/screenshots/v2_*.png`); consola sem erros novos.
+- **Verificado:** compila sem erros; 122 testes EditMode a passar; Play Mode com menu, cartão do dia, falas com retratos, "Atender" e botão do resumo com clique real, pausa e cortiça ao dia 3 (capturas `docs/screenshots/v2_*.png`; o LCD captura-se lendo a `LCD.renderTexture`); consola sem erros novos.
 - **Testar com rato no editor:** o `simulate_pointer` do MCP não chega ao `Mouse.current`; injetar com `InputSystem.QueueStateEvent` (premir numa chamada, largar noutra).
-- **Conhecido:** o prefab da cortiça ainda mostra "0% percebido" e a dica do v1 ("clica nos vizinhos pela janela"); rever quando a cortiça do v2 for desenhada. O resumo diz "Dia N+1" no HUD por trás (o dia já avançou). A vista de zoom da cortiça usa a câmara do v1 e pode precisar de ajuste. Aviso antigo da fonte SF Pro no LCD.
+- **Conhecido:** o prefab da cortiça ainda mostra "0% percebido" e a dica do v1 ("clica nos vizinhos pela janela"); rever quando a cortiça do v2 for desenhada. A vista de zoom da cortiça usa a câmara do v1 e pode precisar de ajuste. Aviso antigo da fonte SF Pro no LCD.
 - **Próximo:** Fase 2 (estores ao dia 3 e a rua, sinais visíveis, caderno e cortiça). O Guilherme passa a trabalhar a partir do `main`.
 
 ## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)

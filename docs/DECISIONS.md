@@ -104,3 +104,11 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 - **Cortiça:** construída pelo `GameSceneBuilder` na parede esquerda (mesma posição e vista de zoom do v1), escondida até ao dia 3 (`UnlockFromDay`). Fica vazia até haver caderno (Fase 2).
 - **Removidos (só serviam o v1):** `Main.unity` (voltara com o merge), `Slip.prefab`, `CRTScreen.prefab` e material/render texture do CRT, `CrtPlace`, `CrtPlaceStyle`, `FeedHud` e os seus estilos e PanelSettings.
 
+## 2026-11-30: UI do jogo dentro do LCD, com o estilo do Guilherme
+
+- **Decisão:** a UI de ecrã do dia (HUD, legendas das chamadas, cartões de papel) colidia com o LCD e sai. Tudo o que é do dia passa para dentro do painel do LCD (UI Toolkit, `LcdOverlay`): aviso do telefone com botão "Atender", chamadas com retrato e expressão, cartão do dia e resumo de fim de dia em papel creme, e na barra de topo a hora e os avisos. O menu principal e a pausa continuam em ecrã inteiro (uGUI), porque não estão por cima do jogo. Substitui a "regra de UI" da entrada anterior: agora a UI de ecrã é só menus.
+- **Câmara:** no início de cada dia e na chamada de fim de dia a câmara vai sozinha para o LCD, para as falas e os cartões se lerem. Clicar no LCD avança as falas; "Atender" e o botão do resumo respondem ao clique mapeado (o painel em RenderTexture não recebe eventos, como antes). O telefone da sala continua a atender.
+- **Estilo do LCD:** `CentralFeeds.uss` passa para a paleta e a tipografia do Guilherme: teal escuro (#0A2E36, painéis #0F3D47), creme (#F7E6C8, papel #F1ECE0), castanho (#2B1712) e laranja (#E04A2B) nos botões e destaques, âmbar na barra da meta; Rubik Mono One no título, Familjen Grotesk no texto, JetBrains Mono nas etiquetas. Layout, tamanhos e lógica iguais, exceto os cartões de post (104 px, letra 14) para a segunda fila caber na caixa. A fonte do sistema (SF Pro) deixa de ser usada.
+- **Retratos e logo:** o `GameSceneBuilder` passa ao `FeedGameController` o logo e os retratos (`Art/Characters/<Boss|Coworker>/<prefixo>-<mood>.png`; Valente = chefe, Sara = colega).
+- **Removidos:** `ScreenHud`, `HudView`, `HudGauge`, `SubtitleView`, `SubtitleItem`, `OverlayView`, `PaperCard` e os prefabs `HUD`, `Subtitles`, `Overlay` (ficam no git, commit `bf29fc6`).
+
