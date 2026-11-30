@@ -27,6 +27,7 @@ namespace EchoChamber
 
         public ViewId Current { get; private set; } = ViewId.Home;
         private float shake;
+        private Vector3 mouseOffset;
         private Vector3 homeBase;
         private CinemachineBrain brain;
 
@@ -105,13 +106,21 @@ namespace EchoChamber
             if (home != null && home.vcam != null)
             {
                 Vector3 p = home.position;
-                if (Current == ViewId.Home && Mouse.current != null)
+                // TODO(pause port): use PauseMenuView.Instance.IsOpen once the pause menu is ported to v2.
+                bool paused = Time.timeScale == 0f;
+                if (Current == ViewId.Home && Mouse.current != null && !paused)
                 {
                     Vector2 m = Mouse.current.position.ReadValue();
                     float nx = Mathf.Clamp(m.x / Mathf.Max(1, Screen.width) * 2f - 1f, -1f, 1f);
                     float ny = Mathf.Clamp(m.y / Mathf.Max(1, Screen.height) * 2f - 1f, -1f, 1f);
-                    p += new Vector3(-nx * 0.06f, ny * 0.03f, 0f);
+                    mouseOffset = new Vector3(-nx * 0.06f, ny * 0.03f, 0f);
                 }
+                else if (Current != ViewId.Home)
+                {
+                    mouseOffset = Vector3.zero;
+                }
+                // While paused the camera keeps the last mouse offset, so it does not follow the cursor over the menu.
+                p += mouseOffset;
                 if (shake > 0f)
                 {
                     p += new Vector3(Random.value - 0.5f, Random.value - 0.5f, 0f) * shake * 0.03f;

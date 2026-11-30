@@ -44,12 +44,12 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 8 História e personagens | Parcial | Sara (colega, ambígua) e Dr. Valente ao telefone (feitos no dia 1, falas dos 5 dias escritas). 5 dias com uma novidade por dia. Sai a história da livraria, boatos e fundo imobiliário. | GDD §8, §9, `docs/data/feed_dialogue.json` |
 | 9 Arte e ambiente | Parcial | Contraste sala quente e analógica contra app limpa e fria. Art bible por fazer. Vídeos e textos dos posts gerados por nós. | GDD §12, DECISIONS 2026-11-08 |
 | 10 Áudio | Mantém-se | Continua sintetizado em código; polimento por fazer. | PLAN.md Fase 3 |
-| 11 Especificação técnica | Parcial | Acrescentar pacote Unity Behavior 1.0.16; UI em UI Toolkit (não uGUI) desenhada numa RenderTexture; VideoPlayer. | DECISIONS 2026-11-08, 2026-11-27 |
+| 11 Especificação técnica | Parcial | Acrescentar pacote Unity Behavior 1.0.16; UI do LCD em UI Toolkit desenhada numa RenderTexture; UI de ecrã (menus, pausa, legendas, retratos) em uGUI + TextMeshPro; VideoPlayer. | DECISIONS 2026-11-08, 2026-11-27, 2026-11-30 |
 | 11.1 Arquitetura | Parcial | Acrescentar `NeighbourRoutine` (ciclo do vizinho em C# puro) e a camada `Scripts/Game/Behavior` (nós do graph e driver). Simulação v2 em `FeedSystem`, `FeedViewer`, `FeedDay`, `FeedCareer`. | `docs/AI.md` |
 | 11.2 Dados e determinismo | Parcial | Conteúdo v2 em `docs/data/feed_*.json` (`FeedContent`). Determinismo também no Play Mode: os graphs correm por ordem fixa. | DECISIONS 2026-11-27 |
 | 11.3 Testes | Parcial | 122 testes EditMode (2026-11-27). O `DebugTurnBot` saiu com o código v1; há um painel de desenvolvimento (`DevMenu`, F1) no editor. | PROGRESS |
 | 12.1 Calendário | Desenho | Substituir M0 a M7 pelas Fases 0 a 3 do `PLAN.md`. | PLAN.md |
-| 12.2 Divisão de tarefas | Por rever | Confirmar com o grupo (o Guilherme está na UI, branch `improve`). | |
+| 12.2 Divisão de tarefas | Por rever | A UI do Guilherme (feita sobre o v1) é integrada no v2 pelo Miguel; confirmar com o grupo a divisão a partir daqui. | DECISIONS 2026-11-30 |
 | 12.3 Riscos | Desenho | Novos riscos: escrita de posts, legibilidade de 5 feeds, 6 sinais a 1 metro de câmara, equilíbrio engagement contra dano. | GDD §14 |
 | 12.4 Decisões em aberto | Desenho | Calibração dos dias e posts de fundo por minuto (só com o jogo a correr). | GDD §16 |
 | 13 Um turno em um minuto | Desenho | Reescrever como "um post em um minuto" com o loop v2. | GDD §4 |
@@ -74,6 +74,7 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-11-27 | Painel de desenvolvimento (`DevMenu`, F1) para saltar dias e acelerar o jogo no editor. Só ferramenta, não muda o jogo. | 11.3 | Feito | commit "Dev menu" |
 | 2026-11-27 | IA dos vizinhos orquestrada pelo Unity Behavior: graph por vizinho (andar, reagir a post, decidir pelo `UtilityBrain`, esperar); decisão e contágio continuam em C# puro; comportamento igual ao anterior (provado). | 4.2, 11, 11.1 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` |
 | 2026-11-27 | Painel de demonstração da IA na cena `AiSandbox` (ramo do graph, estados escondidos, utilidade, rota, NavMesh, contágio). Ferramenta para explicar a IA, não faz parte do jogo. Pode entrar no GDD v3 como "como se demonstra a feature de IA". | 4, 5 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` 8b |
+| 2026-11-30 | UI de ecrã (menu principal, pausa, legendas com retratos do Valente e da Sara, HUD, cartões de papel) em uGUI + TextMeshPro, com a arte e as fontes do Guilherme; o LCD continua em UI Toolkit. | 9, 11 | Em curso | DECISIONS |
 
 ## 3. Notas para escrever o GDD v3
 

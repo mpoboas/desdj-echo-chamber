@@ -1,5 +1,12 @@
 # Progress
 
+## ATUAL (2026-11-30): v2 no `main`, integração da UI do Guilherme (branch `integrate/improve-ui`)
+
+- **Feito:** o `main` antigo (v1) ficou na tag `v1-final`; o `ai` (com o `revamp`) entrou no `main` (PR #1). No ramo `integrate/improve-ui` foi feito o merge do `improve` (UI e arte do Guilherme, feitas sobre o v1): os ficheiros v1 que o v2 apagou continuam apagados; entram os retratos (chefe e colega), fontes TMP, sprites, logo, fundo, TextMesh Pro e os prefabs de UI.
+- **Verificado:** compila sem erros; 122 testes EditMode a passar.
+- **Ajustes do merge:** `PauseMenuView`, `SpeakerPortrait` e `PaperCard` dependem de classes v1 (`HudView`, `SubtitleView`, `OverlayView`) e estão desligados com `#if ECHO_V1_UI_PENDING_PORT` até serem adaptados. `CameraRig` usa `Time.timeScale == 0` como pausa (provisório). `SceneBuilderUtil.DefaultFont()` foi reposto porque o `RoomV2Builder` ainda o usa. `RoomInput` e `AiSandbox.unity` ficaram como no `main`.
+- **Por fazer:** adaptar ao v2 o menu principal, a pausa, os retratos nas chamadas, os cartões da cortiça e o HUD/cartões de papel (lista em `PLAN.md`), depois juntar ao `main`. O Guilherme deve passar a trabalhar a partir do `main`.
+
 ## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)
 
 - **Painel de demonstração (2026-11-27):** a `AiSandbox.unity` mostra a IA de forma visual (`AiDebugOverlay`, UI Toolkit): ramo do graph, estados escondidos, utilidade de cada ação, decisões, rota lógica, caminho no NavMesh e contágio. Guião para o professor em `docs/AI.md` (secção 8b). Verificado em Play Mode com capturas (`docs/screenshots/ai_demo_panel.png`, `ai_behavior_graph_debug.jpg`); 122 testes a passar. **Por confirmar:** os ícones do debugger do Behavior Graph com o editor em primeiro plano (em segundo plano não se atualizaram).

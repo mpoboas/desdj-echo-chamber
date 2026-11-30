@@ -335,16 +335,8 @@ namespace EchoChamber.Editor
                 var glyph = new GameObject("Glyph");
                 glyph.transform.SetParent(icon.transform, false);
                 glyph.transform.localPosition = new Vector3(0f, 0f, -0.01f);
-                var tm = glyph.AddComponent<TextMesh>();
-                tm.font = DefaultFont();
-                tm.GetComponent<MeshRenderer>().sharedMaterial = tm.font.material;
-                tm.anchor = TextAnchor.MiddleCenter;
-                tm.alignment = TextAlignment.Center;
-                tm.fontSize = 64;
-                tm.characterSize = 0.07f;
-                tm.color = Color.white;
-                tm.text = "";
-                glyph.GetComponent<MeshRenderer>().sortingOrder = 6;
+                var tm = WorldText(glyph, "", 0.07f * 64f, TextAnchor.MiddleCenter, Color.white, "JetBrainsMono-Bold");
+                tm.sortingOrder = 6;
                 icon.SetActive(false);
 
                 var na = go.AddComponent<NeighbourAgent>();

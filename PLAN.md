@@ -67,6 +67,21 @@ Objetivo: o Unity Behavior orquestra o ciclo de cada vizinho (esperar, reagir a 
 - [x] Painel de demonstração da IA na `AiSandbox` (UI Toolkit) e guião para o professor
 - [ ] Confirmar o debugger do Behavior Graph com o editor em primeiro plano
 
+## Integração do `improve` (UI e arte do Guilherme) no v2 (2026-11-30)
+
+Regra de UI: UI Toolkit dentro do LCD; uGUI + TextMeshPro no que fica por cima do ecrã (menus, pausa, legendas, retratos). Adaptação feita por nós (Miguel + Claude); o Guilherme passa a trabalhar a partir do `main`.
+
+- [x] Tag `v1-final` no `main` antigo e `ai` levado para o `main` (PR #1)
+- [x] Ramo `integrate/improve-ui` com merge do `improve`: ficheiros v1 ficam apagados, assets (retratos, fontes TMP, sprites, logo, fundo) entram como estão
+- [x] Compila e 122 testes a passar; `PauseMenuView`, `SpeakerPortrait` e `PaperCard` estacionados atrás de `#if ECHO_V1_UI_PENDING_PORT`
+- [ ] Menu principal (`MainMenuView`, `MainMenu.prefab`) ligado ao arranque do v2 (`GameManager`/`FeedGameController`)
+- [ ] Menu de pausa no Esc (`PauseMenuView` sem `HudView`/`SubtitleView`; repor o `IsOpen` no `CameraRig`)
+- [ ] Retratos nas chamadas da Sara e do Valente (`SpeakerPortrait`, `SubtitleItem`, sprites em `Art/Characters`)
+- [ ] Cartões da cortiça (`CorkCard`, `CorkBoard.prefab`) como base da cortiça do dia 3
+- [ ] HUD e cartões de papel (`HudGauge`, `PaperCard`) no HUD e no resumo de fim de dia do v2
+- [ ] Apagar prefabs v1 que fiquem sem uso (`HUD`, `Overlay`, `Subtitles`, `Slip`, `CRTScreen`) e o `#if`
+- [ ] Merge de `integrate/improve-ui` no `main`
+
 ## Notas
 
 - O código v1 (impressora, carimbos, alavanca, mesa de mistura, jornal) é removido por fases, não de uma vez. O que não for usado na fase corrente pode ficar até a fase 2.
