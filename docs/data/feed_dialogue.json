@@ -7,11 +7,13 @@
    "pre": [
     {
      "speaker": "Sara",
-     "text": "Olá! Sou a Sara, trabalho aqui ao lado. Primeiro dia, não é?"
+     "text": "Olá! Sou a Sara, trabalho aqui ao lado. Primeiro dia, não é?",
+     "mood": "encouraging"
     },
     {
      "speaker": "Sara",
-     "text": "É fácil: chega-te um post, arrastas para o telemóvel de quem quiseres. Clica num vizinho à esquerda para o veres de perto."
+     "text": "É fácil: chega-te um post, arrastas para o telemóvel de quem quiseres. Clica num vizinho à esquerda para o veres de perto.",
+     "mood": "pointing"
     },
     {
      "speaker": "Sara",
@@ -33,7 +35,8 @@
    "call": [
     {
      "speaker": "Dr. Valente",
-     "text": "Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor."
+     "text": "Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.",
+     "mood": "satisfied"
     },
     {
      "speaker": "Sara",
@@ -65,7 +68,8 @@
    "call": [
     {
      "speaker": "Dr. Valente",
-     "text": "{goal} minutos. O Hugo entra hoje. Preciso de mais, e sem desculpas."
+     "text": "{goal} minutos. O Hugo entra hoje. Preciso de mais, e sem desculpas.",
+     "mood": "annoyed"
     }
    ]
   },
@@ -77,7 +81,8 @@
    "call": [
     {
      "speaker": "Dr. Valente",
-     "text": "Último dia. {goal} minutos. Sei que consegue."
+     "text": "Último dia. {goal} minutos. Sei que consegue.",
+     "mood": "nervous"
     }
    ]
   }
@@ -85,19 +90,22 @@
  "met": [
   {
    "speaker": "Dr. Valente",
-   "text": "Meta cumprida. Excelente trabalho."
+   "text": "Meta cumprida. Excelente trabalho.",
+   "mood": "satisfied"
   }
  ],
  "missed": [
   {
    "speaker": "Dr. Valente",
-   "text": "Não chegámos à meta. Isto fica registado."
+   "text": "Não chegámos à meta. Isto fica registado.",
+   "mood": "annoyed"
   }
  ],
  "fired": [
   {
    "speaker": "Dr. Valente",
-   "text": "Vamos ter de nos despedir."
+   "text": "Vamos ter de nos despedir.",
+   "mood": "furious"
   }
  ]
 }

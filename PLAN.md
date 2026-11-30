@@ -37,7 +37,7 @@ Objetivo: provar que o loop "dar post a alguém, ver a reação" é legível e a
 - [~] Estores da janela e revelação ao dia 3: estores fechados feitos; falta abrir ao dia 3 e mostrar a rua
 - [x] Vizinhos por etapas (Rosa, Armando, Tiago, depois Leonor, depois Hugo): feito na Fase 1
 - [ ] Os 6 sinais visíveis na rua (animações ou ícones)
-- [ ] Caderno e cortiça (só a partir do dia 3)
+- [~] Caderno e cortiça (só a partir do dia 3): cortiça na parede esquerda aparece ao dia 3 (vazia, com zoom); falta o caderno e ligar as notas, e rever o texto "% percebido" e a dica v1 do prefab
 - [ ] "Misturar" e posts-ponte (dia 4)
 - [~] Avisos do chefe e finais (dividido, adormecido, cego, despedido, equilíbrio difícil): avisos e despedido feitos; faltam os outros finais
 - [ ] Playtest dos 5 dias
@@ -66,6 +66,25 @@ Objetivo: o Unity Behavior orquestra o ciclo de cada vizinho (esperar, reagir a 
 - [x] `docs/AI.md`, DECISIONS, PROGRESS
 - [x] Painel de demonstração da IA na `AiSandbox` (UI Toolkit) e guião para o professor
 - [ ] Confirmar o debugger do Behavior Graph com o editor em primeiro plano
+
+## Integração do `improve` (UI e arte do Guilherme) no v2 (2026-11-30)
+
+Regra de UI: UI Toolkit dentro do LCD; uGUI + TextMeshPro no que fica por cima do ecrã (menus, pausa, legendas, retratos). Adaptação feita por nós (Miguel + Claude); o Guilherme passa a trabalhar a partir do `main`.
+
+- [x] Tag `v1-final` no `main` antigo e `ai` levado para o `main` (PR #1)
+- [x] Ramo `integrate/improve-ui` com merge do `improve`: ficheiros v1 ficam apagados, assets (retratos, fontes TMP, sprites, logo, fundo) entram como estão
+- [x] Compila e 122 testes a passar; `PauseMenuView`, `SpeakerPortrait` e `PaperCard` estacionados atrás de `#if ECHO_V1_UI_PENDING_PORT`
+- [x] Repor `SubtitleView` e `OverlayView` do `improve` (não dependem do v1; os prefabs voltam a ligar-se) e desestacionar `SpeakerPortrait` e `PaperCard`
+- [x] `ScreenHud` (uGUI) com a mesma API do `FeedHud` (toque, chamadas, cartão do dia, resumo): chamadas nas legendas do `Subtitles.prefab`, cartão do dia e resumo em `PaperCard` no `Overlay.prefab`; o `FeedHud` (UI Toolkit) sai
+- [x] Retratos nas chamadas: campo `mood` opcional em `FeedLine` (dados em `feed_dialogue.json`), `SpeakerPortrait` com expressões por nome (Valente = chefe, Sara = colega)
+- [x] `HudView` v2: dia e hora, avisos, som, voltar à secretária; sem coesão, tensão nem bairro percebido (pilar)
+- [x] Menu principal no arranque (o dia só começa em "Novo Jogo"); recomeçar volta ao menu
+- [x] Menu de pausa no Esc (esconde HUD e legendas, pausa vídeos e tempo); `CameraRig` volta a usar `PauseMenuView.IsOpen`
+- [x] `GameSceneBuilder` instancia os prefabs de UI (HUD, Subtitles, Overlay, MainMenu, PauseMenu, Tooltip) e um EventSystem
+- [x] Cortiça: `CorkBoard.prefab` na sala v2, escondida até ao dia 3 (vazia até haver caderno; o sistema de notas é da Fase 2)
+- [x] Apagar o que ficar sem uso (`Slip.prefab`, `CRTScreen.prefab`, `CrtPlace*`, `FeedHud`, estilos `hud-*`) e o `#if`
+- [x] Compilar, testes, Play Mode do dia 1 com capturas
+- [x] Merge de `integrate/improve-ui` no `main`
 
 ## Notas
 

@@ -24,13 +24,14 @@ namespace EchoChamber
         [Tooltip("0 = random seed")] public int seed;
         [Range(0.5f, 8f)] public float timeScale = 1f;
         public bool autoStartDay = false;
-        public UIDocument hudDocument;
-        public StyleSheet hudSheet;
+        [Tooltip("Show the title menu first and start the day on Novo Jogo (when a MainMenuView is in the scene).")]
+        public bool showMainMenu = true;
         public FeedTuning tuning = new FeedTuning();
 
+        public static FeedGameController Instance { get; private set; }
         public FeedCareer Career { get; private set; }
         public CentralFeedsView View { get; private set; }
-        public FeedHud Hud { get; private set; }
+        public ScreenHud Hud { get; private set; }
 
         private class Pres
         {
@@ -53,6 +54,11 @@ namespace EchoChamber
 
         public Vector2 DebugMap(Vector2 screen) { return ScreenToPanel(screen); }
 
+        private void Awake()
+        {
+            Instance = this;
+        }
+
         private void Start()
         {
             if (cam == null) cam = Camera.main;
@@ -69,17 +75,13 @@ namespace EchoChamber
             View.OnDropOnViewer = (post, i) => Give(post, i);
             View.OnDropTrash = Discard;
             if (panelSettings != null) panelSettings.SetScreenToPanelSpaceFunction(ScreenToPanel);
-            if (hudDocument != null)
-            {
-                var hr = hudDocument.rootVisualElement;
-                hr.Clear();
-                if (hudSheet != null) hr.styleSheets.Add(hudSheet);
-                if (osFont != null) hr.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromFont(osFont));
-                Hud = new FeedHud();
-                Hud.Build(hr);
-            }
+            Hud = ScreenHud.Instance != null ? ScreenHud.Instance : FindAnyObjectByType<ScreenHud>();
             RoomEvents.Clicked += OnRoomClicked;
-            StartCareer();
+            PauseMenuView.PauseChanged += OnPauseChanged;
+            if (showMainMenu && !autoStartDay && MainMenuView.Instance != null)
+                MainMenuView.Instance.Show(false, null, StartCareer);
+            else
+                StartCareer();
             // true in the Editor and in development builds only
             if (Debug.isDebugBuild && GetComponent<DevMenu>() == null) gameObject.AddComponent<DevMenu>();
         }
@@ -89,9 +91,30 @@ namespace EchoChamber
             if (a == ClickAction.Phone && Hud != null) Hud.AnswerRing();
         }
 
+        /// <summary>Pauses the feed videos while the pause menu is open (game time already stops with timeScale 0).</summary>
+        private void OnPauseChanged(bool paused)
+        {
+            foreach (var p in order)
+            {
+                if (p.player == null || !p.player.isPrepared) continue;
+                if (paused) p.player.Pause();
+                else p.player.Play();
+            }
+        }
+
+        /// <summary>Ends the run and reloads the scene, which shows the title menu again.</summary>
+        public static void BackToMenu()
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
+
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
             RoomEvents.Clicked -= OnRoomClicked;
+            PauseMenuView.PauseChanged -= OnPauseChanged;
             if (panelSettings != null) panelSettings.SetScreenToPanelSpaceFunction(null);
             foreach (var p in order) if (p.rt != null) p.rt.Release();
         }
@@ -200,12 +223,11 @@ namespace EchoChamber
             var m = Mouse.current;
             if (m == null || cam == null || View == null) return;
             if (DevMenu.Blocking) return;
-            if (Hud != null && m.leftButton.wasPressedThisFrame)
+            if (PauseMenuView.Instance != null && PauseMenuView.Instance.IsOpen) return;
+            if (Hud != null && (Hud.Modal || Hud.Ringing || Hud.ClickConsumedThisFrame))
             {
-                var sp0 = m.position.ReadValue();
-                var r = Hud.Root.resolvedStyle;
-                var hp = new Vector2(sp0.x / cam.pixelWidth * r.width, (1f - sp0.y / cam.pixelHeight) * r.height);
-                if (Hud.TryClick(hp)) return;
+                if (View.Dragging) View.EndDrag(Vector2.zero, false);
+                return;
             }
             bool zoomed = CameraRig.Instance != null && CameraRig.Instance.Current == ViewId.Crt;
             if (!zoomed)
@@ -239,7 +261,8 @@ namespace EchoChamber
             if (Hud != null)
             {
                 if (Hud.Ringing && PhoneView.Instance != null) PhoneView.Instance.Ring(0.2f);
-                if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = Hud.Modal || DevMenu.Blocking;
+                bool paused = PauseMenuView.Instance != null && PauseMenuView.Instance.IsOpen;
+                if (RoomInput.Instance != null) RoomInput.Instance.InputBlocked = Hud.Modal || DevMenu.Blocking || paused;
             }
             Advance(Mathf.Min(Time.deltaTime, 0.1f) * timeScale);
             var day = Career.Current;
@@ -317,7 +340,7 @@ namespace EchoChamber
             else Career.Current.Running = true;
         }
 
-        private string ClockText()
+        public string ClockText()
         {
             float h = 9f + Career.Current.Time / Mathf.Max(1f, tuning.dayLength) * 8f;
             int hh = Mathf.FloorToInt(h);
@@ -477,7 +500,7 @@ namespace EchoChamber
                 }
                 bool last = Career.Fired || Career.Finished;
                 string title = met ? "Meta cumprida" : "Meta falhada";
-                string body = met ? "O Dr. Valente ficou satisfeito." : "Aviso " + Career.Warnings + " de " + tuning.warningsToBeFired + ".";
+                string body = met ? "O Dr. Valente ficou satisfeito." : "O Dr. Valente registou um aviso.";
                 string button = last ? "Recomeçar" : "Dia " + Career.Day;
                 if (Career.Fired) { title = "Despedido"; body = "Falhaste as metas. O bairro continua lá fora."; }
                 else if (Career.Finished) { title = "Fim da demonstração"; body = "Os cinco dias estão feitos. Os finais ainda não existem."; }
@@ -486,7 +509,7 @@ namespace EchoChamber
                 yield return new WaitUntil(() => done);
                 if (last)
                 {
-                    UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+                    BackToMenu();
                     yield break;
                 }
             }

@@ -16,6 +16,9 @@ namespace EchoChamber.Editor
         public const string ScenePath = "Assets/_Project/Scenes/Game.unity";
         private const string Gen = "Assets/_Project/Art/Generated";
         private const string UiDir = "Assets/_Project/UI";
+        private const string UiPrefabDir = "Assets/_Project/Prefabs/UI";
+        private static readonly string[] UiPrefabs = { "HUD", "Subtitles", "Tooltip", "Overlay", "MainMenu", "PauseMenu" };
+        private const string CorkBoardPrefab = "Assets/_Project/Prefabs/Room/CorkBoard.prefab";
 
         [MenuItem("Echo Chamber/Build Game Scene (v2)")]
         public static void Build()
@@ -30,8 +33,6 @@ namespace EchoChamber.Editor
             var rt = EnsureRenderTexture();
             var mat = EnsureLcdMaterial(rt);
             var panel = EnsurePanelSettings(rt);
-            var hudPanel = EnsureHudPanelSettings();
-            var hudSheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(UiDir + "/FeedHud.uss");
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(UiDir + "/CentralFeeds.uss");
             var content = AssetDatabase.LoadAssetAtPath<FeedContentAsset>(FeedContentImporter.AssetPath);
             var clips = AssetDatabase.LoadAssetAtPath<FeedClipCatalog>(FeedClipImporter.AssetPath);
@@ -65,6 +66,7 @@ namespace EchoChamber.Editor
             {
                 (ViewId.Home, new Vector3(0f, 1.9f, 2.25f), new Vector3(0f, 1.0f, -1.0f)),
                 (ViewId.Crt, new Vector3(0f, cy, 0.3f), new Vector3(0f, cy, -0.2f)),
+                (ViewId.Board, new Vector3(-0.7f, 1.52f, -0.25f), new Vector3(-1.75f, 1.5f, -0.25f)),
             };
             foreach (var vd in viewDefs)
             {
@@ -94,11 +96,13 @@ namespace EchoChamber.Editor
             ctl.screenTexture = rt;
             ctl.cam = cam;
             ctl.screenCollider = room.lcdCollider;
-            var hudGo = new GameObject("FeedHud");
-            var hudDoc = hudGo.AddComponent<UIDocument>();
-            hudDoc.panelSettings = hudPanel;
-            ctl.hudDocument = hudDoc;
-            ctl.hudSheet = hudSheet;
+
+            // screen UI (uGUI + TextMeshPro) is authored in prefabs; the builder only instantiates them
+            var uiRoot = new GameObject("ScreenUI");
+            foreach (var name in UiPrefabs) InstantiatePrefab(UiPrefabDir + "/" + name + ".prefab", uiRoot.transform);
+            uiRoot.AddComponent<ScreenHud>();
+
+            BuildCorkBoard(room.root);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -169,25 +173,39 @@ namespace EchoChamber.Editor
             return ps;
         }
 
-        private static PanelSettings EnsureHudPanelSettings()
+        /// <summary>
+        /// Cork board on the left wall (same place as v1), hidden until day 3. Frame and cork surface are built here;
+        /// the cards come from Prefabs/Room/CorkBoard.prefab. It stays empty until the notebook exists (Phase 2).
+        /// </summary>
+        private static void BuildCorkBoard(Transform roomRoot)
         {
-            string tss = UiDir + "/FeedTheme.tss";
-            var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(tss);
-            string path = UiDir + "/FeedHudPanelSettings.asset";
-            var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
-            if (ps == null)
+            var root = new GameObject("CorkBoardDay3");
+            root.transform.SetParent(roomRoot, false);
+            root.AddComponent<UnlockFromDay>().day = 3;
+            var t = root.transform;
+            Box("BoardFrame", new Vector3(0.06f, 0.9f, 1.26f), TextureGen.TexMat("tex_deskdark", Vector2.one, 0.7f), P(-1.77f, 1.5f, -0.25f), t);
+            var anchor = new GameObject("BoardAnchor");
+            anchor.transform.SetParent(t, false);
+            anchor.transform.localPosition = P(-1.735f, 1.5f, -0.25f);
+            anchor.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+            var surface = Quad("BoardSurface", new Vector2(1.12f, 0.77f), TextureGen.TexMat("tex_cork", Vector2.one, 0.95f), Vector3.zero, anchor.transform);
+            surface.AddComponent<BoxCollider>().size = new Vector3(1f, 1f, 0.1f);
+            var rc = surface.AddComponent<RoomClickable>();
+            rc.action = ClickAction.Zoom;
+            rc.view = ViewId.Board;
+            rc.tooltip = "Quadro de cortiça (clica para ver)";
+            InstantiatePrefab(CorkBoardPrefab, anchor.transform);
+        }
+
+        private static GameObject InstantiatePrefab(string path, Transform parent)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null)
             {
-                ps = ScriptableObject.CreateInstance<PanelSettings>();
-                AssetDatabase.CreateAsset(ps, path);
+                Debug.LogError("[EchoChamber] Prefab missing at " + path);
+                return null;
             }
-            ps.themeStyleSheet = theme;
-            ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1920, 1080);
-            ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            ps.match = 0.5f;
-            ps.sortingOrder = 10;
-            EditorUtility.SetDirty(ps);
-            return ps;
+            return (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
         }
 
         private static void BuildPostProcessing()
