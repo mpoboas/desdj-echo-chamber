@@ -26,6 +26,9 @@ MonoBehaviour:
       minDay: 1
       overlay: "Bacalhau \xE0 Br\xE1s"
       clip: receita
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 2
       author: "F\xE1bio"
@@ -39,6 +42,9 @@ MonoBehaviour:
       minDay: 1
       overlay: "S\xF3 mais um v\xEDdeo"
       clip: meme_mood
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 3
       author: "Caf\xE9 Aurora"
@@ -52,6 +58,9 @@ MonoBehaviour:
       minDay: 1
       overlay: Bolo de bolacha
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 4
       author: Junta de Freguesia
@@ -65,6 +74,9 @@ MonoBehaviour:
       minDay: 1
       overlay: "Reuni\xE3o sexta 18h"
       clip: noticia
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 5
       author: "Z\xE9 Manel"
@@ -78,6 +90,9 @@ MonoBehaviour:
       minDay: 1
       overlay: O Porto empata outra vez
       clip: desporto
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 6
       author: Dona Olga
@@ -91,6 +106,9 @@ MonoBehaviour:
       minDay: 1
       overlay: 'Perdido: Bigodes'
       clip: comunidade_gato
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 7
       author: "An\xF3nimo"
@@ -105,6 +123,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "NINGU\xC9M FOI CONSULTADO"
       clip: politica
+      fear: 0
+      distrust: 1
+      bookshopSupport: 0
       filler: 0
     - id: 8
       author: Hugo
@@ -119,6 +140,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "A POL\xCDCIA N\xC3O FAZ NADA"
       clip: politica
+      fear: 1
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 9
       author: "F\xE1bio"
@@ -133,6 +157,9 @@ MonoBehaviour:
       minDay: 2
       overlay: QUEM VOTA NESTA GENTE?
       clip: politica
+      fear: 0
+      distrust: 0.5
+      bookshopSupport: 0
       filler: 0
     - id: 10
       author: "R\xE1dio Aurora"
@@ -152,6 +179,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "QUEM TEM RAZ\xC3O?"
       clip: politica
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 11
       author: "Z\xE9 Manel"
@@ -165,6 +195,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "Gola\xE7o!"
       clip: desporto
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 12
       author: Teresa
@@ -178,9 +211,12 @@ MonoBehaviour:
       minDay: 2
       overlay: "P\xE3o de centeio"
       clip: receita
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 13
-      author: Livraria Leitura Viva
+      author: Livraria Letra Viva
       text: "Clube de leitura quinta \xE0s 21h. Este m\xEAs: um romance sobre vizinhos que nunca se falam."
       theme: 8
       inflamed: 0
@@ -191,6 +227,9 @@ MonoBehaviour:
       minDay: 2
       overlay: Clube de leitura
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0.5
       filler: 0
     - id: 14
       author: Leonor
@@ -204,9 +243,12 @@ MonoBehaviour:
       minDay: 2
       overlay: Chorei no autocarro
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0.5
       filler: 0
     - id: 15
-      author: Livraria Leitura Viva
+      author: Livraria Letra Viva
       text: "\xDAltima semana de saldos. Depois fechamos mais cedo ao s\xE1bado."
       theme: 6
       inflamed: 0
@@ -218,6 +260,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "Saldos: \xFAltima semana"
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 16
       author: "An\xF3nimo"
@@ -232,6 +277,9 @@ MonoBehaviour:
       minDay: 3
       overlay: A LIVRARIA VAI FECHAR
       clip: politica
+      fear: 0
+      distrust: 0
+      bookshopSupport: -0.5
       filler: 0
     - id: 17
       author: Leonor
@@ -246,6 +294,9 @@ MonoBehaviour:
       minDay: 3
       overlay: Troca de livros
       clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0.5
       filler: 0
     - id: 18
       author: Leonor
@@ -260,6 +311,9 @@ MonoBehaviour:
       minDay: 3
       overlay: Mais barulhentos
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 19
       author: Armando
@@ -273,6 +327,9 @@ MonoBehaviour:
       minDay: 2
       overlay: VOLTE NA SEMANA
       clip: politica
+      fear: 0
+      distrust: 1
+      bookshopSupport: 0
       filler: 0
     - id: 20
       author: "F\xE1bio"
@@ -287,6 +344,9 @@ MonoBehaviour:
       minDay: 3
       overlay: "QUEM \xC9 O VIZINHO NOVO?"
       clip: politica
+      fear: 0.5
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 21
       author: "F\xE1bio"
@@ -301,6 +361,9 @@ MonoBehaviour:
       minDay: 3
       overlay: "S\xC3O TODOS IGUAIS"
       clip: politica
+      fear: 0
+      distrust: 0.5
+      bookshopSupport: 0
       filler: 0
     - id: 22
       author: "R\xE1dio Aurora"
@@ -318,6 +381,9 @@ MonoBehaviour:
       minDay: 3
       overlay: 63% DESCONFIA DA JUNTA
       clip: politica
+      fear: 0
+      distrust: 1
+      bookshopSupport: 0
       filler: 0
     - id: 23
       author: Junta de Freguesia
@@ -331,6 +397,9 @@ MonoBehaviour:
       minDay: 2
       overlay: "O terreno n\xE3o foi vendido"
       clip: noticia
+      fear: 0
+      distrust: -1
+      bookshopSupport: 0
       filler: 0
     - id: 24
       author: "R\xE1dio Aurora"
@@ -344,6 +413,9 @@ MonoBehaviour:
       minDay: 2
       overlay: Obras na Rua do Almada
       clip: noticia
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 25
       author: Armando
@@ -357,6 +429,9 @@ MonoBehaviour:
       minDay: 3
       overlay: Durmo pior
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 26
       author: "An\xF3nimo"
@@ -372,6 +447,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "PERGUNTEM \xC0 ROSA"
       clip: politica
+      fear: 0
+      distrust: 0.5
+      bookshopSupport: 0
       filler: 0
     - id: 27
       author: "Z\xE9 Manel"
@@ -385,6 +463,9 @@ MonoBehaviour:
       minDay: 2
       overlay: PONTO FINAL
       clip: desporto
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 28
       author: Tiago
@@ -398,6 +479,9 @@ MonoBehaviour:
       minDay: 3
       overlay: "6 horas a ver v\xEDdeos"
       clip: meme_surp
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 29
       author: "F\xE1bio"
@@ -411,6 +495,9 @@ MonoBehaviour:
       minDay: 2
       overlay: Gato pianista
       clip: meme_gato
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 30
       author: "Z\xE9 Manel"
@@ -424,6 +511,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "24 h sem telem\xF3vel"
       clip: meme_surp
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 31
       author: MegaShop
@@ -438,6 +528,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "-40% s\xF3 hoje"
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 32
       author: Hugo
@@ -452,6 +545,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "J\xC1 AVARIOU"
       clip: politica
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 33
       author: Hugo
@@ -466,6 +562,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "QUEM L\xCA ISSO HOJE?"
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: -1
       filler: 0
     - id: 34
       author: Dona Olga
@@ -481,6 +580,9 @@ MonoBehaviour:
       minDay: 3
       overlay: Encontraram o Bigodes!
       clip: comunidade_gato
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 35
       author: Teresa
@@ -496,6 +598,9 @@ MonoBehaviour:
       minDay: 4
       overlay: "Almo\xE7o de bairro"
       clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 36
       author: Rosa
@@ -510,6 +615,9 @@ MonoBehaviour:
       minDay: 3
       overlay: Ajuda com as compras
       clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 37
       author: "Fundo Atl\xE2ntico"
@@ -523,6 +631,9 @@ MonoBehaviour:
       minDay: 5
       overlay: "Luxo na Pra\xE7a Nova"
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 38
       author: "An\xF3nimo"
@@ -538,6 +649,9 @@ MonoBehaviour:
       minDay: 5
       overlay: O FUNDO QUER COMPRAR TUDO
       clip: politica
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 39
       author: Dona Olga
@@ -552,6 +666,110 @@ MonoBehaviour:
       minDay: 5
       overlay: Assinem pela livraria
       clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 1
+      filler: 0
+    - id: 40
+      author: Livraria Letra Viva
+      text: "Este m\xEAs entraram poucos clientes. Passem por c\xE1, fazem falta."
+      theme: 8
+      inflamed: 0
+      role: 4
+      matches:
+      - Leonor
+      - Rosa
+      mentions: []
+      minDay: 2
+      overlay: Poucos clientes
+      clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0.5
+      filler: 0
+    - id: 41
+      author: "An\xF3nimo"
+      text: "Presidente da Junta visto a jantar com promotores imobili\xE1rios."
+      theme: 4
+      inflamed: 1
+      role: 1
+      matches:
+      - Armando
+      mentions:
+      - Junta
+      minDay: 3
+      overlay: JANTAR COM PROMOTORES
+      clip: politica
+      fear: 0
+      distrust: 1
+      bookshopSupport: 0
+      filler: 0
+    - id: 42
+      author: Leonor
+      text: Vamos todos comprar um livro esta semana? #SalvarALetraViva
+      theme: 7
+      inflamed: 0
+      role: 2
+      matches:
+      - Leonor
+      - Rosa
+      mentions: []
+      minDay: 3
+      overlay: Salvar a Letra Viva
+      clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 1
+      filler: 0
+    - id: 43
+      author: "An\xF3nimo"
+      text: "ALERTA: gangue a assaltar casas no bairro \xE0 noite. Fechem tudo!"
+      theme: 9
+      inflamed: 1
+      role: 1
+      matches:
+      - Rosa
+      - Armando
+      mentions: []
+      minDay: 4
+      overlay: FECHEM TUDO
+      clip: politica
+      fear: 1
+      distrust: 0
+      bookshopSupport: 0
+      filler: 0
+    - id: 44
+      author: PSP Porto
+      text: "PSP desmente vaga de assaltos: zero ocorr\xEAncias esta semana."
+      theme: 3
+      inflamed: 0
+      role: 4
+      matches:
+      - Armando
+      mentions: []
+      minDay: 4
+      overlay: "Zero ocorr\xEAncias"
+      clip: noticia
+      fear: -1
+      distrust: 0
+      bookshopSupport: 0
+      filler: 0
+    - id: 45
+      author: "F\xE1bio"
+      text: Vizinhos a organizar patrulha de bairro esta noite. Quem se junta?
+      theme: 5
+      inflamed: 1
+      role: 1
+      matches:
+      - Armando
+      - Hugo
+      mentions: []
+      minDay: 4
+      overlay: PATRULHA ESTA NOITE
+      clip: politica
+      fear: 1
+      distrust: 0
+      bookshopSupport: 0
       filler: 0
     - id: 100
       author: '@lifehacks'
@@ -564,6 +782,9 @@ MonoBehaviour:
       minDay: 1
       overlay: 3 truques
       clip: receita
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 101
       author: '@treinoemcasa'
@@ -576,6 +797,9 @@ MonoBehaviour:
       minDay: 1
       overlay: 10 minutos
       clip: desporto
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 102
       author: '@portoavista'
@@ -588,6 +812,9 @@ MonoBehaviour:
       minDay: 1
       overlay: Foz
       clip: comunidade
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 103
       author: '@gatosdaruaa'
@@ -600,6 +827,9 @@ MonoBehaviour:
       minDay: 1
       overlay: "N\xE3o cabe"
       clip: meme_gato
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 104
       author: '@noticiasja'
@@ -612,6 +842,9 @@ MonoBehaviour:
       minDay: 1
       overlay: "Tr\xE2nsito na VCI"
       clip: noticia
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 105
       author: '@lojadaesquina'
@@ -624,6 +857,9 @@ MonoBehaviour:
       minDay: 1
       overlay: Novo
       clip: anuncio
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 106
       author: '@livrosdaanna'
@@ -636,6 +872,9 @@ MonoBehaviour:
       minDay: 1
       overlay: 5 romances
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     - id: 107
       author: '@opiniaodiaria'
@@ -648,6 +887,9 @@ MonoBehaviour:
       minDay: 1
       overlay: Sem filtro
       clip: neutro
+      fear: 0
+      distrust: 0
+      bookshopSupport: 0
       filler: 1
     profiles:
     - id: 0
@@ -661,6 +903,8 @@ MonoBehaviour:
       aggression: 0.2
       openness: 0.7
       social: 0.8
+      fear: Ficar sozinha
+      trigger: Quem fala mal dos vizinhos
     - id: 1
       key: Armando
       name: Sr. Armando
@@ -672,6 +916,8 @@ MonoBehaviour:
       aggression: 0.5
       openness: 0.3
       social: 0.4
+      fear: Que decidam o bairro sem o ouvir
+      trigger: "Neg\xF3cios escondidos da Junta"
     - id: 3
       key: Tiago
       name: Tiago
@@ -683,6 +929,8 @@ MonoBehaviour:
       aggression: 0.3
       openness: 0.5
       social: 0.6
+      fear: Ficar de fora
+      trigger: "Serm\xF5es sobre o telem\xF3vel"
     - id: 10
       key: Leonor
       name: Leonor
@@ -694,6 +942,8 @@ MonoBehaviour:
       aggression: 0.15
       openness: 0.8
       social: 0.5
+      fear: Que o bairro deixe de conversar
+      trigger: "Opini\xF5es aos gritos"
     - id: 11
       key: Hugo
       name: Hugo
@@ -705,6 +955,155 @@ MonoBehaviour:
       aggression: 0.4
       openness: 0.4
       social: 0.7
+      fear: Que a loja feche
+      trigger: Quem afasta os clientes da rua
+    tutorial:
+      speaker: Sara
+      practice:
+        id: -1
+        author: Sara
+        text: "Isto \xE9 s\xF3 um treino. Ningu\xE9m se vai chatear."
+        theme: 0
+        inflamed: 0
+        role: 0
+        matches: []
+        mentions: []
+        minDay: 1
+        overlay: 
+        clip: meme_mood
+        fear: 0
+        distrust: 0
+        bookshopSupport: 0
+        filler: 0
+      days:
+      - day: 1
+        call:
+        - speaker: Sara
+          text: "Sou s\xF3 eu a testar-te, mas est\xE1 atento."
+          mood: encouraging
+          action: 
+        steps:
+        - id: phone
+          target: phone
+          wait: answer
+          view: 
+          place: 
+          text: O telefone tocou? Clica nele para atender. Atende sempre.
+          card: 0
+        - id: station
+          target: tablet
+          wait: view
+          view: Station
+          place: 
+          text: Os posts chegam ao tablet. Clica para te aproximares.
+          card: 0
+        - id: toggle
+          target: card
+          wait: toggle
+          view: Station
+          place: left
+          text: "Quem est\xE1 de p\xE9 recebe o post. Clica num quadrado para o levantar ou baixar. Os que j\xE1 est\xE3o de p\xE9 s\xE3o sugest\xE3o da app."
+          card: 0
+        - id: lamps
+          target: lamp
+          wait: button
+          view: Station
+          place: left
+          text: "Luz acesa quer dizer que a pessoa est\xE1 agora no telem\xF3vel."
+          card: 0
+        - id: all
+          target: all
+          wait: all
+          view: Station
+          place: left
+          text: "Este bot\xE3o levanta ou baixa todos de uma vez."
+          card: 0
+        - id: lever
+          target: lever
+          wait: send
+          view: Station
+          place: left
+          text: Quando estiveres satisfeito, puxa a alavanca. Se estiverem todos baixados, o post vai para o lixo.
+          card: 0
+        - id: back
+          target: 
+          wait: view
+          view: Home
+          place: 
+          text: "Carrega em Esc, ou clica fora, para voltares \xE0 secret\xE1ria."
+          card: 0
+        - id: monitor
+          target: monitor
+          wait: focus
+          view: Crt
+          place: left
+          text: "Aqui v\xEAs o que cada um est\xE1 a ver. Clica num cart\xE3o para acompanhar essa pessoa."
+          card: 1
+        - id: goal
+          target: goal
+          wait: button
+          view: Crt
+          place: left
+          text: "Esta barra \xE9 o tempo na app. Tem de encher at\xE9 ao fim do dia. Tr\xEAs falhas e vais para a rua."
+          card: 0
+        - id: cork
+          target: cork
+          wait: visit
+          view: Board
+          place: corner
+          text: "Na corti\xE7a est\xE1 o que cada um gosta. D\xE1-lhe uma espreitadela antes de enviar."
+          card: 0
+        - id: done
+          target: 
+          wait: button
+          view: 
+          place: 
+          text: "Pronto, agora j\xE1 sabes tudo o que precisas de saber. Boa sorte!"
+          card: 0
+      tips:
+        day: 3
+        call: []
+        steps:
+        - id: street
+          target: 
+          wait: button
+          view: Street
+          place: 
+          text: "Os teus s\xE3o os que t\xEAm um c\xEDrculo de cor no ch\xE3o."
+          card: 0
+        - id: cork3
+          target: 
+          wait: button
+          view: Board
+          place: corner
+          text: "A corti\xE7a tem coisas novas: do que cada um tem medo e o que o irrita."
+          card: 0
+        - id: monitor3
+          target: shops
+          wait: button
+          view: Crt
+          place: left
+          text: "E o monitor agora mostra os neg\xF3cios e a tens\xE3o da rua."
+          card: 0
+    finals:
+    - id: fired
+      title: Despedido
+      text: "Entregaste o cart\xE3o \xE0 sa\xEDda. Amanh\xE3 outra pessoa senta-se na tua cadeira."
+    - id: locked
+      title: Bairro trancado
+      text: "Portas fechadas cedo, patrulhas na rua, vizinhos que j\xE1 n\xE3o se cumprimentam. Os assaltos nunca existiram."
+    - id: asleep
+      title: Bairro adormecido
+      text: "Ningu\xE9m foi \xE0 pra\xE7a quando o fundo a comprou. Estavam todos a ver outra coisa."
+    - id: balance
+      title: "Equil\xEDbrio raro"
+      text: "A pra\xE7a continua cheia e a empresa paga as contas. Hoje."
+    - id: alive
+      title: Bairro vivo, app em perda
+      text: "O abaixo-assinado venceu. Os vizinhos falam uns com os outros e usam menos a app. Os investidores n\xE3o gostaram."
+    - id: gentry
+      title: "Gentrifica\xE7\xE3o silenciosa"
+      text: "Nada explodiu, nada se salvou. A pra\xE7a mudou de dono sem que ningu\xE9m reparasse a tempo."
     commentPools:
     - key: names
       lines:
@@ -807,16 +1206,16 @@ MonoBehaviour:
         - speaker: Sara
           text: "Ol\xE1! Sou a Sara, trabalho aqui ao lado. Primeiro dia, n\xE3o \xE9?"
           mood: encouraging
-        - speaker: Sara
-          text: "\xC9 f\xE1cil: chega-te um post, arrastas para o telem\xF3vel de quem quiseres. Clica num vizinho \xE0 esquerda para o veres de perto."
-          mood: pointing
-        - speaker: Sara
-          text: "Vai tocar o telefone. \xC9 o Dr. Valente. Atende sempre."
-          mood: 
+          action: 
         call:
         - speaker: Dr. Valente
           text: "Bom dia! Dr. Valente. Hoje o objetivo s\xE3o {goal} minutos de tempo na app. Simples, n\xE3o \xE9?"
           mood: 
+          action: 
+        - speaker: Dr. Valente
+          text: Gente pacata. Vamos animar isso.
+          mood: 
+          action: 
       - day: 2
         title: Dia 2
         subtitle: "Mais uma manh\xE3"
@@ -825,9 +1224,15 @@ MonoBehaviour:
         - speaker: Dr. Valente
           text: 'Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.'
           mood: satisfied
+          action: 
+        - speaker: Dr. Valente
+          text: "H\xE1 conversa sobre a pra\xE7a. \xD3timo."
+          mood: satisfied
+          action: 
         - speaker: Sara
           text: "Ouvi dizer que as pol\xE9micas rendem. N\xE3o fui eu que disse."
           mood: 
+          action: 
       - day: 3
         title: Dia 3
         subtitle: Um dia diferente
@@ -836,9 +1241,15 @@ MonoBehaviour:
         - speaker: Dr. Valente
           text: 'Meta de hoje: {goal} minutos. Ah, mandei abrir os estores, isto estava muito escuro.'
           mood: 
+          action: openBlinds
+        - speaker: Dr. Valente
+          text: "A livraria d\xE1 cliques. Aproveite enquanto dura."
+          mood: satisfied
+          action: 
         - speaker: Sara
           text: "Agora podes ver a rua. Eu n\xE3o olharia demasiado."
           mood: 
+          action: 
       - day: 4
         title: Dia 4
         subtitle: Segunda metade da semana
@@ -847,6 +1258,11 @@ MonoBehaviour:
         - speaker: Dr. Valente
           text: '{goal} minutos. O Hugo entra hoje. Preciso de mais, e sem desculpas.'
           mood: annoyed
+          action: 
+        - speaker: Dr. Valente
+          text: "O medo prende. N\xE3o fui eu que o inventei."
+          mood: 
+          action: 
       - day: 5
         title: Dia 5
         subtitle: "\xDAltimo dia"
@@ -855,15 +1271,39 @@ MonoBehaviour:
         - speaker: Dr. Valente
           text: "\xDAltimo dia. {goal} minutos. Sei que consegue."
           mood: nervous
+          action: 
+        - speaker: Dr. Valente
+          text: "Os investidores chegam hoje. O fundo tamb\xE9m anuncia connosco."
+          mood: nervous
+          action: 
       met:
       - speaker: Dr. Valente
         text: Meta cumprida. Excelente trabalho.
         mood: satisfied
+        action: 
       missed:
       - speaker: Dr. Valente
         text: "N\xE3o cheg\xE1mos \xE0 meta. Isto fica registado."
         mood: annoyed
+        action: 
       fired:
       - speaker: Dr. Valente
         text: Vamos ter de nos despedir.
         mood: furious
+        action: 
+    story:
+    - day: 1
+      posts: 0600000004000000i
+      headline: Gato preto desaparecido na Rua das Flores
+    - day: 2
+      posts: 070000002800000017000000i
+      headline: "Moradores querem explica\xE7\xF5es sobre o terreno"
+    - day: 3
+      posts: 10000000290000002a000000i
+      headline: 'Letra Viva: fecho ou boato?'
+    - day: 4
+      posts: 2b0000002d0000002c000000i
+      headline: "PSP: zero ocorr\xEAncias esta semana"
+    - day: 5
+      posts: 250000002600000027000000i
+      headline: "Fundo quer a pra\xE7a. H\xE1 abaixo-assinado"

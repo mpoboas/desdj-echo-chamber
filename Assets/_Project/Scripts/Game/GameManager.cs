@@ -13,6 +13,8 @@ namespace EchoChamber
         [Tooltip("0 = random seed each run")]
         public int seed;
         [Range(0.1f, 10f)] public float timeScale = 1f;
+        [Tooltip("v2 game: the street runs on its own instead of waiting for v1 turns")]
+        public bool freeRun;
 
         public GameSimulation Sim { get; private set; }
 
@@ -31,6 +33,7 @@ namespace EchoChamber
         {
             int s = seed != 0 ? seed : System.Environment.TickCount;
             Sim = new GameSimulation(content.content, tuning.data, s);
+            if (freeRun) Sim.StartFreeRun();
             SimulationCreated?.Invoke();
         }
 

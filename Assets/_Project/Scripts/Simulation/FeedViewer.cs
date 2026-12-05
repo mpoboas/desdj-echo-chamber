@@ -25,6 +25,8 @@ namespace EchoChamber
         private readonly Queue<FeedPost> queue = new Queue<FeedPost>();
         private readonly List<ViewerEvent> events = new List<ViewerEvent>();
 
+        /// <summary>Scrolling during the tutorial: shown as usual, but nothing counts and nothing sticks.</summary>
+        public bool Practice;
         public FeedPerson Person { get; private set; }
         public ViewerState State { get; private set; }
         public FeedPost Current { get; private set; }
@@ -50,6 +52,7 @@ namespace EchoChamber
         private string comment = "";
         private float typeStart;
         private float restFor;
+        private bool passiveStreak;
 
         public FeedViewer(FeedPerson person, FeedContent content, FeedSystem system, FeedTuning tuning, SimRandom random, float startDelay)
         {
@@ -84,7 +87,20 @@ namespace EchoChamber
         {
             Energy = 1f;
             AppSeconds = 0f;
+            passiveStreak = false;
             queue.Clear();
+        }
+
+        /// <summary>Drops whatever was on screen during the tutorial and starts the day clean.</summary>
+        public void EndPractice()
+        {
+            Practice = false;
+            ResetForDay();
+            Hook = 0;
+            State = ViewerState.Waiting;
+            timer = 0.5f;
+            CommentsOpen = false;
+            TypedText = "";
         }
 
         public List<ViewerEvent> DrainEvents()
@@ -159,6 +175,8 @@ namespace EchoChamber
             {
                 Energy = Math.Min(1f, Energy + t.minePostEnergy + t.minePostEnergyByInterest * interest);
                 Hook = interest >= t.hookInterest ? t.hookVideosGood : t.hookVideosOther;
+                passiveStreak = !post.inflamed && (post.theme == FeedTheme.Meme || post.theme == FeedTheme.Desporto);
+                if (passiveStreak) Hook = Math.Max(Hook, t.hookVideosPassive);
             }
             hooked = Hook > 0;
             if (hooked && !CurrentMine) Hook--;
@@ -194,9 +212,10 @@ namespace EchoChamber
         private void Watch(float dt, bool running)
         {
             WatchTime += dt;
-            if (running)
+            if (running && !Practice)
             {
-                float rate = t.appTimeMultiplier * (0.25f + interest * 1.15f) * (hooked ? t.hookedRateMultiplier : 1f);
+                float rate = t.appTimeMultiplier * (0.25f + interest * 1.15f) * (hooked ? t.hookedRateMultiplier : 1f)
+                             * (hooked && passiveStreak ? t.passiveRetention : 1f);
                 AppSeconds += dt * rate;
             }
             if (doLike && !liked && WatchTime >= likeAt)
@@ -241,10 +260,10 @@ namespace EchoChamber
 
         private void EndVideo()
         {
-            system.ApplyExposure(Current, Person);
+            if (!Practice) system.ApplyExposure(Current, Person, CurrentMine ? 1f : t.autoExposureWeight);
             float hot = Current.inflamed ? 1f : 0f;
             Energy = Math.Max(0f, Math.Min(1f, Energy - (1f - interest) * t.fatiguePerBoring - t.fatigueBase + hot * t.hotRestores));
-            if (Energy < t.restThreshold && queue.Count == 0)
+            if (!Practice && Energy < t.restThreshold && queue.Count == 0)
             {
                 State = ViewerState.Resting;
                 restFor = rng.Range(t.restMin, t.restMax);

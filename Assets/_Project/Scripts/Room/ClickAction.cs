@@ -12,6 +12,8 @@ namespace EchoChamber
         Phone,
         Radio,
         Fader,
-        Neighbour
+        Neighbour,
+        CardToggle,
+        ToggleAll, LookOutside
     }
 }

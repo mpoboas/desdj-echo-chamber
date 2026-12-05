@@ -25,6 +25,7 @@ namespace EchoChamber
         public readonly PostDelivery Deliverer;
         /// <summary>Life cycle of each neighbour (walk, wait, react to a post, decide). See NeighbourRoutine.</summary>
         public readonly NeighbourRoutine Routine;
+        public readonly StreetSignals Signals;
 
         // Flow state
         public GamePhase Phase = GamePhase.Intro;
@@ -84,6 +85,7 @@ namespace EchoChamber
             Picker = new PostPicker(tuning, content, rng);
             Deliverer = new PostDelivery(tuning, rng);
             Routine = new NeighbourRoutine(this);
+            Signals = new StreetSignals(this);
             RevenueByDay = new int[tuning.daysCount];
             for (int i = 0; i < Weights.Length; i++) Weights[i] = tuning.mixerDefault;
             SpawnNeighbours();
@@ -127,7 +129,9 @@ namespace EchoChamber
                 MerceariaOpen = Rings.MerceariaOpen,
                 LivrariaOpen = Rings.LivrariaOpen,
                 PoliceOnStreet = Rings.PoliceOnStreet,
-                FestaActive = Rings.FestaActive
+                FestaActive = Rings.FestaActive,
+                FreeRun = Phase == GamePhase.Free,
+                SquareFull = Street.SquareFull
             };
         }
 
@@ -240,9 +244,58 @@ namespace EchoChamber
             SimTime = 0f;
         }
 
+        /// <summary>
+        /// v2 street: neighbours decide, walk and influence each other all the time. Turns, post delivery and
+        /// crisis rings of v1 stay off.
+        /// </summary>
+        public void StartFreeRun()
+        {
+            Phase = GamePhase.Free;
+            const float step = 0.05f;
+            for (float t = 0f; t < Tuning.freeRunWarmup; t += step) Tick(step);
+        }
+
+        /// <summary>This morning's events in the v2 street.</summary>
+        public StreetState Street { get; private set; } = new StreetState();
+
+        /// <summary>Puts the street in the given state; app neighbours (by name) never join the protest.</summary>
+        public void SetStreet(StreetState state, ICollection<string> appNames)
+        {
+            Street = state;
+            Rings.MerceariaOpen = !state.MerceariaShut;
+            Rings.LivrariaOpen = !state.BookshopClosed;
+            if (state.Police && !Rings.PoliceOnStreet) Rings.PoliceX = -Tuning.policeRange * 0.3f;
+            Rings.PoliceOnStreet = state.Police;
+            int protesters = 0;
+            foreach (var n in Neighbours)
+            {
+                bool was = n.Protester;
+                n.Protester = state.Protest && protesters < Tuning.protestPeople && !appNames.Contains(n.Name);
+                if (n.Protester)
+                {
+                    protesters++;
+                    // they set off right away
+                    n.Action = ActionKind.Junta;
+                    Router.RouteTo(n, PlaceId.Junta);
+                }
+                else if (was) n.Dwell = Math.Min(n.Dwell, 1f);
+            }
+        }
+
         public void Tick(float dt)
         {
-            if (Phase == GamePhase.Decide)
+            if (Phase == GamePhase.Free)
+            {
+                if (Rings.PoliceOnStreet)
+                {
+                    Rings.PoliceX += Tuning.policeSpeed * dt;
+                    if (Rings.PoliceX > Tuning.policeRange) Rings.PoliceX = -Tuning.policeRange;
+                }
+                StepNeighbours(dt, true);
+                Signals.Step(dt);
+                foreach (var n in Neighbours) n.Pert += (Tuning.freeRestPert - n.Pert) * Tuning.freePertReturn * dt;
+            }
+            else if (Phase == GamePhase.Decide)
             {
                 if (DecideClockRunning) DecideTime += dt;
                 StepNeighbours(dt * Tuning.decideTimeScale, false);
@@ -253,7 +306,7 @@ namespace EchoChamber
                 StepSimulation(dt);
             }
 
-            Traffic.Advance(dt * (Phase == GamePhase.Simulate ? 1f : Tuning.trafficDecideScale));
+            Traffic.Advance(dt * (Phase == GamePhase.Simulate || Phase == GamePhase.Free ? 1f : Tuning.trafficDecideScale));
             Metrics.Update(Neighbours, Rings.RiotActive, Rings.PoliceOnStreet);
 
             if (Phase == GamePhase.Simulate || Phase == GamePhase.Decide)

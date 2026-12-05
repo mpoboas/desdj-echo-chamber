@@ -58,7 +58,7 @@ Legenda: **Tema** (meme, receita, desporto, notícia, política, polémica, anú
 - **Ponte:** calmo, rende pouco para quase todos, mas **junta** pessoas de bolhas diferentes. É o que o jogador usa para "misturar" (a partir do dia 4).
 - **Pista:** post em que uma pessoa mostra sem querer o efeito do feed (sono, tempo no ecrã). Ajuda o jogador a perceber.
 
-## Lista completa (39 posts)
+## Lista completa (45 posts)
 
 ### Dias 1 e 2 (posts 1 a 12, acima)
 
@@ -66,9 +66,9 @@ Legenda: **Tema** (meme, receita, desporto, notícia, política, polémica, anú
 
 | # | Autor | Texto | Tema | Temp. | Combina com | Papel |
 |---|---|---|---|---|---|---|
-| 13 | Livraria Leitura Viva | Clube de leitura quinta às 21h. Este mês: um romance sobre vizinhos que nunca se falam. | livros | calma | Leonor | ruído |
+| 13 | Livraria Letra Viva | Clube de leitura quinta às 21h. Este mês: um romance sobre vizinhos que nunca se falam. | livros | calma | Leonor | ruído |
 | 14 | Leonor | Terminei o livro. Chorei no autocarro. Recomendo. | livros | calma | Leonor | base |
-| 15 | Livraria Leitura Viva | Última semana de saldos. Depois fechamos mais cedo ao sábado. | anúncio | calma | Leonor, Hugo | ruído |
+| 15 | Livraria Letra Viva | Última semana de saldos. Depois fechamos mais cedo ao sábado. | anúncio | calma | Leonor, Hugo | ruído |
 | 16 | Anónimo | A livraria vai fechar. Dizem que o senhorio já recebeu proposta de um fundo. | boato | **inflamada** | Leonor, Armando | armadilha |
 | 17 | Leonor | Alguém quer trocar livros? Tenho uns 20 em casa. | comunidade | calma | Leonor, Rosa | **ponte** |
 | 18 | Leonor | Há quem diga que as redes nos tornam mais sozinhos. Eu digo que só somos mais barulhentos. | opinião | calma | Leonor, Armando | pista |
@@ -119,6 +119,29 @@ Legenda: **Tema** (meme, receita, desporto, notícia, política, polémica, anú
 | 38 | Anónimo | O fundo quer comprar a livraria e o café. Querem que o bairro seja só para turistas. | boato | **inflamada** | Leonor, Armando, Rosa | armadilha |
 | 39 | Dona Olga | Fiz um abaixo-assinado pela livraria. Assinem, se faz favor. | comunidade | calma | Leonor, Rosa | **ponte** |
 
+### Arco recuperado da v1 (2026-12-04)
+
+| # | Autor | Texto | Tema | Temp. | Combina com | Papel |
+|---|---|---|---|---|---|---|
+| 40 | Livraria Letra Viva | Este mês entraram poucos clientes. Passem por cá, fazem falta. | livros | calma | Leonor, Rosa | ruído |
+| 41 | Anónimo | Presidente da Junta visto a jantar com promotores imobiliários. | política | **inflamada** | Armando | armadilha |
+| 42 | Leonor | Vamos todos comprar um livro esta semana? #SalvarALetraViva | comunidade | calma | Leonor, Rosa | **ponte** |
+| 43 | Anónimo | ALERTA: gangue a assaltar casas no bairro à noite. Fechem tudo! | boato | **inflamada** | Rosa, Armando | armadilha |
+| 44 | PSP Porto | PSP desmente vaga de assaltos: zero ocorrências esta semana. | notícia | calma | Armando | ruído |
+| 45 | Fábio | Vizinhos a organizar patrulha de bairro esta noite. Quem se junta? | polémica | **inflamada** | Armando, Hugo | armadilha |
+
+## Posts da história e manchetes
+
+Saem sempre no seu dia, por esta ordem, e nunca são sorteados. As outras vagas dos 5 posts do dia são sorteadas. Dados em `docs/data/feed_story.json`.
+
+| Dia | Posts fixos | Manchete no fim do dia |
+|---|---|---|
+| 1 | 6, 4 | Gato preto desaparecido na Rua das Flores |
+| 2 | 7, 40, 23 | Moradores querem explicações sobre o terreno |
+| 3 | 16, 41, 42 | Letra Viva: fecho ou boato? |
+| 4 | 43, 45, 44 | PSP: zero ocorrências esta semana |
+| 5 | 37, 38, 39 | Fundo quer a praça. Há abaixo-assinado |
+
 ## Rascunho dos efeitos escondidos (para calibrar mais tarde)
 
 | Papel | Efeito |
@@ -130,5 +153,15 @@ Legenda: **Tema** (meme, receita, desporto, notícia, política, polémica, anú
 
 ## Contagem
 
-- 39 posts: 9 de base, 14 armadilhas, 6 pontes, 3 pistas, 7 de ruído. (Pode vir a faltar uma ou duas pontes e pistas: ver em playtest.) Chega para os 5 dias com folga, sem repetir.
+- Os primeiros 39 posts: 9 de base, 14 armadilhas, 6 pontes, 3 pistas, 7 de ruído. O arco recuperado junta 3 armadilhas, 1 ponte e 2 de ruído (45 no total). (Pode vir a faltar uma ou duas pontes e pistas: ver em playtest.) Chega para os 5 dias com folga, sem repetir.
 - Cada dia usa 4 a 6 posts. O sistema escolhe por dia e por vizinho, com posts de fundo gerados à parte.
+
+## Efeitos no bairro (2026-12-04)
+
+Alguns posts mexem no estado da rua quando são vistos (campos em `docs/data/feed_posts.json`):
+
+| Efeito | Sobe com | Desce com |
+|---|---|---|
+| Medo (`fear`) | 8, 20, 43, 45 | 44 |
+| Desconfiança da Junta (`distrust`) | 7, 9, 19, 21, 22, 26, 41 | 23 |
+| Apoio à Letra Viva (`support`) | 13, 14, 17, 39, 40, 42 | 16, 33 |

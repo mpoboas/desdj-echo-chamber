@@ -3,23 +3,16 @@
    Rubik Mono One for titles, Familjen Grotesk for text, JetBrains Mono for labels. */
 :root { -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Regular.ttf"); color: #F7E6C8; }
 .cf-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #0A2E36; flex-direction: column; }
-.cf-top { height: 74px; flex-direction: row; align-items: center; padding-left: 32px; padding-right: 32px; background-color: #082730; border-bottom-width: 1px; border-bottom-color: rgba(247,230,200,0.12); flex-shrink: 0; }
-.cf-brand { -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RubikMonoOne-Regular.ttf"); color: #F7E6C8; letter-spacing: 1px; font-size: 19px; }
-.cf-day { font-size: 13px; color: #9DBFC2; margin-top: 3px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Regular.ttf"); letter-spacing: 2px; }
-.cf-goal { width: 560px; margin-left: auto; margin-right: 30px; }
-.cf-goal-row { flex-direction: row; justify-content: space-between; margin-bottom: 7px; }
-.cf-goal-label { font-size: 14px; color: #9DBFC2; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
-.cf-goal-value { font-size: 14px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
-.cf-bar { height: 9px; background-color: #0C3640; border-radius: 9px; overflow: hidden; }
-.cf-bar-fill { height: 9px; width: 0; background-color: #FFB547; border-radius: 9px; }
-.cf-bar-fill--met { background-color: #2FB37E; }
+.cf-top { height: 86px; flex-direction: row; align-items: center; padding-left: 28px; padding-right: 28px; background-color: #082730; border-bottom-width: 1px; border-bottom-color: rgba(247,230,200,0.12); flex-shrink: 0; }
+.cf-brand { -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RubikMonoOne-Regular.ttf"); color: #F7E6C8; letter-spacing: 1px; font-size: 28px; }
+.cf-day { font-size: 18px; color: #9DBFC2; margin-top: 3px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Regular.ttf"); letter-spacing: 2px; }
 .cf-speed { flex-direction: row; }
-.cf-speed-btn { margin-left: 6px; padding: 7px 13px; border-radius: 9px; border-width: 1px; font-size: 13px; background-color: #2B1712; border-color: rgba(247,230,200,0.10); color: #F7E6C8; }
+.cf-speed-btn { margin-left: 8px; padding: 10px 18px; border-radius: 9px; border-width: 1px; font-size: 20px; background-color: #2B1712; border-color: rgba(247,230,200,0.10); color: #F7E6C8; }
 .cf-speed-btn--on { background-color: #E04A2B; border-color: #E04A2B; color: #FFF7E8; }
 
-.cf-body { flex-direction: row; flex-grow: 1; padding: 22px 30px 26px 30px; }
-.cf-rail { width: 340px; margin-right: 26px; flex-shrink: 0; }
-.cf-center { width: 560px; margin-right: 26px; align-items: center; justify-content: center; flex-shrink: 0; }
+.cf-body { flex-direction: row; flex-grow: 1; padding: 20px 24px 24px 24px; }
+.cf-rail { width: 360px; margin-right: 20px; flex-shrink: 0; }
+.cf-center { width: 400px; margin-right: 20px; align-items: center; justify-content: center; flex-shrink: 0; }
 .cf-right { flex-grow: 1; }
 
 /* tiles */
@@ -27,22 +20,20 @@
 .cf-tile--hidden { display: none; }
 .cf-tile--hover { background-color: #0C3640; }
 .cf-tile--sel { background-color: #14505B; border-color: #F7E6C8; }
-.cf-tile--drop { background-color: #3A1E15; border-color: #E04A2B; }
 .cf-mini { width: 70px; height: 144px; border-radius: 12px; border-width: 2px; border-color: #1A1410; background-color: #000000; flex-shrink: 0; overflow: hidden; }
 .cf-mini-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0); }
 .cf-mini-shade--asleep { background-color: rgba(0,0,0,0.65); }
 .cf-meta { flex-grow: 1; margin-left: 14px; flex-shrink: 1; }
 .cf-name-row { flex-direction: row; align-items: center; }
 .cf-dot { width: 9px; height: 9px; border-radius: 9px; margin-right: 8px; }
-.cf-name { font-size: 20px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
-.cf-status { font-size: 14px; color: #9DBFC2; margin-top: 5px; height: 38px; overflow: hidden; white-space: normal; }
+.cf-name { font-size: 24px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+.cf-status { font-size: 18px; color: #9DBFC2; margin-top: 5px; height: 48px; overflow: hidden; white-space: normal; }
 .cf-time { font-size: 13px; color: #6E9A9F; margin-top: 6px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Regular.ttf"); }
 .cf-ring { position: absolute; left: -2px; top: -2px; right: -2px; bottom: -2px; border-radius: 16px; border-width: 3px; border-color: rgba(0,0,0,0); opacity: 0; transition-property: opacity, border-color; transition-duration: 1.2s; }
 .cf-ring--flash { opacity: 1; transition-duration: 0s; }
 
 /* phone */
 .cf-phone { width: 382px; height: 784px; border-radius: 46px; background-color: #000000; border-width: 3px; border-color: #1A1410; padding: 9px; }
-.cf-phone--drop { border-color: #E04A2B; }
 .cf-screen { flex-grow: 1; border-radius: 37px; overflow: hidden; background-color: #000000; }
 .cf-video { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .cf-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -87,45 +78,23 @@
 .cf-send { font-size: 13px; color: #4C7DFF; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); margin-left: 10px; opacity: 0.35; }
 
 /* right column */
-.cf-profile { flex-direction: row; align-items: center; padding: 18px 22px; background-color: #0F3D47; border-radius: 16px; border-width: 1px; border-color: rgba(247,230,200,0.08); margin-bottom: 18px; flex-shrink: 0; }
-.cf-p-avatar { width: 70px; height: 70px; border-radius: 70px; align-items: center; justify-content: center; margin-right: 18px; flex-shrink: 0; }
-.cf-p-avatar-text { font-size: 28px; color: #2B1712; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
-.cf-p-name { font-size: 26px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
-.cf-p-bio { font-size: 15px; color: #9DBFC2; margin-top: 3px; margin-bottom: 8px; white-space: normal; }
-.cf-chips { flex-direction: row; flex-wrap: wrap; }
-.cf-chip { font-size: 13px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); background-color: #0C3640; border-radius: 99px; padding: 4px 11px; margin-right: 7px; }
-.cf-log { flex-grow: 1; background-color: #0F3D47; border-radius: 16px; padding: 44px 22px 16px 22px; margin-bottom: 18px; justify-content: flex-end; overflow: hidden; }
-.cf-log-title { font-size: 12px; letter-spacing: 2px; color: #6E9A9F; position: absolute; left: 22px; top: 16px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.cf-log { flex-grow: 1; background-color: #0F3D47; border-radius: 16px; padding: 48px 18px 16px 18px; justify-content: flex-end; overflow: hidden; }
+.cf-log-title { font-size: 14px; letter-spacing: 1px; color: #6E9A9F; position: absolute; left: 18px; top: 16px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
 .cf-ev { flex-direction: row; align-items: center; margin-top: 9px; }
 .cf-ev-dot { width: 8px; height: 8px; border-radius: 8px; margin-right: 10px; flex-shrink: 0; }
-.cf-ev-text { font-size: 16px; color: #E5DCC6; flex-shrink: 1; white-space: normal; }
+.cf-ev-text { font-size: 19px; color: #E5DCC6; flex-shrink: 1; white-space: normal; }
 .cf-ev-time { font-size: 12px; color: #6E9A9F; margin-left: auto; padding-left: 10px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Regular.ttf"); }
-.cf-dock { flex-direction: row; background-color: #0F3D47; border-radius: 16px; border-width: 1px; border-color: rgba(247,230,200,0.08); padding: 16px 18px; height: 300px; flex-shrink: 0; }
-.cf-dock-left { flex-grow: 1; margin-right: 16px; }
-.cf-dock-title { font-size: 12px; letter-spacing: 2px; color: #6E9A9F; margin-bottom: 10px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
-.cf-cards { flex-direction: row; flex-wrap: wrap; }
-.cf-card { width: 48%; height: 104px; margin-right: 2%; margin-bottom: 12px; background-color: #F1ECE0; border-radius: 12px; padding: 10px 14px; overflow: hidden; border-width: 1px; border-color: #D7CFBD; }
-.cf-card--ghost { position: absolute; width: 270px; margin: 0; rotate: -3deg; }
-.cf-card--gone { opacity: 0.25; }
-.cf-card-author { font-size: 12px; color: #B23A62; margin-bottom: 4px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
-.cf-card-text { font-size: 14px; color: #1E2333; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Regular.ttf"); }
-.cf-empty { font-size: 14px; color: #6E9A9F; padding-top: 30px; -unity-text-align: middle-center; width: 100%; }
-.cf-trash { width: 120px; margin-top: 26px; flex-shrink: 0; border-radius: 12px; border-width: 2px; border-color: rgba(247,230,200,0.25); align-items: center; justify-content: center; }
-.cf-trash--drop { border-color: #E04A2B; background-color: rgba(224,74,43,0.15); }
-.cf-trash-text { font-size: 13px; color: #9DBFC2; letter-spacing: 2px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
 
-/* top bar status (clock, boss warnings) */
-.cf-status-box { flex-direction: row; margin-left: 40px; }
-.cf-stat { margin-right: 28px; }
-.cf-stat-label { font-size: 11px; letter-spacing: 2px; color: #6E9A9F; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
-.cf-stat-value { font-size: 20px; color: #F7E6C8; margin-top: 2px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+.cf-stat { margin-left: auto; margin-right: 34px; }
+.cf-stat-label { font-size: 13px; letter-spacing: 2px; color: #6E9A9F; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.cf-stat-value { font-size: 24px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
 .cf-stat-value--bad { color: #E04A2B; }
 
 /* day flow overlay inside the LCD (LcdOverlay) */
 .lcd-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .lcd-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(6,24,29,0.72); display: none; }
 
-.lcd-ring { position: absolute; top: 92px; left: 50%; width: 520px; margin-left: -260px; flex-direction: row; align-items: center; padding: 14px 16px 14px 22px; border-radius: 16px; background-color: #2B1712; border-width: 2px; border-color: #E04A2B; display: none; }
+.lcd-ring { position: absolute; top: 40px; left: 50%; width: 360px; margin-left: -180px; flex-direction: row; align-items: center; padding: 14px 16px 14px 22px; border-radius: 16px; background-color: #2B1712; border-width: 2px; border-color: #E04A2B; display: none; }
 .lcd-ring-dot { width: 14px; height: 14px; border-radius: 14px; background-color: #E04A2B; margin-right: 14px; }
 .lcd-ring-text { flex-grow: 1; font-size: 20px; color: #F7E6C8; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-SemiBold.ttf"); }
 .lcd-btn { padding: 10px 22px; border-radius: 10px; background-color: #F7E6C8; }
@@ -147,6 +116,10 @@
 .lcd-eyebrow { font-size: 14px; letter-spacing: 3px; color: #B23A62; margin-bottom: 6px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
 .lcd-title { font-size: 36px; color: #1E2333; letter-spacing: 1px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RubikMonoOne-Regular.ttf"); }
 .lcd-para { font-size: 22px; color: #1E2333; white-space: normal; margin-top: 10px; }
+.lcd-news { margin-top: 18px; }
+.lcd-summary--final .lcd-day-only { display: none; }
+.lcd-summary--final .lcd-title { font-size: 30px; white-space: normal; }
+.lcd-headline { font-size: 28px; color: #1E2333; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Newsreader-ExtraBold.ttf"); }
 .lcd-rule { height: 2px; background-color: #D7CFBD; margin-top: 20px; margin-bottom: 14px; }
 .lcd-stat { flex-direction: row; align-items: center; }
 .lcd-stat-label { flex-grow: 1; font-size: 20px; color: #1E2333; }
@@ -158,4 +131,66 @@
 .lcd-paper-btn { margin-top: 26px; height: 60px; border-radius: 12px; background-color: #1E2333; align-items: center; justify-content: center; }
 .lcd-paper-btn--hover { background-color: #E04A2B; }
 .lcd-paper-btn-text { font-size: 22px; color: #F1ECE0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+.lcd-guide { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: none; }
+.lcd-guide-bubble { position: absolute; left: 50%; top: 24px; width: 880px; margin-left: -440px; flex-direction: row; align-items: center; padding: 16px; border-radius: 18px; background-color: #141826; border-width: 2px; border-color: #FFB547; }
+.lcd-guide--left .lcd-guide-bubble { left: 24px; top: 300px; width: 330px; margin-left: 0; flex-direction: column; align-items: flex-start; }
+.lcd-guide--corner .lcd-guide-bubble { left: 24px; top: auto; bottom: 24px; width: 330px; margin-left: 0; flex-direction: column; align-items: flex-start; }
+.lcd-guide--corner .lcd-guide-face { margin-bottom: 10px; }
+.lcd-guide-face { width: 100px; height: 100px; border-radius: 12px; background-color: #0F3D47; -unity-background-scale-mode: scale-and-crop; margin-right: 18px; flex-shrink: 0; }
+.lcd-guide--left .lcd-guide-face { margin-bottom: 10px; }
+.lcd-guide-body { flex-grow: 1; flex-shrink: 1; }
+.lcd-guide-text { font-size: 24px; color: #F1ECE0; white-space: normal; margin-top: 4px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-SemiBold.ttf"); }
+.lcd-guide-next { align-self: flex-end; margin-top: 10px; padding: 8px 20px; border-radius: 10px; background-color: #F7E6C8; display: none; }
+.lcd-guide-skip { position: absolute; right: 24px; bottom: 24px; padding: 10px 18px; border-radius: 10px; background-color: rgba(43,23,18,0.9); border-width: 1px; border-color: rgba(247,230,200,0.35); }
+.lcd-guide-skip-text { font-size: 18px; color: #F7E6C8; }
+.lcd-marker { position: absolute; width: 90px; height: 90px; border-radius: 90px; border-width: 6px; border-color: #FFB547; background-color: rgba(255,181,71,0.12); display: none; }
+
+.cf-glow { position: absolute; display: none; border-width: 4px; border-radius: 8px; border-color: #FFB547; background-color: rgba(255,181,71,0.14); }
+.cf-glow--on { display: flex; }
+
 .lcd-layer .lcd--on { display: flex; }
+
+/* monitor: day goal and street indicators */
+.cf-goal { padding: 14px 28px 0 28px; flex-shrink: 0; }
+.cf-goal-label { font-size: 18px; letter-spacing: 2px; color: #9DBFC2; margin-bottom: 8px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.cf-bar { height: 22px; background-color: #0C3640; border-radius: 12px; overflow: hidden; }
+.cf-bar-fill { height: 22px; width: 0; background-color: #FFB547; border-radius: 12px; }
+.cf-bar-fill--met { background-color: #2FB37E; }
+.cf-street { display: none; margin-top: 16px; padding: 14px 18px 16px 18px; background-color: #0F3D47; border-radius: 16px; flex-shrink: 0; }
+.cf-street--on { display: flex; }
+.cf-street-title { font-size: 14px; letter-spacing: 1px; color: #6E9A9F; margin-top: 6px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.cf-gauge-row { flex-direction: row; align-items: center; margin-top: 8px; }
+.cf-gauge-name { width: 120px; font-size: 18px; color: #E5DCC6; }
+.cf-gauge { flex-grow: 1; height: 14px; background-color: #0C3640; border-radius: 8px; overflow: hidden; }
+.cf-gauge-fill { height: 14px; background-color: #2FB37E; }
+.cf-gauge-fill--tension { background-color: #E04A2B; }
+
+/* back hint of the close-up views */
+.lcd-back { position: absolute; right: 24px; top: 20px; padding: 8px 14px; border-radius: 10px; background-color: rgba(43,23,18,0.85); color: #F7E6C8; font-size: 18px; display: none; }
+
+/* tablet (960x640) */
+.tab-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #F1ECE0; }
+.tab-post { flex-direction: row; flex-grow: 1; padding: 24px; }
+.tab-clip { width: 300px; border-radius: 22px; background-color: #000000; overflow: hidden; flex-shrink: 0; }
+.tab-video { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.tab-overlay { position: absolute; left: 0; right: 0; top: 218px; height: 156px; background-size: contain; background-repeat: no-repeat; background-position-x: center; background-position-y: top; }
+.tab-side { flex-grow: 1; flex-shrink: 1; margin-left: 28px; }
+.tab-eyebrow { font-size: 22px; letter-spacing: 3px; color: #B23A62; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.tab-author { font-size: 36px; color: #1E2333; margin-top: 18px; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+.tab-text { font-size: 40px; color: #1E2333; margin-top: 14px; white-space: normal; flex-grow: 1; }
+.tab-waiting { font-size: 24px; color: #7A6A55; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.tab-empty { flex-grow: 1; align-items: center; justify-content: center; }
+.tab-empty-text { font-size: 40px; color: #7A6A55; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+
+/* cork board (1456x1000) */
+.cork-root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; background-color: #A87A4C; }
+.cork-title { font-size: 46px; color: #1E2333; margin-top: 24px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RubikMonoOne-Regular.ttf"); }
+.cork-cards { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; flex-grow: 1; width: 100%; }
+.cork-card { width: 456px; height: 434px; margin: 6px 12px; padding: 20px 22px 8px 22px; flex-shrink: 0; background-color: #F1ECE0; border-radius: 6px; }
+.cork-pin { position: absolute; top: 6px; left: 50%; width: 20px; height: 20px; margin-left: -10px; border-radius: 20px; background-color: #E04A2B; }
+.cork-head { flex-direction: row; align-items: center; flex-shrink: 0; }
+.cork-face { width: 76px; height: 76px; margin-right: 16px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.cork-name { font-size: 42px; color: #1E2333; white-space: normal; flex-shrink: 1; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/FamiljenGrotesk-Bold.ttf"); }
+.cork-label { font-size: 22px; letter-spacing: 2px; color: #B23A62; margin-top: 6px; flex-shrink: 0; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
+.cork-value { font-size: 30px; flex-shrink: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; color: #1E2333; white-space: normal; }
+.cork-value--feel { color: #7A1F3D; }

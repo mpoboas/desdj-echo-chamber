@@ -63,13 +63,18 @@ namespace EchoChamber
             Protest,
             Party,
             Phone,
-            Tense
+            Tense,
+            WalkPhone,
+            Argue,
+            Wave,
+            Chat
         }
 
         public void Apply(Mode mode, float time, float bob, bool fast)
         {
             Reset();
             float arm = 1.2f + Mathf.Sin(time / 0.9f + bob) * 0.04f;
+            if (mode == Mode.Phone || mode == Mode.WalkPhone) arm = 1.45f; // hands together on the phone
             float swing = 0f, leg = 0f, neck = 0f;
             bool phone = false;
             float t = time * (fast ? 12f : 8.5f) + bob;
@@ -87,7 +92,22 @@ namespace EchoChamber
                     break;
                 case Mode.Phone:
                     phone = true;
-                    neck = 0.45f;
+                    neck = 0.7f;
+                    break;
+                case Mode.WalkPhone:
+                    phone = true;
+                    neck = 0.8f;
+                    leg = Mathf.Sin(t) * 0.35f;
+                    break;
+                case Mode.Argue:
+                    // fists forward, pumping one after the other
+                    arm = 0.9f;
+                    neck = 0.2f;
+                    break;
+                case Mode.Wave:
+                    break;
+                case Mode.Chat:
+                    neck = Mathf.Max(0f, Mathf.Sin(time / 0.45f + bob)) * 0.22f;
                     break;
                 case Mode.Tense:
                     arm = 1.35f;
@@ -101,8 +121,16 @@ namespace EchoChamber
             if (phone)
             {
                 Turn("RightArm", false, -1.15f);
-                Turn("LeftArm", false, -0.9f);
+                Turn("LeftArm", false, -1.15f);
             }
+            if (mode == Mode.Argue)
+            {
+                float pump = Mathf.Sin(time / 0.11f + bob) * 0.8f;
+                Turn("RightArm", false, -1.3f + pump);
+                Turn("LeftArm", false, -1.3f - pump);
+            }
+            // one arm up, waving
+            if (mode == Mode.Wave) Turn("RightArm", true, -2.1f + Mathf.Sin(time / 0.15f + bob) * 0.35f);
             Turn("LeftUpLeg", false, leg);
             Turn("RightUpLeg", false, -leg);
             Turn("Neck", false, neck);

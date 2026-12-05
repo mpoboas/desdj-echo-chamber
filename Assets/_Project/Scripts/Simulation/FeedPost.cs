@@ -21,6 +21,10 @@ namespace EchoChamber
         public string overlay;
         /// <summary>Name of the 2D clip that plays behind it (feed_&lt;clip&gt;.mp4).</summary>
         public string clip;
+        /// <summary>What watching it does to the neighbourhood (-1..1 each).</summary>
+        public float fear;
+        public float distrust;
+        public float bookshopSupport;
         /// <summary>Background post of the default algorithm, never offered to the player.</summary>
         public bool filler;
     }

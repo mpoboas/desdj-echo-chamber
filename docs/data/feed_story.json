@@ -1,0 +1,10 @@
+{
+ "note": "posts: ids that always come out that day, in this order; the other slots are drawn at random. headline: end of day newspaper line.",
+ "days": [
+  {"day": 1, "posts": [6, 4], "headline": "Gato preto desaparecido na Rua das Flores"},
+  {"day": 2, "posts": [7, 40, 23], "headline": "Moradores querem explicações sobre o terreno"},
+  {"day": 3, "posts": [16, 41, 42], "headline": "Letra Viva: fecho ou boato?"},
+  {"day": 4, "posts": [43, 45, 44], "headline": "PSP: zero ocorrências esta semana"},
+  {"day": 5, "posts": [37, 38, 39], "headline": "Fundo quer a praça. Há abaixo-assinado"}
+ ]
+}

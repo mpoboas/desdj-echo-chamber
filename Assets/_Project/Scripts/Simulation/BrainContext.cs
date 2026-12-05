@@ -8,5 +8,7 @@ namespace EchoChamber
         public bool LivrariaOpen;
         public bool PoliceOnStreet;
         public bool FestaActive;
+        public bool FreeRun;
+        public bool SquareFull;
     }
 }

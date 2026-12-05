@@ -112,3 +112,89 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 - **Retratos e logo:** o `GameSceneBuilder` passa ao `FeedGameController` o logo e os retratos (`Art/Characters/<Boss|Coworker>/<prefixo>-<mood>.png`; Valente = chefe, Sara = colega).
 - **Removidos:** `ScreenHud`, `HudView`, `HudGauge`, `SubtitleView`, `SubtitleItem`, `OverlayView`, `PaperCard` e os prefabs `HUD`, `Subtitles`, `Overlay` (ficam no git, commit `bf29fc6`).
 
+
+## 2026-12-03: metas fáceis, temporárias
+
+- **Decisão:** `FeedTuning.dayGoals` passa de 7, 11, 15, 19, 24 para 2, 3, 3, 4, 4 minutos, só para testar os 5 dias.
+- **Motivo:** do dia 3 em diante as metas antigas não se cumpriam (0% em 200 partidas simuladas) e no dia 5 ficavam acima do máximo teórico. Calibrar a sério depois do rework da distribuição de posts.
+
+## 2026-12-03: rework da secretária (várias ferramentas, escolher quem vê)
+
+- **Decisão (do dono do projeto):** o monitor único sai. A secretária passa a ter telefone fixo, quadro de cortiça (gostos desde o início; medos e irritações depois dos estores), monitor antigo (reações, meta; negócios e tensão depois dos estores), tablet com tabuleiro "Quem é quem" (quem recebe cada post, luz de quem está no telemóvel, botão de todos, alavanca de envio), calendário e relógio decorativos. Um post pode ir para vários vizinhos. Substitui o arrastar do post (2026-11-08) e a UI do dia dentro do LCD (2026-11-30).
+- **Escolhas na implementação (por confirmar):**
+  - Ao chegar um post a app levanta metade dos vizinhos desse dia, arredondada para cima (`FeedDay.Suggest`): primeiro quem gosta do tema, depois conteúdo inflamado, quem pousou o telemóvel e quem está cansado. Pesos em `FeedTuning`.
+  - Alavanca com todos baixados descarta o post, com a penalização antiga.
+  - O tablet mostra o post pendente mais antigo; os outros esperam em fila.
+  - Cartão do dia, falas, resumo e aviso do toque voltam a ficar por cima do ecrã (`DayOverlay`); o toque atende-se clicando no telefone.
+  - Os botões 1x, 2x e 4x ficam no monitor.
+- **Só visual, sem efeito:** estabilidade dos negócios (Café, Mercearia, Livraria) e tensão da rua, com valores fixos em `FeedTuning` (`placeholderBusiness`, `placeholderTension`). Motivo: decidir depois se voltam a ser sistemas. Atenção ao pilar "nunca mostrar estados internos como números": são barras sobre a rua, não sobre uma pessoa, mas vale a pena rever.
+- **Por rever:** medos e irritações em `feed_profiles.json` e a fala nova da Sara no dia 1 foram escritos nesta sessão; as caras do tabuleiro são geradas por código; o equilíbrio das metas com vários destinatários não foi medido.
+
+## 2026-12-04: arco da v1 de volta, parte 1 (texto)
+
+- **Decisão (do dono do projeto):** recuperar a história da v1 nos 5 dias, sem os 3 dias nem os 14 vizinhos. Do enquadramento só volta o nome da livraria, Letra Viva. Substitui a nota "sai a história da livraria, boatos e fundo imobiliário".
+- **Posts fixos e sorteados:** cada dia tem 2 ou 3 posts da história, sempre por uma ordem fixa, e o resto sorteado (as posições são baralhadas). Os da história nunca entram no sorteio. Dados em `docs/data/feed_story.json`. Motivo: antes um boato podia nunca sair, ou um desmentido aparecer sem o boato.
+- **Manchete:** o cartão de fim de dia mostra uma linha do jornal do bairro, que conta o que aconteceu e nunca porquê. Sai a frase "O Dr. Valente ficou satisfeito / registou um aviso", que repetia o título.
+- **Posts novos (40 a 45):** vêm da v1, com autores atuais. Imagens do texto geradas com Pillow (Arial Black), a imitar as anteriores.
+- **Provisório:** a manchete do dia 5 é fixa até existirem os finais. Por fazer: parte 2 (rua) e parte 3 (finais).
+
+## 2026-12-04: parte 3, finais
+
+- **Seis finais**, por ordem: Despedido, Bairro trancado, Bairro adormecido, Equilíbrio raro, Bairro vivo app em perda, Gentrificação silenciosa (`Endings.Evaluate`). Junta os da v1 com os da v2: "dividido" entra no trancado e "cego" na gentrificação. O Despedido, adiado na v1, entra.
+- **"O que o jogador percebeu":** substituído por tempo à janela depois de abrir os estores (20 s, `finalLookSeconds`). A viragem automática da câmara não conta.
+- **Apresentação:** no último dia não há resumo do dia; 15 s na praça sem texto (`Endings.Dress` e `StreetSignals.Gather` põem a rua de acordo com o texto) e um cartão. A manchete do dia 5 deixa de ser mostrada.
+- **Metas:** 5, 8, 8, 12, 13 (substituem as temporárias 2, 3, 3, 4, 4, com que enviar só conteúdo calmo ganhava sempre).
+- **Memes:** memes e desporto não inflamados enviados pelo jogador prendem 9 vídeos e rendem 2,2 vezes mais (`passiveRetention`, `hookVideosPassive`). Sem isto o Bairro adormecido não acontecia.
+- **Simulação (60 partidas por estratégia):** seguir a app: 0 avisos, trancado 29, gentrificação 20, equilíbrio 11. Só calmo: despedido 7, vivo 38, equilíbrio 11, adormecido 4. Misturar com cuidado: equilíbrio 52, vivo 8. Só memes: despedido 34, adormecido 23. O equilíbrio assume que se olhou para a rua.
+
+## 2026-12-04: parte 2, passo 3, acontecimentos na rua
+
+- **Estado do bairro:** três valores escondidos (medo, desconfiança, apoio à livraria) sobem e descem com o que cada um vê. Cada post diz o que faz (`fear`, `distrust`, `support` em `feed_posts.json`); os vídeos de fundo pesam 0,12. `StreetState` calcula a rua de cada manhã; os números estão no `FeedTuning`.
+- **Acontecimentos:** PSP a patrulhar no dia 4 e cartaz do fundo na praça no dia 5 (sempre); protesto na Junta com desconfiança alta (5 figurantes); estores da mercearia com medo alto; no dia 5 a Letra Viva fecha ("TRESPASSA-SE") ou resiste (faixa "SALVEMOS A LETRA VIVA") conforme o apoio, que perde um pouco por dia; praça cheia e com luzes a partir do dia 3 se ninguém estiver zangado, isolado ou fechado.
+- **Barras do monitor:** Café, Mercearia, Livraria e tensão passam a ser o estado real (antes eram valores fixos). Substitui o "só visual" de 2026-12-03.
+- **Placas:** o texto das placas da rua e da caixa de fusíveis ficava atrás da placa; corrigido no `Label`.
+
+## 2026-12-04: parte 2, passo 2, os 6 sinais na rua
+
+- **Sinais:** no início de cada dia, o estado escondido de cada um dos 5 vizinhos dá um sinal. A decisão por utilidade favorece o sítio do sinal (`signal*` no `TuningConfig`); encontros e afastamentos são tratados em `StreetSignals`.
+- **Como se vê:** fica em casa (não sai); cabeça baixa (telemóvel aceso na mão); discute (braços à frente, virado para quem tem menos em comum); evita (vai embora quando essa pessoa chega); visita e sorri (vai ter com quem tem mais em comum, acena e fica a conversar, os modelos não têm sorriso); café (vai ao café).
+- **Limiares:** separados por sinal no `FeedTuning` (isolamento e apatia sobem juntos, com o mesmo limiar a cabeça baixa nunca aparecia).
+- **Vídeos de fundo:** passam a pesar 0,12 do que pesa um post enviado pelo jogador (`autoExposureWeight`) e nunca incluem posts da história. Sem isto as escolhas do jogador quase não mudavam o resultado.
+- **Vista:** com os estores abertos, clicar na janela leva a uma vista mais próxima da praça; da vista anterior as pessoas eram pequenas demais.
+
+## 2026-12-04: parte 2, passo 1, vizinhos a andar na rua
+
+- **Modo livre:** a simulação dos vizinhos ganha a fase `Free`: decidem, andam e contagiam-se sempre, sem turnos, posts nem anéis de crise. A decisão continua por utilidade, orquestrada pelos behavior graphs.
+- **Sem acumulação num sítio:** sem posts nem noite, a pertença subia ao máximo e todos iam para o café. Só no modo livre: a pertença volta a um valor de repouso e cada ação escolhida há pouco perde utilidade (`freeHabit*`, `freeRestPert` no `TuningConfig`).
+- **Quem se vê:** os 5 vizinhos da app têm um disco da sua cor (a partir do dia em que entram); os outros 9 são figurantes sem nome, sem disco. Saíram os símbolos sobre as cabeças e os cliques para anotar.
+- **Janela:** clicar nela aproxima; Esc volta.
+
+## 2026-12-05: tutorial guiado nos dias 1 e 3
+
+- **Porquê:** no playtest, uma pessoa que não conhecia o jogo sentiu-se perdida a maior parte do tempo.
+- **Como:** a Sara diz uma frase por passo, um círculo marca a ferramenta e o passo avança com a própria ação (não com "seguinte", exceto nos passos só de leitura). O relógio fica parado. "Saltar tutorial" sempre visível.
+- **Post de treino:** vai para os ecrãs como um post normal, mas não conta para a meta, não custa nada e não altera o estado de ninguém (`FeedDay.Practice`). Enquanto dura ninguém pousa o telemóvel. A alavanca só funciona quando o guia lá chega.
+- **Pilar "descobres, não és informado":** o tutorial explica as ferramentas, nunca o efeito do que se envia. Calendário e relógio ficam de fora por serem decorativos.
+- **Dia 3:** o primeiro passo é só o círculo na janela, sem frase (decisão do dono: a fala do telefonema já o diz).
+- **Falas do dia 1:** das três falas da Sara antes do telefonema fica só a apresentação; as outras duas repetiam o tutorial.
+
+## 2026-12-05: ajustes ao tutorial pedidos pelo dono
+
+- **Dr. Valente só depois:** no dia 1 o primeiro telefonema é a Sara ("Sou só eu a testar-te, mas está atento."). O telefonema do chefe vem no fim do tutorial. Quem salta o tutorial antes de atender ouve logo o chefe.
+- **Fecho:** o dia 1 acaba com "Pronto, agora já sabes tudo o que precisas de saber. Boa sorte!".
+- **Dia 3 deixa de ser um percurso:** não há círculo na janela (a Sara acabou de dizer que não olharia). Cada explicação (rua, cortiça, monitor) aparece na primeira vez que o jogador lá vai, e fica à espera nos dias seguintes se não for. O dia arranca logo; o relógio só para enquanto a explicação está no ecrã.
+- **Monitor:** em vez do círculo, ilumina-se a parte em causa (cartões, barra da meta, negócios); visto da secretária, o ecrã inteiro.
+
+## 2026-12-05: marcas do tutorial no monitor
+
+- Substitui o ponto "Monitor" da entrada anterior (pedido do dono). Da secretária volta o círculo a indicar o monitor; o ecrã inteiro já não se acende. No monitor, a moldura marca um só cartão (`card` em `feed_tutorial.json`, o segundo) e o passo só avança com esse; no passo da meta marca só a barra.
+
+## 2026-12-05: clicar fora da ferramenta volta à secretária
+
+- **Pedido do dono.** Aproximado do monitor, da cortiça, do tabuleiro e tablet ou da janela, um clique fora volta à vista da mesa, tal como o Esc.
+- **O que conta como ferramenta:** o retângulo à volta das suas partes clicáveis, com uma margem (`RoomInput.toolMargin`), para os espaços entre cartões e alavanca não fecharem a vista. Clicar noutra ferramenta passa direto para ela; só um clique que não apanha nenhuma volta à mesa (correção do dono no mesmo dia). O aviso do canto e a frase da Sara passam a dizer que se pode clicar fora.
+- **Rua:** fica só o Esc, porque o ecrã inteiro é a rua.
+
+## 2026-12-05: proposta rejeitada, só a etiqueta decidir o clique
+
+- Chegou a ser proposto que, aproximado de uma ferramenta, só um clique com etiqueta por baixo ficasse nas ferramentas e todos os outros voltassem à secretária (incluindo a rua). **O dono não quis.** Mantém-se a regra anterior, com a margem à volta de cada ferramenta e a rua só com Esc.

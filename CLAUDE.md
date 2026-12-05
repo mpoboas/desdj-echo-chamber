@@ -4,14 +4,14 @@ Jogo 3D da cadeira DESDJ (ISEP, mestrado), grupo de 2. Tema do enunciado: **Invi
 
 ## O jogo em três linhas (design v2, desde 2026-11-08)
 
-O jogador começa o primeiro dia de trabalho numa empresa de tecnologia do Porto: numa cave, escolhe o que cada vizinho de um bairro vê no telemóvel, numa Central de Feeds (parede de ecrãs com o doomscroll de cada pessoa). O chefe só quer tempo na app. O sistema invisível é o algoritmo estilo TikTok: o que prende as pessoas (conteúdo inflamado, o que já pensam) é o que as fecha, irrita e separa, e o jogador só o descobre ao abrir os estores e ver o que o seu feed fez ao bairro.
+O jogador começa o primeiro dia de trabalho numa empresa de tecnologia do Porto: numa cave, escolhe o que cada vizinho de um bairro vê no telemóvel, com um tablet e um tabuleiro "Quem é quem", e vê o doomscroll de cada pessoa na Central de Feeds, num monitor antigo. O chefe só quer tempo na app. O sistema invisível é o algoritmo estilo TikTok: o que prende as pessoas (conteúdo inflamado, o que já pensam) é o que as fecha, irrita e separa, e o jogador só o descobre ao abrir os estores e ver o que o seu feed fez ao bairro.
 
-O design v1 (impressora, carimbos amplificar/ocultar, alavanca, 14 vizinhos, 3 dias x 3 turnos) foi abandonado após playtest. O código v1 de apresentação já foi removido; ficam a rua, os vizinhos, a simulação v1 e a cortiça para a Fase 2 (ver `PLAN.md` e `docs/PROGRESS.md`).
+O design v1 (impressora, carimbos amplificar/ocultar, alavanca, 14 vizinhos, 3 dias x 3 turnos) foi abandonado após playtest. O código v1 de apresentação já foi removido; a rua, os vizinhos e a simulação v1 foram reaproveitados no v2 (a rua vive dessa simulação). Estado atual em `docs/PROGRESS.md`, secção "RETOMAR AQUI".
 
 ## Leitura obrigatória antes de qualquer trabalho
 
 1. `docs/GDD.md`: **fonte da verdade do design v2** (pilares, loop, sistema invisível, 5 dias, finais). Não contradizer; se for preciso mudar, registar em `docs/DECISIONS.md`.
-2. `docs/GDD_Posts.md`: os 39 posts com tema, temperatura, papel e vizinhos a que combinam.
+2. `docs/GDD_Posts.md`: os 45 posts com tema, temperatura, papel e vizinhos a que combinam.
 3. `PLAN.md`: fases e checkboxes. Ler no início e marcar passos feitos.
 4. `docs/PROGRESS.md` e `docs/DECISIONS.md`: estado e decisões (as entradas de 2026-11-08 explicam o pivot).
 5. Referência da simulação, ainda válida: `docs/PrototypeSpec.md` (estados dos vizinhos, utilidade, contágio) e `docs/data/*.json`. As regras de **jogo** deste documento (talões, carimbos, categorias, tensão e coesão como metas) são legado v1.
@@ -39,17 +39,17 @@ O design v1 (impressora, carimbos amplificar/ocultar, alavanca, 14 vizinhos, 3 d
 - Língua do jogo e dos textos visíveis ao jogador: **português de Portugal**. Código, nomes de classes e comentários: inglês.
 - Sem travessões longos (em dash) nem aspas curvas em textos do jogo. Aspas retas.
 - C#, namespace `EchoChamber`. Uma classe por ficheiro. Pastas: `Assets/_Project/{Scripts,Data,Prefabs,Scenes,Art,Audio,UI}`.
-- Pipeline: URP. UI do jogo em UI Toolkit (`Assets/_Project/UI/*.uss`, painéis em `FeedPanelSettings` para o LCD e `FeedHudPanelSettings` para o HUD). A RenderTexture do LCD precisa de depth/stencil.
+- Pipeline: URP. UI do jogo em UI Toolkit (`Assets/_Project/UI/*.uss`): monitor, tablet e cortiça são painéis em RenderTexture (precisam de depth/stencil); cartão do dia, falas e resumo são um painel por cima do ecrã (`DayOverlay`). Menu principal e pausa em uGUI.
 - Cena do jogo: `Assets/_Project/Scenes/Game.unity`, reconstruída pelo menu `Echo Chamber/Build Game Scene (v2)` (`GameSceneBuilder`, `RoomV2Builder`). Alterações manuais na cena perdem-se ao reconstruir: mudar os builders.
-- Conteúdo do v2 em `docs/data/feed_*.json` (posts, perfis, comentários, diálogos), importado pelos menus `Import Feed Content (v2)` e `Import Feed Clips`. Vídeos em `Art/Videos`, textos sobre o vídeo em `Art/Overlays`.
-- Input: usar o sistema de input que o projeto já tem configurado. Jogo v2: rato para tudo (arrastar o post para o feed de um vizinho ou para o lixo, focar um vizinho, atender o telefone), Esc volta à vista da mesa. O rato sobre o LCD e o HUD é lido à mão em `FeedGameController.PollMouse` (painéis UI Toolkit em RenderTexture não recebem eventos do EventSystem). As teclas A/O/N e Espaço do v1 foram removidas.
+- Conteúdo do v2 em `docs/data/feed_*.json` (posts, perfis, comentários, diálogos, história por dia, finais, tutorial), importado pelos menus `Import Feed Content (v2)` e `Import Feed Clips`. Vídeos em `Art/Videos`, textos sobre o vídeo em `Art/Overlays`.
+- Input: usar o sistema de input que o projeto já tem configurado. Jogo v2: rato para tudo (clicar para aproximar uma ferramenta, levantar ou baixar quadrados, botão TODOS, alavanca, atender o telefone), Esc, ou clicar fora da ferramenta, volta à vista da mesa (na rua só Esc). O rato sobre o monitor é lido à mão em `FeedGameController.PollMouse` (painéis UI Toolkit em RenderTexture não recebem eventos do EventSystem, e têm de devolver NaN no mapeamento para não taparem os cliques na secretária). As teclas A/O/N e Espaço do v1 foram removidas.
 - Lógica separada da apresentação: `Simulation` (C# puro, sem MonoBehaviour onde possível, testável) e `Presentation` (cenas, animação, UI). A simulação tem de poder correr sem cena, para testes e para calibração.
 - Determinismo: toda a aleatoriedade da simulação passa por um `System.Random` com semente injetável.
 - Git: commits pequenos e frequentes, mensagens em inglês no imperativo. Usar Git LFS para binários (`.glb`, `.png`, `.wav`, `.fbx`, `.mp4`; ainda falta acrescentar `.mp4` ao `.gitattributes`). Nunca fazer commit de `Library/`, `Temp/`, `Logs/`, `UserSettings/`.
 
 ## Assets
 
-`assets/models` e `assets/room` têm os GLB usados no protótipo (Kenney, KayKit, pmndrs, todos de licença livre). Importar para Unity com um importador de glTF (glTFast) ou converter, e registar a origem em `CREDITS.md`. A sala v2 (`RoomV2Builder`) usa primitivas e estes modelos: secretária, LCD 16:9 (o ecrã é um quad com a RenderTexture da Central de Feeds), telefone, estores, candeeiro. O vídeo e as imagens do ecrã são geradas por nós (ver `docs/DECISIONS.md`), sem material de terceiros além dos GLB acima.
+`assets/models` e `assets/room` têm os GLB usados no protótipo (Kenney, KayKit, pmndrs, todos de licença livre). Importar para Unity com um importador de glTF (glTFast) ou converter, e registar a origem em `CREDITS.md`. A sala v2 (`RoomV2Builder`) usa primitivas e estes modelos: secretária, monitor antigo, tablet, tabuleiro "Quem é quem", telefone, calendário, relógio, estores, candeeiro. O vídeo e as imagens do ecrã são geradas por nós (ver `docs/DECISIONS.md`), sem material de terceiros além dos GLB acima.
 
 ## Como trabalhar neste projeto
 

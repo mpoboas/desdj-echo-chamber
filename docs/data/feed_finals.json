@@ -1,0 +1,11 @@
+{
+ "note": "End of the career. id is fixed (used by the code); title and text are what the player reads.",
+ "finals": [
+  {"id": "fired", "title": "Despedido", "text": "Entregaste o cartão à saída. Amanhã outra pessoa senta-se na tua cadeira."},
+  {"id": "locked", "title": "Bairro trancado", "text": "Portas fechadas cedo, patrulhas na rua, vizinhos que já não se cumprimentam. Os assaltos nunca existiram."},
+  {"id": "asleep", "title": "Bairro adormecido", "text": "Ninguém foi à praça quando o fundo a comprou. Estavam todos a ver outra coisa."},
+  {"id": "balance", "title": "Equilíbrio raro", "text": "A praça continua cheia e a empresa paga as contas. Hoje."},
+  {"id": "alive", "title": "Bairro vivo, app em perda", "text": "O abaixo-assinado venceu. Os vizinhos falam uns com os outros e usam menos a app. Os investidores não gostaram."},
+  {"id": "gentry", "title": "Gentrificação silenciosa", "text": "Nada explodiu, nada se salvou. A praça mudou de dono sem que ninguém reparasse a tempo."}
+ ]
+}

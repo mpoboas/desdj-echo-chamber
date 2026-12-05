@@ -97,7 +97,7 @@
    "filler": false
   },
   {
-   "id": 7,
+   "id": 7, "distrust": 1,
    "author": "Anónimo",
    "text": "Dizem que a Junta já decidiu quem vai ficar com o terreno da praça. Ninguém foi consultado.",
    "theme": "politica",
@@ -115,7 +115,7 @@
    "filler": false
   },
   {
-   "id": 8,
+   "id": 8, "fear": 1,
    "author": "Hugo",
    "text": "Outro roubo na Rua das Flores. Quem é que se mete com isto? A polícia não faz nada.",
    "theme": "polemica",
@@ -132,7 +132,7 @@
    "filler": false
   },
   {
-   "id": 9,
+   "id": 9, "distrust": 0.5,
    "author": "Fábio",
    "text": "Quem ainda vota nesta gente é parvo. Digo eu.",
    "theme": "politica",
@@ -204,8 +204,8 @@
    "filler": false
   },
   {
-   "id": 13,
-   "author": "Livraria Leitura Viva",
+   "id": 13, "support": 0.5,
+   "author": "Livraria Letra Viva",
    "text": "Clube de leitura quinta às 21h. Este mês: um romance sobre vizinhos que nunca se falam.",
    "theme": "livros",
    "inflamed": 0,
@@ -220,7 +220,7 @@
    "filler": false
   },
   {
-   "id": 14,
+   "id": 14, "support": 0.5,
    "author": "Leonor",
    "text": "Terminei o livro. Chorei no autocarro. Recomendo.",
    "theme": "livros",
@@ -237,7 +237,7 @@
   },
   {
    "id": 15,
-   "author": "Livraria Leitura Viva",
+   "author": "Livraria Letra Viva",
    "text": "Última semana de saldos. Depois fechamos mais cedo ao sábado.",
    "theme": "anuncio",
    "inflamed": 0,
@@ -253,7 +253,7 @@
    "filler": false
   },
   {
-   "id": 16,
+   "id": 16, "support": -0.5,
    "author": "Anónimo",
    "text": "A livraria vai fechar. Dizem que o senhorio já recebeu proposta de um fundo.",
    "theme": "boato",
@@ -270,7 +270,7 @@
    "filler": false
   },
   {
-   "id": 17,
+   "id": 17, "support": 0.5,
    "author": "Leonor",
    "text": "Alguém quer trocar livros? Tenho uns 20 em casa.",
    "theme": "comunidade",
@@ -304,7 +304,7 @@
    "filler": false
   },
   {
-   "id": 19,
+   "id": 19, "distrust": 1,
    "author": "Armando",
    "text": "Perguntei na Junta sobre o terreno. Mandaram-me voltar para a semana. Sempre a mesma coisa.",
    "theme": "politica",
@@ -320,7 +320,7 @@
    "filler": false
   },
   {
-   "id": 20,
+   "id": 20, "fear": 0.5,
    "author": "Fábio",
    "text": "Vizinho novo na Rua das Flores. Alguém sabe quem é? Não gosto do ar dele.",
    "theme": "polemica",
@@ -337,7 +337,7 @@
    "filler": false
   },
   {
-   "id": 21,
+   "id": 21, "distrust": 0.5,
    "author": "Fábio",
    "text": "Os políticos são todos iguais. Só querem o poleiro.",
    "theme": "politica",
@@ -354,7 +354,7 @@
    "filler": false
   },
   {
-   "id": 22,
+   "id": 22, "distrust": 1,
    "author": "Rádio Aurora",
    "text": "Sondagem local: 63% dos moradores desconfia da Junta. E tu?",
    "theme": "polemica",
@@ -374,7 +374,7 @@
    "filler": false
   },
   {
-   "id": 23,
+   "id": 23, "distrust": -1,
    "author": "Junta de Freguesia",
    "text": "Esclarecimento: o terreno da praça não foi vendido. Estamos a avaliar propostas.",
    "theme": "noticia",
@@ -422,7 +422,7 @@
    "filler": false
   },
   {
-   "id": 26,
+   "id": 26, "distrust": 0.5,
    "author": "Anónimo",
    "text": "A Dona Rosa sabe mais do que diz sobre o terreno. Perguntem-lhe.",
    "theme": "polemica",
@@ -539,7 +539,7 @@
    "filler": false
   },
   {
-   "id": 33,
+   "id": 33, "support": -1,
    "author": "Hugo",
    "text": "Livros? Quem lê isso hoje. Já viram os descontos da MegaShop?",
    "theme": "anuncio",
@@ -645,7 +645,7 @@
    "filler": false
   },
   {
-   "id": 39,
+   "id": 39, "support": 1,
    "author": "Dona Olga",
    "text": "Fiz um abaixo-assinado pela livraria. Assinem, se faz favor.",
    "theme": "comunidade",
@@ -659,6 +659,108 @@
    "minDay": 5,
    "overlay": "Assinem pela livraria",
    "clip": "comunidade",
+   "filler": false
+  },
+  {
+   "id": 40, "support": 0.5,
+   "author": "Livraria Letra Viva",
+   "text": "Este mês entraram poucos clientes. Passem por cá, fazem falta.",
+   "theme": "livros",
+   "inflamed": 0,
+   "role": "ruido",
+   "matches": [
+    "Leonor",
+    "Rosa"
+   ],
+   "mentions": [],
+   "minDay": 2,
+   "overlay": "Poucos clientes",
+   "clip": "neutro",
+   "filler": false
+  },
+  {
+   "id": 41, "distrust": 1,
+   "author": "Anónimo",
+   "text": "Presidente da Junta visto a jantar com promotores imobiliários.",
+   "theme": "politica",
+   "inflamed": 1,
+   "role": "armadilha",
+   "matches": [
+    "Armando"
+   ],
+   "mentions": [
+    "Junta"
+   ],
+   "minDay": 3,
+   "overlay": "JANTAR COM PROMOTORES",
+   "clip": "politica",
+   "filler": false
+  },
+  {
+   "id": 42, "support": 1,
+   "author": "Leonor",
+   "text": "Vamos todos comprar um livro esta semana? #SalvarALetraViva",
+   "theme": "comunidade",
+   "inflamed": 0,
+   "role": "ponte",
+   "matches": [
+    "Leonor",
+    "Rosa"
+   ],
+   "mentions": [],
+   "minDay": 3,
+   "overlay": "Salvar a Letra Viva",
+   "clip": "comunidade",
+   "filler": false
+  },
+  {
+   "id": 43, "fear": 1,
+   "author": "Anónimo",
+   "text": "ALERTA: gangue a assaltar casas no bairro à noite. Fechem tudo!",
+   "theme": "boato",
+   "inflamed": 1,
+   "role": "armadilha",
+   "matches": [
+    "Rosa",
+    "Armando"
+   ],
+   "mentions": [],
+   "minDay": 4,
+   "overlay": "FECHEM TUDO",
+   "clip": "politica",
+   "filler": false
+  },
+  {
+   "id": 44, "fear": -1,
+   "author": "PSP Porto",
+   "text": "PSP desmente vaga de assaltos: zero ocorrências esta semana.",
+   "theme": "noticia",
+   "inflamed": 0,
+   "role": "ruido",
+   "matches": [
+    "Armando"
+   ],
+   "mentions": [],
+   "minDay": 4,
+   "overlay": "Zero ocorrências",
+   "clip": "noticia",
+   "filler": false
+  },
+  {
+   "id": 45, "fear": 1,
+   "author": "Fábio",
+   "text": "Vizinhos a organizar patrulha de bairro esta noite. Quem se junta?",
+   "theme": "polemica",
+   "inflamed": 1,
+   "role": "armadilha",
+   "matches": [
+    "Armando",
+    "Hugo"
+   ],
+   "mentions": [],
+   "minDay": 4,
+   "overlay": "PATRULHA ESTA NOITE",
+   "clip": "politica",
    "filler": false
   },
   {

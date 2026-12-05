@@ -55,6 +55,14 @@ namespace EchoChamber
             {
                 float u = Score(n, a, c);
                 if (a == n.Action) u -= t.currentActionPenalty;
+                if (c.FreeRun)
+                {
+                    float signal = StreetSignals.Bonus(t, n.Signal, a);
+                    // the signal's own action is what they keep doing, so habit does not wear it out
+                    if (n.Protester && a == ActionKind.Junta) signal += t.protestBonus;
+                    if (c.SquareFull && a == ActionKind.Praca && n.Signal != FeedSignal.StaysHome) signal += t.squareFullBonus;
+                    u += signal > 0f ? signal : -t.freeHabitPenalty * n.Habit[(int)a];
+                }
                 u += rng.Value() * t.utilityNoise;
                 LastScores[a] = u;
                 if (u > bestScore)
@@ -62,6 +70,11 @@ namespace EchoChamber
                     bestScore = u;
                     best = a;
                 }
+            }
+            if (c.FreeRun)
+            {
+                for (int i = 0; i < n.Habit.Length; i++) n.Habit[i] *= t.freeHabitKeep;
+                n.Habit[(int)best] += 1f;
             }
             return best;
         }

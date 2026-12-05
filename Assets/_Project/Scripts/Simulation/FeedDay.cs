@@ -32,6 +32,21 @@ namespace EchoChamber
         public IReadOnlyList<FeedPost> Given { get { return given; } }
         public int PlannedCount { get { return plan.Count + dock.Count + given.Count; } }
         public bool DockChanged { get; set; }
+        /// <summary>Tutorial: the neighbours scroll while the clock stands still.</summary>
+        public bool Practice { get; private set; }
+
+        public void StartPractice()
+        {
+            Practice = true;
+            foreach (var v in Viewers) v.Practice = true;
+        }
+
+        public void EndPractice()
+        {
+            if (!Practice) return;
+            Practice = false;
+            foreach (var v in Viewers) v.EndPractice();
+        }
 
         public float Minutes
         {
@@ -61,24 +76,45 @@ namespace EchoChamber
             Plan(usedPostIds);
         }
 
+        /// <summary>
+        /// The day's posts: the story ones (always, in their order) mixed with others drawn at random,
+        /// mostly from the ones that make their debut that day.
+        /// </summary>
         private void Plan(ICollection<int> used)
         {
+            var scripted = new List<FeedPost>();
+            var story = content.Story(Day);
+            if (story != null)
+                foreach (var id in story.posts)
+                {
+                    var p = content.posts.Find(x => x.id == id);
+                    if (p != null && scripted.Count < t.postsPerDay) scripted.Add(p);
+                }
+
             var fresh = new List<FeedPost>();
             var older = new List<FeedPost>();
             foreach (var p in content.posts)
             {
-                if (p.filler || p.minDay > Day) continue;
+                if (p.filler || p.minDay > Day || content.IsStoryPost(p.id)) continue;
                 if (used != null && used.Contains(p.id)) continue;
                 (p.minDay == Day ? fresh : older).Add(p);
             }
             Shuffle(fresh);
             Shuffle(older);
-            var q = new List<FeedPost>();
-            for (int i = 0; i < fresh.Count && i < t.maxNewPostsPerDay && q.Count < t.postsPerDay; i++) q.Add(fresh[i]);
-            foreach (var p in older) if (q.Count < t.postsPerDay) q.Add(p);
-            for (int i = t.maxNewPostsPerDay; i < fresh.Count && q.Count < t.postsPerDay; i++) q.Add(fresh[i]);
-            Shuffle(q);
-            for (int i = 0; i < q.Count && i < t.postTimes.Length; i++) plan.Add(new PlannedPost { at = t.postTimes[i], post = q[i] });
+            int slots = t.postsPerDay - scripted.Count;
+            var random = new List<FeedPost>();
+            for (int i = 0; i < fresh.Count && i < t.maxNewPostsPerDay && random.Count < slots; i++) random.Add(fresh[i]);
+            foreach (var p in older) if (random.Count < slots) random.Add(p);
+            for (int i = t.maxNewPostsPerDay; i < fresh.Count && random.Count < slots; i++) random.Add(fresh[i]);
+
+            // shuffle which positions belong to the story, keeping the story's own order
+            var fromStory = new List<bool>();
+            for (int i = 0; i < scripted.Count; i++) fromStory.Add(true);
+            for (int i = 0; i < random.Count; i++) fromStory.Add(false);
+            Shuffle(fromStory);
+            int s = 0, r = 0;
+            for (int i = 0; i < fromStory.Count && i < t.postTimes.Length; i++)
+                plan.Add(new PlannedPost { at = t.postTimes[i], post = fromStory[i] ? scripted[s++] : random[r++] });
         }
 
         private void Shuffle<T>(List<T> list)
@@ -116,7 +152,7 @@ namespace EchoChamber
                 }
                 if (Time >= t.dayLength) Running = false;
             }
-            foreach (var v in Viewers) v.Step(dt, Running, PickDefault);
+            foreach (var v in Viewers) v.Step(dt, Running || Practice, PickDefault);
         }
 
         public bool Give(FeedPost post, FeedViewer viewer)
@@ -126,6 +162,46 @@ namespace EchoChamber
             viewer.Enqueue(post);
             DockChanged = true;
             return true;
+        }
+
+        /// <summary>
+        /// Sends one dock post to every viewer in <paramref name="targets"/> (the neighbours standing on the board).
+        /// With nobody chosen the post is thrown away, with the usual cost.
+        /// </summary>
+        public bool Publish(FeedPost post, IList<FeedViewer> targets)
+        {
+            if (targets == null || targets.Count == 0) return Discard(post);
+            if (!Running || !dock.Remove(post)) return false;
+            given.Add(post);
+            foreach (var v in targets) v.Enqueue(post);
+            DockChanged = true;
+            return true;
+        }
+
+        /// <summary>
+        /// The app's own pick for a new post: part of the neighbours (tuning.suggestShare, rounded up), the ones
+        /// it expects to keep longer on the phone.
+        /// </summary>
+        public List<FeedViewer> Suggest(FeedPost post)
+        {
+            var ranked = new List<FeedViewer>(Viewers);
+            var score = new Dictionary<FeedViewer, float>();
+            for (int i = 0; i < ranked.Count; i++)
+            {
+                var v = ranked[i];
+                bool match = v.Person.Profile.interests.Contains(post.theme);
+                float s = match ? t.suggestMatchScore : 0f;
+                if (match && post.inflamed) s += t.suggestHotScore;
+                if (v.Resting) s += t.suggestRestingScore;
+                // a post outside their interests would cut a hooked streak
+                if (!match) s -= t.suggestStreakCost * v.Hook;
+                s += (1f - v.Energy) * t.suggestTiredScore - i * 0.001f;
+                score[v] = s;
+            }
+            ranked.Sort((a, b) => score[b].CompareTo(score[a]));
+            int n = (int)Math.Ceiling(ranked.Count * t.suggestShare);
+            n = Math.Max(0, Math.Min(ranked.Count, n));
+            return ranked.GetRange(0, n);
         }
 
         public bool Discard(FeedPost post)
@@ -144,7 +220,7 @@ namespace EchoChamber
             var pool = new List<FeedPost>();
             foreach (var p in content.posts)
             {
-                if (p.minDay > Day) continue;
+                if (p.minDay > Day || content.IsStoryPost(p.id)) continue;
                 if (p.filler == filler || (!filler && !p.filler)) pool.Add(p);
             }
             if (pool.Count == 0) pool = content.posts;

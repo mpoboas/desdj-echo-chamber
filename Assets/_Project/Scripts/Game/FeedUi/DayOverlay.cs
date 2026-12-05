@@ -6,22 +6,29 @@ using UnityEngine.UIElements;
 namespace EchoChamber
 {
     /// <summary>
-    /// Day flow UI drawn inside the LCD panel (on top of the Central de Feeds): ringing phone, phone calls with
-    /// portraits, day card and end-of-day summary. Style lives in CentralFeeds.uss (lcd-* classes).
-    /// The LCD gets no pointer events, so the controller passes mapped clicks to <see cref="TryClick"/>.
+    /// Day flow UI drawn over the room (screen space): ringing notice, phone calls with portraits, day card,
+    /// end-of-day summary and the hint to leave a close-up. Style lives in CentralFeeds.uss (lcd-* classes).
+    /// The controller passes clicks, mapped to panel space, to <see cref="TryClick"/>.
     /// </summary>
-    public class LcdOverlay
+    public class DayOverlay
     {
         public VisualElement Root;
         public Func<string, string, Sprite> PortraitFor;
+        /// <summary>Raised when a dialogue line that carries an action appears (e.g. "openBlinds").</summary>
+        public event Action<string> LineAction;
 
-        private VisualElement ring, ringBtn, call, portrait, dim, card, cardLogo, summary, summaryBtn, warns;
-        private Label callWho, callText, cardTitle, cardSub, sumTitle, sumBody, sumBtnText, sumStat;
+        private VisualElement ring, call, portrait, dim, card, cardLogo, summary, summaryBtn, warns, news;
+        private Label backHint, callWho, callText, cardTitle, cardSub, sumTitle, sumBody, sumBtnText, sumStat, sumHeadline;
         private Action onAnswered, onDialogueDone, onSummary, cardDone;
         private List<FeedLine> lines;
         private int lineIndex;
         private string goalText = "";
         private float cardUntil = -1f;
+        private int openedFrame = -1;
+
+        private VisualElement guide, guideBubble, guideFace, guideNext, guideSkip, marker;
+        private Label guideWho, guideText;
+        private Action onGuideNext, onGuideSkip;
 
         public bool Ringing { get; private set; }
         /// <summary>True while a call, the day card or the summary is up (room clicks and the feed are blocked).</summary>
@@ -37,11 +44,10 @@ namespace EchoChamber
 
             ring = Add(Root, "lcd-ring");
             Add(ring, "lcd-ring-dot");
-            var rt = new Label("O telefone está a tocar");
-            rt.AddToClassList("lcd-ring-text");
-            ring.Add(rt);
-            ringBtn = Add(ring, "lcd-btn");
-            ringBtn.Add(Text("Atender", "lcd-btn-text"));
+            ring.Add(Text("O telefone está a tocar", "lcd-ring-text"));
+
+            backHint = Text("Esc: voltar à mesa", "lcd-back");
+            Root.Add(backHint);
 
             call = Add(Root, "lcd-call");
             portrait = Add(call, "lcd-portrait");
@@ -51,6 +57,20 @@ namespace EchoChamber
             cb.Add(callWho);
             cb.Add(callText);
             cb.Add(Text("clica para continuar", "lcd-call-hint"));
+
+            marker = Add(Root, "lcd-marker");
+            guide = Add(Root, "lcd-guide");
+            guideBubble = Add(guide, "lcd-guide-bubble");
+            guideFace = Add(guideBubble, "lcd-guide-face");
+            var gb = Add(guideBubble, "lcd-guide-body");
+            guideWho = Text("", "lcd-call-who");
+            guideText = Text("", "lcd-guide-text");
+            gb.Add(guideWho);
+            gb.Add(guideText);
+            guideNext = Add(gb, "lcd-guide-next");
+            guideNext.Add(Text("Continuar", "lcd-btn-text"));
+            guideSkip = Add(guide, "lcd-guide-skip");
+            guideSkip.Add(Text("Saltar tutorial", "lcd-guide-skip-text"));
 
             card = Add(Root, "lcd-paper");
             card.AddToClassList("lcd-card");
@@ -63,13 +83,20 @@ namespace EchoChamber
 
             summary = Add(Root, "lcd-paper");
             summary.AddToClassList("lcd-summary");
-            summary.Add(Text("FIM DO DIA", "lcd-eyebrow"));
+            var eyebrow = Text("FIM DO DIA", "lcd-eyebrow");
+            eyebrow.AddToClassList("lcd-day-only");
+            summary.Add(eyebrow);
             sumTitle = Text("", "lcd-title");
             sumBody = Text("", "lcd-para");
             summary.Add(sumTitle);
             summary.Add(sumBody);
-            Add(summary, "lcd-rule");
+            news = Add(summary, "lcd-news");
+            news.Add(Text("JORNAL DO BAIRRO", "lcd-eyebrow"));
+            sumHeadline = Text("", "lcd-headline");
+            news.Add(sumHeadline);
+            Add(summary, "lcd-rule").AddToClassList("lcd-day-only");
             var stat = Add(summary, "lcd-stat");
+            stat.AddToClassList("lcd-day-only");
             stat.Add(Text("Avisos do chefe", "lcd-stat-label"));
             warns = Add(stat, "lcd-warns");
             sumStat = Text("", "lcd-stat-value");
@@ -102,14 +129,11 @@ namespace EchoChamber
             if (cardDone != null && time >= cardUntil) FinishCard();
         }
 
-        /// <summary>Mouse press mapped to LCD panel space. Returns true when the overlay used it.</summary>
+        /// <summary>Mouse press mapped to panel space. Returns true when the overlay used it.</summary>
         public bool TryClick(Vector2 p)
         {
-            if (Ringing)
-            {
-                if (ringBtn.worldBound.Contains(p)) { AnswerRing(); return true; }
-                return false;
-            }
+            // the click that answered the phone must not also skip the first line
+            if (Time.frameCount == openedFrame) return true;
             if (lines != null) { NextLine(); return true; }
             if (onSummary != null)
             {
@@ -119,11 +143,86 @@ namespace EchoChamber
             return Modal;
         }
 
-        /// <summary>Hover feedback for the LCD buttons.</summary>
+        /// <summary>Hover feedback for the buttons.</summary>
         public void Hover(Vector2 p, bool valid)
         {
-            ringBtn.EnableInClassList("lcd-btn--hover", valid && Ringing && ringBtn.worldBound.Contains(p));
             summaryBtn.EnableInClassList("lcd-paper-btn--hover", valid && onSummary != null && summaryBtn.worldBound.Contains(p));
+        }
+
+        // ---- tutorial guide: a bubble that does not block the room, and a ring over the tool ----
+
+        public void ShowGuide(string speaker, string text, string place, Action skip)
+        {
+            onGuideSkip = skip;
+            onGuideNext = null;
+            guideWho.text = speaker.ToUpperInvariant();
+            guideText.text = text ?? "";
+            var face = PortraitFor != null ? PortraitFor(speaker, null) : null;
+            guideFace.style.backgroundImage = face != null ? new StyleBackground(face) : new StyleBackground(StyleKeyword.None);
+            guideBubble.style.display = string.IsNullOrEmpty(text) ? DisplayStyle.None : DisplayStyle.Flex;
+            guideSkip.style.display = skip != null ? DisplayStyle.Flex : DisplayStyle.None;
+            guide.EnableInClassList("lcd-guide--left", place == "left");
+            guide.EnableInClassList("lcd-guide--corner", place == "corner");
+            Show(guideNext, false);
+            Show(guide, true);
+        }
+
+        /// <summary>Adds the "Continuar" button to the bubble on screen (does nothing if it is already there).</summary>
+        public void OfferContinue(Action next)
+        {
+            if (onGuideNext != null) return;
+            onGuideNext = next;
+            Show(guideNext, true);
+        }
+
+        /// <summary>Puts the pulsing ring at a panel position, or hides it.</summary>
+        public void SetMarker(Vector2? at, float time)
+        {
+            Show(marker, at.HasValue);
+            if (!at.HasValue) return;
+            float k = 1f + 0.14f * Mathf.Sin(time * 5f);
+            marker.style.left = at.Value.x - 45f;
+            marker.style.top = at.Value.y - 45f;
+            marker.style.scale = new Scale(new Vector3(k, k, 1f));
+        }
+
+        public void HideGuide()
+        {
+            onGuideNext = onGuideSkip = null;
+            Show(guide, false);
+            Show(marker, false);
+        }
+
+        public bool GuideShown => guide.ClassListContains("lcd--on");
+
+        /// <summary>True when the mouse is over the guide, so the room must not take that click.</summary>
+        public bool OverGuide(Vector2 p)
+        {
+            if (!GuideShown) return false;
+            return guideBubble.resolvedStyle.display == DisplayStyle.Flex && guideBubble.worldBound.Contains(p)
+                   || onGuideSkip != null && guideSkip.worldBound.Contains(p);
+        }
+
+        public void ClickGuide(Vector2 p)
+        {
+            guideNext.EnableInClassList("lcd-btn--hover", false);
+            if (onGuideNext != null && guideNext.worldBound.Contains(p))
+            {
+                GameAudio.Click();
+                onGuideNext();
+            }
+            else if (onGuideSkip != null && guideSkip.worldBound.Contains(p))
+            {
+                GameAudio.Click();
+                onGuideSkip();
+            }
+        }
+
+        /// <summary>Shows how to leave a close-up view.</summary>
+        public void SetBackHint(bool on, bool clickOutside)
+        {
+            backHint.text = clickOutside ? "Esc ou clica fora: voltar à mesa" : "Esc: voltar à mesa";
+            Show(backHint, on);
         }
 
         public void ShowDayCard(string title, string subtitle, float time, float seconds, Action done)
@@ -171,6 +270,7 @@ namespace EchoChamber
             lines = list;
             lineIndex = 0;
             goalText = goal;
+            openedFrame = Time.frameCount;
             onDialogueDone = done;
             Show(call, true);
             NextLine();
@@ -195,14 +295,19 @@ namespace EchoChamber
             var face = PortraitFor != null ? PortraitFor(l.speaker, l.mood) : null;
             portrait.style.backgroundImage = face != null ? new StyleBackground(face) : new StyleBackground(StyleKeyword.None);
             portrait.style.display = face != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!string.IsNullOrEmpty(l.action)) LineAction?.Invoke(l.action);
         }
 
-        public void ShowSummary(string title, string body, int warnings, int maxWarnings, string button, Action done)
+        public void ShowSummary(string title, string body, string headline, int warnings, int maxWarnings, string button, Action done)
         {
             Modal = true;
             onSummary = done;
+            summary.RemoveFromClassList("lcd-summary--final");
             sumTitle.text = title;
-            sumBody.text = body;
+            sumBody.text = body ?? "";
+            sumBody.style.display = string.IsNullOrEmpty(body) ? DisplayStyle.None : DisplayStyle.Flex;
+            sumHeadline.text = headline ?? "";
+            news.style.display = string.IsNullOrEmpty(headline) ? DisplayStyle.None : DisplayStyle.Flex;
             sumStat.text = warnings + " de " + maxWarnings;
             sumStat.EnableInClassList("lcd-stat-value--bad", warnings > 0);
             warns.Clear();
@@ -214,6 +319,13 @@ namespace EchoChamber
             sumBtnText.text = button;
             Show(dim, true);
             Show(summary, true);
+        }
+
+        /// <summary>The last card of the week: only the ending, its text and a button.</summary>
+        public void ShowEnding(string title, string text, string button, Action done)
+        {
+            ShowSummary(title, text, null, 0, 0, button, done);
+            summary.AddToClassList("lcd-summary--final");
         }
 
         private void CloseSummary()
@@ -246,6 +358,7 @@ namespace EchoChamber
             Ringing = false;
             Modal = false;
             foreach (var e in new[] { ring, call, card, summary, dim }) Show(e, false);
+            HideGuide();
         }
     }
 }

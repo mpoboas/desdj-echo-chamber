@@ -1,3 +1,6 @@
+using Unity.Behavior;
+using System.Linq;
+using System.Collections.Generic;
 using System.IO;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -10,7 +13,7 @@ using static EchoChamber.Editor.SceneBuilderUtil;
 
 namespace EchoChamber.Editor
 {
-    /// <summary>Builds Game.unity (v2): the control room with the LCD that shows the Central de Feeds.</summary>
+    /// <summary>Builds Game.unity (v2): the basement desk (monitor, "Quem é quem" board, cork board, phone) and the street.</summary>
     public static class GameSceneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/Game.unity";
@@ -20,7 +23,6 @@ namespace EchoChamber.Editor
         private static readonly string[] UiPrefabs = { "Tooltip", "MainMenu", "PauseMenu" };
         private const string LogoPath = "Assets/_Project/UI/Logo/echo-chamber-logo.png";
         private const string CharactersDir = "Assets/_Project/Art/Characters";
-        private const string CorkBoardPrefab = "Assets/_Project/Prefabs/Room/CorkBoard.prefab";
 
         [MenuItem("Echo Chamber/Build Game Scene (v2)")]
         public static void Build()
@@ -32,19 +34,34 @@ namespace EchoChamber.Editor
             Directory.CreateDirectory(Gen);
             Directory.CreateDirectory(UiDir);
 
-            var rt = EnsureRenderTexture();
-            var mat = EnsureLcdMaterial(rt);
-            var panel = EnsurePanelSettings(rt);
+            var monitorRt = EnsureRenderTexture("Monitor", 1440, 1080);
+            var tabletRt = EnsureRenderTexture("Tablet", 960, 640);
+            var tabletClipRt = EnsureRenderTexture("TabletClip", 540, 1140);
+            var corkRt = EnsureRenderTexture("Cork", 1456, 1000);
+            var monitorPanel = EnsurePanelSettings("FeedPanelSettings", monitorRt, new Vector2Int(1440, 1080), 0);
+            var tabletPanel = EnsurePanelSettings("TabletPanelSettings", tabletRt, new Vector2Int(960, 640), 0);
+            var corkPanel = EnsurePanelSettings("CorkPanelSettings", corkRt, new Vector2Int(1456, 1000), 0);
+            // screen-space overlay for calls and day cards: above the room, below the uGUI menus
+            var hudPanel = EnsurePanelSettings("FeedHudPanelSettings", null, new Vector2Int(1600, 900), 10);
             var sheet = AssetDatabase.LoadAssetAtPath<StyleSheet>(UiDir + "/CentralFeeds.uss");
             var content = AssetDatabase.LoadAssetAtPath<FeedContentAsset>(FeedContentImporter.AssetPath);
             var clips = AssetDatabase.LoadAssetAtPath<FeedClipCatalog>(FeedClipImporter.AssetPath);
+
+            var faces = new List<Texture2D>();
+            var faceMats = new List<Material>();
+            foreach (var prof in content.content.profiles)
+            {
+                var face = TextureGen.Face(prof.key, Hex(prof.color));
+                faces.Add(face);
+                faceMats.Add(EnsureScreenMaterial("Face_" + prof.key, face, 0.92f));
+            }
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Hex("#1A1310");
+            cam.backgroundColor = Hex("#B9D2E6"); // the sky seen through the window
             cam.fieldOfView = 50f;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 40f;
@@ -56,19 +73,34 @@ namespace EchoChamber.Editor
             RenderSettings.fog = false;
             BuildPostProcessing();
 
-            var room = RoomV2Builder.Build(mat, null);
+            var room = RoomV2Builder.Build(new RoomV2Builder.Materials
+            {
+                monitorScreen = EnsureScreenMaterial("Monitor", monitorRt, 1f),
+                tabletScreen = EnsureScreenMaterial("Tablet", tabletRt, 0.95f),
+                profiles = content.content.profiles,
+                faces = faceMats
+            }, null);
+            var streetPeople = BuildStreet(content.content);
             room.pendantLight.intensity = 0.9f;
             room.deskLamp.intensity = 1.3f;
 
             var rigGo = new GameObject("CameraRig");
             var rig = rigGo.AddComponent<CameraRig>();
             rig.mainCamera = cam;
-            float cy = RoomV2Builder.DeskY + 0.11f + 0.225f + 0.03f;
+            // the monitor close-up looks straight into its (turned) screen
+            Vector3 screenPos = room.monitorScreen.parent.TransformPoint(room.monitorScreen.localPosition);
+            Vector3 screenOut = room.monitorScreen.parent.forward;
+            var monitorFrom = screenPos + screenOut * 0.58f;
             var viewDefs = new (ViewId id, Vector3 p, Vector3 l)[]
             {
                 (ViewId.Home, new Vector3(0f, 1.9f, 2.25f), new Vector3(0f, 1.0f, -1.0f)),
-                (ViewId.Crt, new Vector3(0f, cy, 0.3f), new Vector3(0f, cy, -0.2f)),
-                (ViewId.Board, new Vector3(-0.7f, 1.52f, -0.25f), new Vector3(-1.75f, 1.5f, -0.25f)),
+                // P mirrors X, so these two are given mirrored and come out in world space
+                (ViewId.Crt, P(monitorFrom.x, monitorFrom.y, monitorFrom.z), P(screenPos.x, screenPos.y, screenPos.z)),
+                (ViewId.Board, new Vector3(-0.78f, 1.6f, -0.25f), new Vector3(-1.75f, 1.5f, -0.25f)),
+                (ViewId.Window, new Vector3(0f, 1.75f, 1.0f), new Vector3(0f, 1.45f, -1.6f)),
+                // past the glass, over the square
+                (ViewId.Street, new Vector3(0f, 2.1f, -5.2f), new Vector3(0f, -0.9f, -11.6f)),
+                (ViewId.Station, new Vector3(0.03f, 1.54f, 1.09f), new Vector3(0.03f, 0.93f, 0.23f)),
             };
             foreach (var vd in viewDefs)
             {
@@ -87,17 +119,26 @@ namespace EchoChamber.Editor
             UiFactoryEditor.EnsureEventSystem();
 
             var gameGo = new GameObject("FeedGame");
-            var doc = gameGo.AddComponent<UIDocument>();
-            doc.panelSettings = panel;
             var ctl = gameGo.AddComponent<FeedGameController>();
             ctl.content = content;
             ctl.clips = clips;
-            ctl.document = doc;
+            ctl.streetPeople = streetPeople;
+            ctl.document = Document("MonitorUI", gameGo.transform, monitorPanel);
+            ctl.tabletDocument = Document("TabletUI", gameGo.transform, tabletPanel);
+            ctl.corkDocument = Document("CorkUI", gameGo.transform, corkPanel);
+            ctl.overlayDocument = Document("OverlayUI", gameGo.transform, hudPanel);
+            ctl.tabletClipTexture = tabletClipRt;
+            ctl.corkTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Gen + "/tex_cork.png");
+            ctl.faces = faces;
             ctl.sheet = sheet;
-            ctl.panelSettings = panel;
-            ctl.screenTexture = rt;
+            ctl.panelSettings = monitorPanel;
+            ctl.screenTexture = monitorRt;
             ctl.cam = cam;
-            ctl.screenCollider = room.lcdCollider;
+            ctl.screenCollider = room.monitorCollider;
+            ctl.blinds = room.blinds;
+            ctl.board = room.board;
+            ctl.clock = room.clock;
+            ctl.calendar = room.calendar;
 
             ctl.logo = AssetDatabase.LoadAssetAtPath<Sprite>(LogoPath);
             ctl.portraits = BuildPortraits();
@@ -106,7 +147,7 @@ namespace EchoChamber.Editor
             var uiRoot = new GameObject("ScreenUI");
             foreach (var name in UiPrefabs) InstantiatePrefab(UiPrefabDir + "/" + name + ".prefab", uiRoot.transform);
 
-            BuildCorkBoard(room.root);
+            BuildCorkBoard(room.root, EnsureScreenMaterial("Cork", corkRt, 0.85f));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -115,11 +156,97 @@ namespace EchoChamber.Editor
             Debug.Log("[EchoChamber] Built " + ScenePath);
         }
 
-        private static RenderTexture EnsureRenderTexture()
+        /// <summary>
+        /// The neighbourhood outside the window, in the same scene as the room (the street lies behind the back wall).
+        /// Neighbours live on their own (free run of the simulation, driven by their behaviour graphs).
+        /// </summary>
+        private static StreetPeople BuildStreet(FeedContent feed)
         {
-            string path = Gen + "/LCD.renderTexture";
+            var content = AssetDatabase.LoadAssetAtPath<GameContent>(ContentImporter.ContentAssetPath);
+            var tuning = AssetDatabase.LoadAssetAtPath<TuningConfig>(ContentImporter.TuningAssetPath);
+            if (content == null || tuning == null)
+            {
+                Debug.LogError("[EchoChamber] Missing GameContent or TuningConfig; run Import Content first. The street was not built.");
+                return null;
+            }
+            var host = new GameObject("GameManager");
+            var gm = host.AddComponent<GameManager>();
+            gm.content = content;
+            gm.tuning = tuning;
+            gm.freeRun = true;
+            var street = StreetBuilder.Build(content.content, tuning.data);
+            var people = SetUpNeighbours(street.agents, content.content, feed, host);
+
+            // daylight from the street side, towards the window; the ceiling casts shadows so it stays out of the room
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = Hex("#FFF1D6");
+            sun.intensity = 1.1f;
+            sun.shadows = LightShadows.Soft;
+            sunGo.transform.rotation = Quaternion.Euler(55f, 160f, 0f);
+            return people;
+        }
+
+        private const string GraphPath = "Assets/_Project/Data/AI/NeighbourBehavior.asset";
+
+        /// <summary>
+        /// Gives each body its behaviour graph, takes away the v1 icons and clicks, and keeps a coloured circle
+        /// only under the neighbours of the app.
+        /// </summary>
+        private static StreetPeople SetUpNeighbours(List<NeighbourAgent> bodies, ContentSet content, FeedContent feed, GameObject host)
+        {
+            var graph = AssetDatabase.LoadAllAssetsAtPath(GraphPath).OfType<BehaviorGraph>().FirstOrDefault();
+            if (graph == null) Debug.LogWarning("[EchoChamber] No behaviour graph; the simulation moves the neighbours by itself.");
+            else host.AddComponent<NeighbourBehaviorDriver>();
+
+            var people = host.AddComponent<StreetPeople>();
+            foreach (var body in bodies)
+            {
+                if (graph != null)
+                {
+                    var agent = body.gameObject.AddComponent<BehaviorGraphAgent>();
+                    agent.Graph = graph;
+                }
+                if (body.iconDisc != null) Object.DestroyImmediate(body.iconDisc.gameObject);
+                body.iconDisc = null;
+                body.iconGlyph = null;
+                var click = body.GetComponent<RoomClickable>();
+                if (click != null) Object.DestroyImmediate(click);
+                var hit = body.GetComponent<CapsuleCollider>();
+                if (hit != null) Object.DestroyImmediate(hit);
+
+                var ring = body.visual.Find("Ring");
+                if (ring == null) continue;
+                string name = content.neighbours[body.index].name;
+                var profile = feed.profiles.Find(p => p.name == name);
+                if (profile == null)
+                {
+                    Object.DestroyImmediate(ring.gameObject);
+                    continue;
+                }
+                // a thicker disc, lifted so the paving does not cover it, readable from the window
+                ring.localScale = Vector3.Scale(ring.localScale, new Vector3(1.7f, 5f, 1.7f));
+                ring.localPosition = new Vector3(0f, 0.05f, 0f);
+                people.known.Add(new StreetPeople.Known { key = profile.key, ring = ring.gameObject });
+            }
+            return people;
+        }
+
+        private static UIDocument Document(string name, Transform parent, PanelSettings panel)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var doc = go.AddComponent<UIDocument>();
+            doc.panelSettings = panel;
+            return doc;
+        }
+
+        private static RenderTexture EnsureRenderTexture(string name, int width, int height)
+        {
+            string path = Gen + "/" + name + ".renderTexture";
             var rt = AssetDatabase.LoadAssetAtPath<RenderTexture>(path);
-            if (rt != null && (rt.depth < 24 || rt.width != 2560))
+            if (rt != null && (rt.depth < 24 || rt.width != width || rt.height != height))
             {
                 AssetDatabase.DeleteAsset(path);
                 rt = null;
@@ -127,28 +254,28 @@ namespace EchoChamber.Editor
             if (rt == null)
             {
                 // depth/stencil is required: UI Toolkit masks (overflow hidden, rounded corners) use the stencil buffer
-                rt = new RenderTexture(2560, 1440, 24, RenderTextureFormat.ARGB32) { name = "LCD", useMipMap = false, antiAliasing = 1, filterMode = FilterMode.Bilinear };
+                rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { name = name, useMipMap = false, antiAliasing = 1, filterMode = FilterMode.Bilinear };
                 AssetDatabase.CreateAsset(rt, path);
             }
             return rt;
         }
 
-        private static Material EnsureLcdMaterial(RenderTexture rt)
+        private static Material EnsureScreenMaterial(string name, Texture texture, float brightness)
         {
-            string path = Gen + "/LCD_Mat.mat";
+            string path = Gen + "/" + name + "_Mat.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (m == null)
             {
                 m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
                 AssetDatabase.CreateAsset(m, path);
             }
-            m.SetTexture("_BaseMap", rt);
-            m.SetColor("_BaseColor", Color.white);
+            m.SetTexture("_BaseMap", texture);
+            m.SetColor("_BaseColor", new Color(brightness, brightness, brightness, 1f));
             EditorUtility.SetDirty(m);
             return m;
         }
 
-        private static PanelSettings EnsurePanelSettings(RenderTexture rt)
+        private static PanelSettings EnsurePanelSettings(string name, RenderTexture rt, Vector2Int reference, int order)
         {
             string tss = UiDir + "/FeedTheme.tss";
             if (!File.Exists(tss))
@@ -157,7 +284,7 @@ namespace EchoChamber.Editor
                 AssetDatabase.ImportAsset(tss);
             }
             var theme = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(tss);
-            string path = UiDir + "/FeedPanelSettings.asset";
+            string path = UiDir + "/" + name + ".asset";
             var ps = AssetDatabase.LoadAssetAtPath<PanelSettings>(path);
             if (ps == null)
             {
@@ -166,39 +293,37 @@ namespace EchoChamber.Editor
             }
             ps.themeStyleSheet = theme;
             ps.targetTexture = rt;
-            // layout is always 1600x900 logical px, scaled to whatever the LCD texture size is (the vw/vh idea)
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            ps.referenceResolution = new Vector2Int(1600, 900);
+            ps.referenceResolution = reference;
             ps.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
             ps.match = 0.5f;
-            ps.clearColor = true;
+            ps.sortingOrder = order;
+            ps.clearColor = rt != null;
             ps.colorClearValue = new Color(0.04f, 0.05f, 0.08f, 1f);
             EditorUtility.SetDirty(ps);
             return ps;
         }
 
         /// <summary>
-        /// Cork board on the left wall (same place as v1), hidden until day 3. Frame and cork surface are built here;
-        /// the cards come from Prefabs/Room/CorkBoard.prefab. It stays empty until the notebook exists (Phase 2).
+        /// Cork board on the left wall, there from day 1. Frame and surface are built here; the paper cards are drawn
+        /// by CorkView into the surface's render texture.
         /// </summary>
-        private static void BuildCorkBoard(Transform roomRoot)
+        private static void BuildCorkBoard(Transform roomRoot, Material surfaceMaterial)
         {
-            var root = new GameObject("CorkBoardDay3");
+            var root = new GameObject("CorkBoard");
             root.transform.SetParent(roomRoot, false);
-            root.AddComponent<UnlockFromDay>().day = 3;
             var t = root.transform;
             Box("BoardFrame", new Vector3(0.06f, 0.9f, 1.26f), TextureGen.TexMat("tex_deskdark", Vector2.one, 0.7f), P(-1.77f, 1.5f, -0.25f), t);
             var anchor = new GameObject("BoardAnchor");
             anchor.transform.SetParent(t, false);
             anchor.transform.localPosition = P(-1.735f, 1.5f, -0.25f);
             anchor.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
-            var surface = Quad("BoardSurface", new Vector2(1.12f, 0.77f), TextureGen.TexMat("tex_cork", Vector2.one, 0.95f), Vector3.zero, anchor.transform);
+            var surface = Quad("BoardSurface", new Vector2(1.12f, 0.77f), surfaceMaterial, Vector3.zero, anchor.transform);
             surface.AddComponent<BoxCollider>().size = new Vector3(1f, 1f, 0.1f);
             var rc = surface.AddComponent<RoomClickable>();
             rc.action = ClickAction.Zoom;
             rc.view = ViewId.Board;
             rc.tooltip = "Quadro de cortiça (clica para ver)";
-            InstantiatePrefab(CorkBoardPrefab, anchor.transform);
         }
 
         /// <summary>Call portraits: Dr. Valente uses the boss sprites, Sara the coworker ones (Art/Characters, file name = mood).</summary>

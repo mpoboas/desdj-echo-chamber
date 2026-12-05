@@ -34,12 +34,12 @@ Objetivo: provar que o loop "dar post a alguém, ver a reação" é legível e a
 ## Fase 2: Os 5 dias
 
 - [x] Telefone: colega Sara (tutorial) e Dr. Valente (meta e pressão): feito na Fase 1 (dia 1, e falas dos dias 2 a 5 em `docs/data/feed_dialogue.json`)
-- [~] Estores da janela e revelação ao dia 3: estores fechados feitos; falta abrir ao dia 3 e mostrar a rua
+- [x] Estores da janela e revelação ao dia 3: abrem na chamada do Valente e mostram a rua
 - [x] Vizinhos por etapas (Rosa, Armando, Tiago, depois Leonor, depois Hugo): feito na Fase 1
-- [ ] Os 6 sinais visíveis na rua (animações ou ícones)
-- [~] Caderno e cortiça (só a partir do dia 3): cortiça na parede esquerda aparece ao dia 3 (vazia, com zoom); falta o caderno e ligar as notas, e rever o texto "% percebido" e a dica v1 do prefab
+- [x] Os 6 sinais visíveis na rua (animações)
+- [x] Cortiça desde o dia 1 com os gostos; medos e irritações a partir do dia 3. O caderno ficou de fora (rework da secretária)
 - [ ] "Misturar" e posts-ponte (dia 4)
-- [~] Avisos do chefe e finais (dividido, adormecido, cego, despedido, equilíbrio difícil): avisos e despedido feitos; faltam os outros finais
+- [x] Avisos do chefe e seis finais (ver GDD secção 10)
 - [ ] Playtest dos 5 dias
 
 ## Fase 3: Polimento
@@ -97,6 +97,34 @@ Motivo: a UI de ecrã (HUD, legendas, cartões) sobrepunha-se ao LCD. Menu princ
 - [x] Tirar do jogo `ScreenHud`, `HudView`, `HudGauge`, `SubtitleView`, `SubtitleItem`, `OverlayView`, `PaperCard` e os prefabs HUD, Subtitles e Overlay
 - [x] `CentralFeeds.uss` com a paleta e as fontes do Guilherme (teal, creme, castanho, laranja; Rubik Mono One, Familjen Grotesk, JetBrains Mono), sem mudar layout nem lógica
 - [x] Compilar, testes, Play Mode com capturas
+
+## Rework da secretária (2026-12-03, ramo `room-rework`)
+
+- [x] Monitor antigo com a Central de Feeds (meta, reações; negócios e tensão depois dos estores, só visual)
+- [x] Tablet e tabuleiro "Quem é quem": sugestão da app, luzes, botão TODOS, alavanca ENVIAR
+- [x] Telefone fixo, cortiça com gostos e depois medos e irritações, calendário e relógio
+- [x] Testes de `Publish` e `Suggest`; 124 a passar
+- [ ] Rever textos novos (medos, irritações, fala da Sara)
+- [ ] Playtest dos 5 dias e recalibrar metas
+- [x] Negócios e tensão passam a mostrar o estado real da rua (2026-12-04)
+
+## Arco da v1 (2026-12-04)
+
+- [x] Parte 1, texto: posts fixos e sorteados, posts novos, falas e manchetes
+- [x] Parte 2: ligar os vizinhos e mostrar os acontecimentos na rua
+  - [x] Passo 1: vizinhos a andar (modo livre, 5 com disco de cor, janela clicável)
+  - [x] Passo 2: os 6 sinais ligados ao que cada um viu, com vista próxima da praça
+  - [x] Passo 3: acontecimentos na rua e barras do monitor com o estado real
+- [x] Parte 3: finais
+
+## Tutorial (2026-12-05)
+
+- [x] Dia 1: cada ferramenta, com post de treino
+- [x] Dia 3: o que há de novo, explicado quando o jogador vai ver
+- [x] Clicar fora da ferramenta volta à secretária
+- [ ] Jogar o tutorial à mão, com o rato
+- [ ] Playtest com uma pessoa que não conheça o jogo
+- [ ] Commit do ramo `room-rework`
 
 ## Notas
 

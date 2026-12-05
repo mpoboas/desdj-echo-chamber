@@ -1,5 +1,77 @@
 # Progress
 
+## RETOMAR AQUI (fecho da sessão, 2026-12-05)
+
+**Estado:** os 5 dias jogam-se de ponta a ponta no ramo `room-rework`, com sala e rua na mesma cena, secretária com várias ferramentas, arco do bairro (texto, rua e seis finais) e tutorial. **Nada desta sessão está em commit.**
+
+**Como correr:** `Assets/_Project/Scenes/Game.unity` e Play. F1 abre o menu de dev (saltar dias, sinais, acontecimentos, finais). Depois de mudar JSON: `Echo Chamber/Import Feed Content (v2)`. Depois de mudar builders ou valores de `FeedTuning`: `Echo Chamber/Build Game Scene (v2)`.
+
+**Textos:** tutorial em `docs/data/feed_tutorial.json`; telefonemas em `feed_dialogue.json`; posts em `feed_posts.json`; perfis (cortiça) em `feed_profiles.json`; manchetes e posts fixos em `feed_story.json`; finais em `feed_finals.json`.
+
+**Por fazer, por ordem:**
+1. Jogar à mão, com o rato, o tutorial e as explicações do dia 3, e experimentar o clicar fora junto às bordas das ferramentas.
+2. Commit.
+3. Playtest com uma pessoa que não conheça o jogo.
+4. Recalibrar as metas (5, 8, 8, 12, 13 foram calibradas só com jogador automático).
+5. Rever textos: post de treino, medos e irritações na cortiça, falas, finais. A frase do monitor no tutorial diz "Clica num cartão", mas só o cartão marcado faz avançar.
+
+**Conhecido:**
+- Não há `.gitattributes` nem `git lfs`: o repositório já guarda os binários (cerca de 40 MB, incluindo os vídeos) no Git normal. Por commitar há só 11 imagens pequenas (cerca de 100 KB), por isso não bloqueia o commit.
+- O carro da PSP passa tapado pelas árvores; a rua só muda de manhã; no dia 5 a manchete já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
+- Se um jogador se perder, pode faltar ainda explicar porque falhou a meta (não tratado).
+
+## ATUAL (2026-12-05): tutorial dos dias 1 e 3, por commitar
+
+- **Navegação:** além do Esc, um clique que não apanha nenhuma ferramenta volta à secretária; clicar noutra ferramenta passa direto para ela; na rua só Esc.
+- **Feito:** dia 1 guiado pela Sara (11 passos, relógio parado, post de treino, "Saltar tutorial"), com o chefe a ligar só no fim; a partir do dia 3, três explicações que aparecem quando o jogador vai à janela, cortiça ou monitor. No monitor, uma moldura marca o cartão a clicar e depois só a barra da meta. Textos em `docs/data/feed_tutorial.json` (depois de os mudar: menu `Import Feed Content (v2)`).
+- **Verificado:** 139 testes EditMode a passar; dia 1 e dicas do dia 3 percorridos em Play Mode (ações disparadas por script, não com o rato); "Saltar tutorial" e saltos do menu de dev.
+- **Por fazer:** jogar o tutorial com o rato; o dono rever o texto do post de treino; novo playtest com uma pessoa de fora.
+
+## ATUAL (2026-12-04): parte 3 (finais), por commitar
+
+- **Feito:** seis finais, vista final da praça e cartão; metas novas (5, 8, 8, 12, 13); memes prendem mais; secção "Finais" no menu de dev (F1; F2 salta a vista da praça).
+- **Verificado:** 134 testes EditMode a passar; simulação de 60 partidas por estratégia; dia 5 completo até ao cartão em Play Mode; finais vistos pelo menu de dev; "Recomeçar" volta ao menu.
+- **Conhecido:** metas calibradas só com jogador automático; a manchete do dia 5 já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
+- **Próximo:** playtest dos 5 dias com uma pessoa e recalibrar; rever textos.
+
+## ATUAL (2026-12-04): parte 2, passo 3 (acontecimentos na rua), por commitar
+
+- **Feito:** cada manhã a rua mostra o estado do bairro (PSP no dia 4, cartaz do fundo no dia 5, protesto, estores da mercearia, Letra Viva fecha ou resiste, praça cheia); as barras do monitor passam a ser o estado real; acontecimentos no menu de dev (F1, secção abaixo dos sinais, com scroll).
+- **Corrigido pelo caminho:** o texto das placas ficava atrás delas (os nomes das lojas eram só uma faixa escura); apareciam cartazes de protesto sem haver protesto.
+- **Verificado:** 131 testes EditMode a passar; calibração com 40 partidas por estratégia; acontecimentos vistos em Play Mode.
+- **Conhecido:** o carro da PSP passa tapado pelas árvores nas pontas da rua; os acontecimentos só mudam de manhã, por isso o que se envia no dia 5 já não se vê na rua (fica para os finais).
+- **Próximo:** parte 3 (finais); playtest dos 5 dias.
+
+## ATUAL (2026-12-04): parte 2, passo 2 (os 6 sinais na rua), por commitar
+
+- **Feito:** os 6 sinais do GDD veem-se na rua, ligados ao que cada um viu; vista próxima da praça (clicar na janela com os estores abertos); telemóvel aceso na mão de quem anda de cabeça baixa.
+- **Corrigido pelo caminho:** os vídeos de fundo pesavam tanto como os enviados pelo jogador e podiam mostrar posts da história antes de chegarem ao tablet.
+- **Verificado:** 129 testes EditMode a passar; calibração com 40 partidas por estratégia; poses vistas em Play Mode.
+- **Menu de dev (F1):** secção "Sinais na rua" para montar cada um dos 6 sinais num dos 5 vizinhos e voltar aos sinais reais (só em builds de desenvolvimento).
+- **Conhecido:** "fica em casa" é só ausência; visitar e discutir precisam de alguém na rua; os sinais só mudam no início de cada dia; duas pessoas no mesmo caminho podem sobrepor-se.
+- **Próximo:** passo 3 (acontecimentos na rua e barras do monitor com o estado real).
+
+## ATUAL (2026-12-04): parte 2, passo 1 (vizinhos na rua), por commitar
+
+- **Feito:** vizinhos visíveis e a andar na rua (14: os 5 da app com disco de cor, 9 figurantes), behavior graphs na `Game.unity`, janela clicável.
+- **Verificado:** 127 testes EditMode a passar; Play Mode com 14 graphs a decidir e captura da janela.
+- **Conhecido:** da janela as pessoas são pequenas; os discos do Armando e da Leonor (cores escuras) notam-se pouco. O que o jogador faz ainda não muda nada na rua.
+- **Próximo:** passo 2 (os 6 sinais), passo 3 (acontecimentos) e ligar as barras do monitor ao estado real.
+
+## ATUAL (2026-12-04): arco da v1, parte 1 (texto), por commitar
+
+- **Feito:** 6 posts novos (45 no total), posts fixos por dia em `feed_story.json` misturados com sorteados, falas do Valente sobre o bairro, manchete no cartão de fim de dia, livraria chamada Letra Viva nos posts.
+- **Verificado:** 125 testes EditMode a passar (um novo garante os posts fixos em 20 sementes); cartão de fim de dia visto em Play Mode.
+- **Por fazer:** o dono rever os textos; jogar os 5 dias; parte 2 (acontecimentos na rua) e parte 3 (finais).
+
+## ATUAL (2026-12-03): rework da secretária (ramo `room-rework`, por commitar)
+
+- **Feito:** telefone fixo com toque, cortiça (gostos; medos e irritações depois dos estores), monitor antigo com a Central de Feeds, tablet e tabuleiro "Quem é quem" (sugestão da app, luzes, botão TODOS, alavanca ENVIAR), calendário e relógio. Um post pode ir para vários vizinhos. Negócios e tensão só visuais. Detalhes e escolhas em `docs/DECISIONS.md` (2026-12-03).
+- **Verificado:** compila sem erros; 124 testes EditMode a passar; Play Mode com cliques simulados (levantar um quadrado, TODOS, alavanca, atender o telefone, estores no dia 3) e capturas das vistas.
+- **Por verificar:** a camada por cima do ecrã (cartão do dia, falas, resumo) não aparece nas capturas de câmara, não foi vista depois do rework; jogar os 5 dias seguidos à mão.
+- **Conhecido:** `CorkBoard.prefab`, `CorkBoardView` e `CorkCard` ficaram sem uso. Metas ainda nas fáceis e temporárias (2, 3, 3, 4, 4). Vizinhos da rua continuam escondidos.
+- **Próximo:** playtest da secretária; decidir se negócios e tensão passam a funcionar; recalibrar metas.
+
 ## ATUAL (2026-11-30): v2 no `main` com a UI e a arte do Guilherme
 
 - **Feito:** o `main` antigo (v1) ficou na tag `v1-final`; o `ai` entrou no `main` (PR #1); o `improve` foi integrado no ramo `integrate/improve-ui` e adaptado ao v2, depois juntado ao `main`.
@@ -9,6 +81,11 @@
 - **Testar com rato no editor:** o `simulate_pointer` do MCP não chega ao `Mouse.current`; injetar com `InputSystem.QueueStateEvent` (premir numa chamada, largar noutra).
 - **Conhecido:** o prefab da cortiça ainda mostra "0% percebido" e a dica do v1 ("clica nos vizinhos pela janela"); rever quando a cortiça do v2 for desenhada. A vista de zoom da cortiça usa a câmara do v1 e pode precisar de ajuste. Aviso antigo da fonte SF Pro no LCD.
 - **Próximo:** Fase 2 (estores ao dia 3 e a rua, sinais visíveis, caderno e cortiça). O Guilherme passa a trabalhar a partir do `main`.
+
+## ATUAL (2026-12-02): rua na `Game.unity` e estores a abrir
+
+- **Feito:** `GameSceneBuilder` chama `StreetBuilder.Build` e a rua fica na mesma cena que a sala (atrás da janela), com sol e céu. Os estores são um `WindowBlinds` (as 26 réguas sobem e juntam-se debaixo da cabeça do estore). As falas do diálogo ganharam o campo opcional `action` (`feed_dialogue.json`); a fala do Dr. Valente do dia 3 tem `"openBlinds"`: `LcdOverlay.LineAction` avisa o `FeedGameController`, que leva a câmara à vista Janela, abre os estores e volta ao LCD. Dias seguintes começam com os estores abertos (deduzido das falas, sem número fixo).
+- **Por fazer:** os vizinhos estão construídos mas escondidos (`Street/Dynamic/Neighbours` inativo): dependem da simulação v1 e do `NeighbourBehaviorDriver`, que a `Game.unity` ainda não tem. Ao ligar, ver o passo da Fase 2 acima. A construção do NavMesh da rua escreve avisos "TextMeshPro Mesh has invalid vertex data" (inofensivos, vêm dos letreiros).
 
 ## ATUAL (2026-11-27): IA dos vizinhos com Unity Behavior (branch `ai`, nada commitado)
 

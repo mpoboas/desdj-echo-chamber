@@ -13,8 +13,17 @@ namespace EchoChamber
 
         private FeedGameController game;
         private bool open;
-        private Rect rect = new Rect(12, 12, 280, 10);
+        private Rect rect = new Rect(12, 12, 320, 10);
         private GUIStyle title, small;
+        private Vector2 scroll;
+        private int signalPerson;
+
+        private static readonly (FeedSignal signal, string label)[] Signals =
+        {
+            (FeedSignal.StaysHome, "Fica em casa"), (FeedSignal.HeadDown, "Cabeça baixa"),
+            (FeedSignal.ArguesInSquare, "Discute"), (FeedSignal.AvoidsNeighbour, "Evita"),
+            (FeedSignal.VisitsAndSmiles, "Visita"), (FeedSignal.GoesToCafe, "Café")
+        };
 
         /// <summary>True while the panel is open and the mouse is over it, so the game ignores that click.</summary>
         public static bool Blocking { get; private set; }
@@ -61,8 +70,27 @@ namespace EchoChamber
             rect = GUILayout.Window(7431, rect, Draw, "Dev (F1)");
         }
 
+        private static readonly (string label, System.Action<StreetState> force)[] Events =
+        {
+            ("Mercearia fecha", s => { s.MerceariaShut = true; s.Mercearia = 0f; }),
+            ("Protesto", s => s.Protest = true),
+            ("PSP", s => s.Police = true),
+            ("Cartaz do fundo", s => s.FundPoster = true),
+            ("Livraria fecha", s => { s.BookshopClosed = true; s.BookshopResists = false; s.Bookshop = 0f; }),
+            ("Livraria resiste", s => { s.BookshopResists = true; s.BookshopClosed = false; }),
+            ("Praça cheia", s => s.SquareFull = true)
+        };
+
+        private string Name(Ending ending)
+        {
+            var f = game.content.content.Final(ending);
+            return f != null ? f.title : ending.ToString();
+        }
+
         private void Draw(int id)
         {
+            // taller than the window now: scroll
+            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Width(300f), GUILayout.Height(Mathf.Min(760f, Screen.height - 60f)));
             var c = game.Career;
             var d = c.Current;
             GUILayout.Label("Dia " + c.Day + "   " + d.Time.ToString("0") + "/" + game.tuning.dayLength.ToString("0") + " s   " + (d.Running ? "a correr" : "parado"), title);
@@ -102,6 +130,47 @@ namespace EchoChamber
                 if (GUILayout.Button(day.ToString())) game.DevJumpToDay(day);
             GUILayout.EndHorizontal();
             if (GUILayout.Button("Reiniciar o dia atual (mantém avisos)")) game.DevJumpToDay(c.Day, false);
+
+            GUILayout.Space(6);
+            GUILayout.Label("Sinais na rua (abre os estores; F1 fecha o menu)", title);
+            var people = game.content.content.profiles;
+            var names = new string[people.Count];
+            for (int i = 0; i < names.Length; i++) names[i] = people[i].key;
+            signalPerson = GUILayout.SelectionGrid(Mathf.Clamp(signalPerson, 0, names.Length - 1), names, 3);
+            for (int row = 0; row < Signals.Length; row += 3)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row; i < row + 3; i++)
+                    if (GUILayout.Button(Signals[i].label))
+                        game.DevShowSignal(names[signalPerson], Signals[i].signal);
+                GUILayout.EndHorizontal();
+            }
+            if (GUILayout.Button("Repor os sinais reais")) game.DevRealSignals();
+
+            GUILayout.Space(6);
+            GUILayout.Label("Acontecimentos na rua (um de cada vez)", title);
+            for (int row = 0; row < Events.Length; row += 2)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row; i < row + 2 && i < Events.Length; i++)
+                    if (GUILayout.Button(Events[i].label)) game.DevShowEvent(Events[i].force);
+                GUILayout.EndHorizontal();
+            }
+            if (GUILayout.Button("Repor a rua real")) game.DevRealSignals();
+
+            GUILayout.Space(6);
+            GUILayout.Label("Finais (F2 salta a vista da praça)", title);
+            GUILayout.Label("Se acabasse agora: " + Name(game.CurrentEnding(Mathf.Min(c.Day, game.tuning.dayGoals.Length)))
+                            + "   à janela " + game.SecondsLooked.ToString("0") + " s", small);
+            var endings = (Ending[])System.Enum.GetValues(typeof(Ending));
+            for (int row = 0; row < endings.Length; row += 2)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row; i < row + 2 && i < endings.Length; i++)
+                    if (GUILayout.Button(Name(endings[i]))) game.DevShowEnding(endings[i]);
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndScrollView();
 
             GUI.DragWindow(new Rect(0, 0, 10000, 20));
         }

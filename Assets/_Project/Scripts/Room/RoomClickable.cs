@@ -10,5 +10,7 @@ namespace EchoChamber
         public ViewId view;
         public PostCategory category;
         public int neighbourIndex;
+        [Tooltip("From another view the click only moves the camera to <view>; the action works once there.")]
+        public bool zoomFirst;
     }
 }

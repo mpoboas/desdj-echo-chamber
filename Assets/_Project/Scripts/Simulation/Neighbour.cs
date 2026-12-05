@@ -28,6 +28,15 @@ namespace EchoChamber
         /// cuts Dwell to this value. Null when there is no post to react to.
         /// </summary>
         public float? PendingPostDwell;
+        /// <summary>The visible behaviour this neighbour shows in the v2 street, and who it is about.</summary>
+        public FeedSignal Signal;
+        public int SignalTarget = -1;
+        /// <summary>Joins the protest at the Junta.</summary>
+        public bool Protester;
+        /// <summary>Who they are talking to right now (-1 = nobody).</summary>
+        public int With = -1;
+        /// <summary>How often each action was chosen lately (free run only).</summary>
+        public readonly float[] Habit = new float[System.Enum.GetValues(typeof(ActionKind)).Length];
         public bool Crossing;
         public bool Waiting;
 

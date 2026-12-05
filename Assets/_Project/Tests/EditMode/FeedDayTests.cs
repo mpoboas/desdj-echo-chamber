@@ -56,6 +56,34 @@ namespace EchoChamber.Tests
         }
 
         [Test]
+        public void StoryPostsAlwaysComeOutOnTheirDayAndInOrder()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var c = new FeedCareer(content, new FeedTuning { dayGoals = new[] { 0f, 0f, 0f, 0f, 0f } }, new SimRandom(seed));
+                for (int day = 1; day <= 5; day++)
+                {
+                    var seen = new System.Collections.Generic.List<int>();
+                    c.Current.Running = true;
+                    // posts are taken off the desk as they arrive, so the dock limit never hides one
+                    for (float t = 0f; t < 95f; t += 0.1f)
+                    {
+                        c.Current.Step(0.1f);
+                        while (c.Current.Dock.Count > 0 && c.Current.Running)
+                        {
+                            seen.Add(c.Current.Dock[0].id);
+                            c.Current.Discard(c.Current.Dock[0]);
+                        }
+                    }
+                    var expected = content.Story(day).posts;
+                    CollectionAssert.AreEqual(expected, seen.Where(content.IsStoryPost).ToList(), "day " + day + " seed " + seed);
+                    Assert.AreEqual(5, seen.Count);
+                    c.EndDay();
+                }
+            }
+        }
+
+        [Test]
         public void NobodyScrollsBeforeTheDayRuns()
         {
             var c = new FeedCareer(content, new FeedTuning(), new SimRandom(1));
@@ -73,6 +101,32 @@ namespace EchoChamber.Tests
             Assert.IsTrue(c.Current.Give(post, rosa));
             Assert.AreEqual(0, c.Current.Dock.Count);
             Assert.AreEqual(1, c.Current.Given.Count);
+        }
+
+        [Test]
+        public void PublishingReachesEveryChosenViewer()
+        {
+            var c = new FeedCareer(content, new FeedTuning(), new SimRandom(1));
+            Run(c, 5f);
+            var targets = c.Viewers.Take(2).ToList();
+            var before = targets.Select(v => v.QueuedCount).ToList();
+            Assert.IsTrue(c.Current.Publish(c.Current.Dock[0], targets));
+            Assert.AreEqual(0, c.Current.Dock.Count);
+            Assert.AreEqual(1, c.Current.Given.Count);
+            for (int i = 0; i < targets.Count; i++) Assert.AreEqual(before[i] + 1, targets[i].QueuedCount);
+        }
+
+        [Test]
+        public void SuggestionRaisesHalfRoundedUpAndFavoursInterests()
+        {
+            var c = new FeedCareer(content, new FeedTuning(), new SimRandom(1));
+            Run(c, 5f);
+            var post = c.Current.Dock[0];
+            var picked = c.Current.Suggest(post);
+            Assert.AreEqual((c.Viewers.Count + 1) / 2, picked.Count);
+            int fans = c.Viewers.Count(v => v.Person.Profile.interests.Contains(post.theme));
+            int pickedFans = picked.Count(v => v.Person.Profile.interests.Contains(post.theme));
+            Assert.AreEqual(System.Math.Min(fans, picked.Count), pickedFans);
         }
 
         [Test]

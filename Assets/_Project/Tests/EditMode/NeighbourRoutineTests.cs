@@ -26,6 +26,138 @@ namespace EchoChamber.Tests
             }
         }
 
+        [Test]
+        public void FreeRunKeepsPeopleDecidingWithoutTurns()
+        {
+            var sim = TestContent.Sim(3);
+            sim.StartFreeRun();
+            int before = sim.Routine.DecisionCount;
+            Assert.Greater(before, 0);
+            for (float t = 0f; t < 60f; t += Dt) sim.Tick(Dt);
+            Assert.AreEqual(GamePhase.Free, sim.Phase);
+            Assert.Greater(sim.Routine.DecisionCount, before);
+            Assert.AreEqual(0, sim.Deliveries.Count);
+        }
+
+        [Test]
+        public void FreeRunDoesNotPileEveryoneInOnePlace()
+        {
+            var sim = TestContent.Sim(5);
+            sim.StartFreeRun();
+            var count = new Dictionary<ActionKind, int>();
+            int samples = 0;
+            for (int i = 0; i < 6000; i++)
+            {
+                sim.Tick(Dt);
+                if (i % 100 != 0) continue;
+                foreach (var n in sim.Neighbours)
+                {
+                    count.TryGetValue(n.Action, out int c);
+                    count[n.Action] = c + 1;
+                    samples++;
+                }
+            }
+            Assert.GreaterOrEqual(count.Count, 4);
+            foreach (var kv in count) Assert.Less(kv.Value, samples / 2, kv.Key.ToString());
+        }
+
+        [Test]
+        public void SignalsChangeWhatNeighboursDo()
+        {
+            var sim = TestContent.Sim(2);
+            sim.StartFreeRun();
+            var home = sim.Neighbours[0];
+            var arguer = sim.Neighbours[1];
+            var shy = sim.Neighbours[3];
+            home.Signal = FeedSignal.StaysHome;
+            arguer.Signal = FeedSignal.ArguesInSquare;
+            arguer.SignalTarget = 4;
+            shy.Signal = FeedSignal.AvoidsNeighbour;
+            shy.SignalTarget = 1;
+            int atHome = 0, inSquare = 0, talks = 0, close = 0, samples = 0;
+            for (int i = 0; i < 4000; i++)
+            {
+                sim.Tick(Dt);
+                if (i % 20 != 0) continue;
+                samples++;
+                if (home.Action == ActionKind.Casa) atHome++;
+                if (arguer.Action == ActionKind.Praca) inSquare++;
+                if (arguer.With >= 0) talks++;
+                float dx = shy.X - arguer.X, dy = shy.Y - arguer.Y;
+                if (shy.Place == PlaceId.Praca && arguer.Place == PlaceId.Praca && dx * dx + dy * dy < 40f * 40f) close++;
+            }
+            Assert.Greater(atHome, samples * 0.85f);
+            Assert.Greater(inSquare, samples * 0.4f);
+            Assert.Greater(talks, 0);
+            Assert.Less(close, samples * 0.05f);
+        }
+
+        [Test]
+        public void StagedSignalsShowRightAway()
+        {
+            var sim = TestContent.Sim(2);
+            sim.StartFreeRun();
+            var who = sim.Neighbours[0];
+            var other = sim.Neighbours[1];
+
+            sim.Signals.Stage(who.Name, other.Name, FeedSignal.ArguesInSquare);
+            Assert.AreEqual(1, who.With);
+            Assert.AreEqual(0, other.With);
+
+            sim.Signals.Stage(who.Name, other.Name, FeedSignal.VisitsAndSmiles);
+            for (int i = 0; i < 600 && who.IsMoving; i++) sim.Tick(Dt);
+            Assert.AreEqual(1, who.With);
+            float dx = who.X - other.X, dy = who.Y - other.Y;
+            Assert.Less(dx * dx + dy * dy, sim.Tuning.meetRadius * sim.Tuning.meetRadius);
+
+            sim.Signals.Stage(who.Name, other.Name, FeedSignal.AvoidsNeighbour);
+            for (int i = 0; i < 600 && who.Action != ActionKind.Casa; i++) sim.Tick(Dt);
+            Assert.AreEqual(ActionKind.Casa, who.Action);
+        }
+
+        [Test]
+        public void ProtestSendsStrangersToTheJuntaAndEndsWhenLifted()
+        {
+            var sim = TestContent.Sim(2);
+            sim.StartFreeRun();
+            var app = new HashSet<string> { sim.Neighbours[0].Name };
+            sim.SetStreet(new StreetState { Protest = true, MerceariaShut = true, Police = true }, app);
+
+            Assert.IsFalse(sim.Rings.MerceariaOpen);
+            Assert.IsTrue(sim.Rings.PoliceOnStreet);
+            Assert.IsFalse(sim.Neighbours[0].Protester);
+            int protesters = 0;
+            foreach (var n in sim.Neighbours) if (n.Protester) protesters++;
+            Assert.AreEqual(sim.Tuning.protestPeople, protesters);
+            for (int i = 0; i < 1200; i++) sim.Tick(Dt);
+            int atJunta = 0;
+            foreach (var n in sim.Neighbours) if (n.Protester && n.Action == ActionKind.Junta) atJunta++;
+            Assert.GreaterOrEqual(atJunta, protesters - 1);
+
+            sim.SetStreet(new StreetState(), app);
+            foreach (var n in sim.Neighbours) Assert.IsFalse(n.Protester);
+            Assert.IsTrue(sim.Rings.MerceariaOpen);
+            Assert.IsFalse(sim.Rings.PoliceOnStreet);
+        }
+
+        [Test]
+        public void EndingsPutPeopleWhereTheirTextSays()
+        {
+            var sim = TestContent.Sim(2);
+            sim.StartFreeRun();
+
+            sim.Signals.Gather(Ending.Balance);
+            Assert.AreEqual(sim.Neighbours.Count, sim.Neighbours.FindAll(n => n.Place == PlaceId.Praca).Count);
+
+            sim.Signals.Gather(Ending.Asleep);
+            Assert.AreEqual(0, sim.Neighbours.FindAll(n => n.Place == PlaceId.Praca).Count);
+
+            sim.Neighbours[0].Signal = FeedSignal.ArguesInSquare;
+            sim.Signals.Gather(Ending.Locked);
+            Assert.AreEqual(2, sim.Neighbours.FindAll(n => n.Place == PlaceId.Praca).Count);
+            Assert.GreaterOrEqual(sim.Neighbours[0].With, 0);
+        }
+
         private static void Publish(GameSimulation sim)
         {
             var decisions = new List<KeyValuePair<PostData, DecisionMode>>();

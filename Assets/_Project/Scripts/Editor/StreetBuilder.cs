@@ -71,13 +71,20 @@ namespace EchoChamber.Editor
                 Inst(model, g.transform, new InstOptions { scale = BS, scaleX = sx, tint = tint });
                 var pd = content.FindPlace(id);
                 string nm = pd.displayName.ToUpperInvariant();
-                Label("Sign", nm, new Vector2(0.3f + nm.Length * 0.07f, 0.2f), "#1E2333", "#FFE9C2", P(0f, 1.0f, BS / 2f + 0.06f), g.transform, 0.6f);
+                Label("Sign", nm, new Vector2(Mathf.Min(0.3f + nm.Length * 0.07f, 1.3f), 0.2f), "#1E2333", "#FFE9C2", P(0f, 1.0f, BS / 2f + 0.06f), g.transform, 0.6f);
 
                 if (id == PlaceId.Mercearia || id == PlaceId.Livraria)
                 {
                     var sh = Box("Shutter", new Vector3(0.62f, 0.5f * 0.02f, 0.03f), Mat("#8C93AB", 0.4f, 0.4f), P(0f, 0.82f - 0.5f * 0.02f / 2f, BS / 2f + 0.05f), g.transform, false);
                     if (res.view == null) res.view = null;
                     if (id == PlaceId.Mercearia) merceariaShutter = sh.transform; else livrariaShutter = sh.transform;
+                }
+                if (id == PlaceId.Livraria)
+                {
+                    bookshopBanner = Label("Banner", "SALVEMOS A LETRA VIVA", new Vector2(1.5f, 0.36f), "#FFE066", "#8E1B1B", P(0f, 1.4f, BS / 2f + 0.12f), g.transform, 1.2f);
+                    bookshopBanner.SetActive(false);
+                    bookshopClosedSign = Label("ClosedSign", "TRESPASSA-SE", new Vector2(0.8f, 0.26f), "#F4F1E8", "#C0392B", P(0f, 0.56f, BS / 2f + 0.085f), g.transform, 1.1f);
+                    bookshopClosedSign.SetActive(false);
                 }
                 if (id == PlaceId.Cafe)
                 {
@@ -139,6 +146,17 @@ namespace EchoChamber.Editor
                 Sphere("Bulb", 0.045f, Unlit(bulbCols[i % 3]), P(-3f + i * 0.4f, 1.25f - Mathf.Sin(i / 15f * Mathf.PI) * 0.35f, -0.2f), lights.transform);
             lights.SetActive(false);
 
+            // The fund's billboard, planted in the square on the last day
+            var poster = new GameObject("FundPoster");
+            poster.transform.SetParent(praca.transform, false);
+            poster.transform.localPosition = P(1.35f, 0f, -0.35f);
+            foreach (float px in new[] { -0.45f, 0.45f })
+                Box("Post", new Vector3(0.04f, 0.7f, 0.04f), Mat("#2B2E38"), new Vector3(px, 0.35f, 0f), poster.transform);
+            Box("Board", new Vector3(1.2f, 0.62f, 0.03f), Mat("#F4F1E8"), new Vector3(0f, 0.9f, 0f), poster.transform);
+            Label("Title", "PRAÇA NOVA", new Vector2(1.14f, 0.3f), "#12355B", "#FFFFFF", P(0f, 1.04f, 0.025f), poster.transform, 0.9f);
+            Label("Line", "APARTAMENTOS DE LUXO", new Vector2(1.14f, 0.22f), "#F4F1E8", "#12355B", P(0f, 0.76f, 0.025f), poster.transform, 0.75f);
+            poster.SetActive(false);
+
             // Crossings, signals
             BuildCrossings(tuning, dyn.transform, zRoad);
 
@@ -161,8 +179,10 @@ namespace EchoChamber.Editor
             var police = new GameObject("PoliceCar");
             police.transform.SetParent(dyn.transform, false);
             Inst("police-car", police.transform, new InstOptions { length = 0.95f, rotY = Mathf.PI / 2f });
-            var blue = Box("LightBlue", new Vector3(0.07f, 0.04f, 0.09f), Unlit("#3366FF"), P(0f, 0.5f, -0.07f), police.transform, false);
-            var red = Box("LightRed", new Vector3(0.07f, 0.04f, 0.09f), Unlit("#FF3355"), P(0f, 0.5f, 0.07f), police.transform, false);
+            var blue = Box("LightBlue", new Vector3(0.14f, 0.08f, 0.12f), Unlit("#3366FF"), P(0f, 0.5f, -0.07f), police.transform, false);
+            var red = Box("LightRed", new Vector3(0.14f, 0.08f, 0.12f), Unlit("#FF3355"), P(0f, 0.5f, 0.07f), police.transform, false);
+            // lettering on the side that faces the window
+            Label("Lettering", "PSP", new Vector2(0.5f, 0.17f), "#12355B", "#FFFFFF", P(0f, 0.22f, 0.255f), police.transform, 1.2f);
             police.transform.position = new Vector3(0f, gy, zRoad + 0.42f);
             police.SetActive(false);
 
@@ -194,6 +214,9 @@ namespace EchoChamber.Editor
             sv.policeBlue = blue;
             sv.policeRed = red;
             sv.squareLights = lights;
+            sv.fundPoster = poster;
+            sv.bookshopBanner = bookshopBanner;
+            sv.bookshopClosedSign = bookshopClosedSign;
             res.view = sv;
 
             BuildNavMesh(stat);
@@ -203,6 +226,8 @@ namespace EchoChamber.Editor
 
         private static Transform merceariaShutter;
         private static Transform livrariaShutter;
+        private static GameObject bookshopBanner;
+        private static GameObject bookshopClosedSign;
 
         private static void BuildCrossings(TuningData tuning, Transform parent, float zRoad)
         {
@@ -325,6 +350,11 @@ namespace EchoChamber.Editor
                 Box("Stick", new Vector3(0.02f, 0.32f, 0.02f), Mat("#5A3E2B"), new Vector3(0f, 0.74f, 0f), sign.transform, false);
                 sign.SetActive(false);
 
+                // lit phone held at chest height, shown only while looking at it
+                var phone = Box("Phone", new Vector3(0.075f, 0.11f, 0.014f), Unlit("#DDF4FF"), new Vector3(0f, 0.325f, 0.14f), visual.transform, false);
+                phone.transform.localRotation = Quaternion.Euler(35f, 0f, 0f);
+                phone.SetActive(false);
+
                 var icon = new GameObject("ReactionIcon");
                 icon.transform.SetParent(go.transform, false);
                 icon.transform.localPosition = new Vector3(0f, 0.92f, 0f);
@@ -345,6 +375,7 @@ namespace EchoChamber.Editor
                 na.iconDisc = sr;
                 na.iconGlyph = tm;
                 na.protestSign = sign;
+                na.phoneProp = phone;
                 res.agents.Add(na);
             }
         }

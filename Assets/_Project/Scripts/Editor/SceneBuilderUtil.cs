@@ -200,7 +200,8 @@ namespace EchoChamber.Editor
             var bg = Quad(name, size, Unlit(bgHex), localPos, parent);
             var t = new GameObject("Text");
             t.transform.SetParent(bg.transform, false);
-            t.transform.localPosition = new Vector3(0f, 0f, 0.01f);
+            // the quad is turned 180 degrees, so its front is local -Z
+            t.transform.localPosition = new Vector3(0f, 0f, -0.01f);
             // Quad is scaled by size; counter-scale so the text keeps its proportions.
             t.transform.localScale = new Vector3(1f / size.x, 1f / size.y, 1f);
             // sized as the old TextMesh: about 0.041 wide per char and 0.0715 tall per 0.64 legacy size

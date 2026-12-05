@@ -15,11 +15,17 @@ namespace EchoChamber
         public IReadOnlyList<FeedPerson> People { get { return people; } }
         public float TotalMinutes { get; private set; }
 
+        // neighbourhood mood, built up by what people watch
+        public float Fear { get; private set; }
+        public float Distrust { get; private set; }
+        public float BookshopSupport { get; private set; }
+
         public FeedSystem(FeedContent content, FeedTuning tuning, SimRandom random, int day)
         {
             t = tuning;
             rng = random;
             this.content = content;
+            BookshopSupport = tuning.bookshopStartSupport;
             EnsurePeople(day);
         }
 
@@ -38,9 +44,9 @@ namespace EchoChamber
         }
 
         /// <summary>Hidden effects of someone having watched this post (no engagement accounting).</summary>
-        public void ApplyExposure(FeedPost post, FeedPerson who)
+        public void ApplyExposure(FeedPost post, FeedPerson who, float weight = 1f)
         {
-            ApplyEffects(post, who, Matches(post, who));
+            ApplyEffects(post, who, Matches(post, who), weight);
         }
 
         public FeedPerson Find(string name)
@@ -85,37 +91,42 @@ namespace EchoChamber
             return new FeedResult { Post = post, Minutes = -t.discardPenaltyMinutes, Discarded = true };
         }
 
-        private void ApplyEffects(FeedPost post, FeedPerson who, bool match)
+        private void ApplyEffects(FeedPost post, FeedPerson who, bool match, float w = 1f)
         {
             if (post.inflamed)
             {
-                who.Aggression += t.inflamedAggression * (1f - 0.5f * who.Profile.openness);
-                who.Bubble += t.inflamedBubble;
+                who.Aggression += w * t.inflamedAggression * (1f - 0.5f * who.Profile.openness);
+                who.Bubble += w * t.inflamedBubble;
             }
             else
             {
-                who.Aggression -= t.calmAggressionDrop;
-                if (match && post.role != FeedRole.Ponte) who.Bubble += t.matchBubble;
+                who.Aggression -= w * t.calmAggressionDrop;
+                if (match && post.role != FeedRole.Ponte) who.Bubble += w * t.matchBubble;
             }
 
             if (post.theme == FeedTheme.Meme || post.theme == FeedTheme.Desporto)
             {
-                who.Isolation += t.passiveIsolation;
-                who.Apathy += t.passiveIsolation;
+                who.Isolation += w * t.passiveIsolation;
+                who.Apathy += w * t.passiveIsolation;
             }
 
             if (post.role == FeedRole.Ponte)
             {
-                who.Bubble -= t.bridgeBubbleDrop;
-                who.Isolation -= t.bridgeIsolationDrop;
-                who.Apathy -= t.bridgeIsolationDrop;
+                who.Bubble -= w * t.bridgeBubbleDrop;
+                who.Isolation -= w * t.bridgeIsolationDrop;
+                who.Apathy -= w * t.bridgeIsolationDrop;
             }
 
             foreach (var name in post.mentions)
             {
                 var other = Find(name);
-                if (other != null && other != who) other.Stress += t.mentionedStress;
+                if (other != null && other != who) other.Stress += w * t.mentionedStress;
             }
+
+            float step = w * t.streetStep;
+            Fear = Clamp01(Fear + step * post.fear);
+            Distrust = Clamp01(Distrust + step * post.distrust);
+            BookshopSupport = Clamp01(BookshopSupport + step * post.bookshopSupport);
 
             Clamp(who);
         }

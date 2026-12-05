@@ -8,16 +8,31 @@ namespace EchoChamber.Editor
     public static class RoomV2Builder
     {
         public const float DeskY = 0.8f;
+        public const float MonitorWidth = 0.6f, MonitorHeight = 0.45f;
+        public const float TabletWidth = 0.42f, TabletHeight = 0.28f;
+
+        /// <summary>Screen materials and per neighbour data, prepared by the scene builder.</summary>
+        public class Materials
+        {
+            public Material monitorScreen;
+            public Material tabletScreen;
+            public List<FeedProfile> profiles;
+            public List<Material> faces;
+        }
 
         public class Result
         {
             public Transform root;
             public Light pendantLight;
             public Light deskLamp;
-            public Light lcdGlow;
-            public Renderer lcdScreen;
-            public BoxCollider lcdCollider;
-            public Transform lcdCenter;
+            public Light monitorGlow;
+            public BoxCollider monitorCollider;
+            public Transform monitorScreen;
+            public GuessBoardView board;
+            public Transform tabletScreen;
+            public DeskClockView clock;
+            public DeskCalendarView calendar;
+            public WindowBlinds blinds;
         }
 
         private static Transform G(string name, Transform parent, Vector3 protoPos, float rotY = 0f)
@@ -67,7 +82,7 @@ namespace EchoChamber.Editor
             return go;
         }
 
-        public static Result Build(Material lcdMaterial, Transform parent)
+        public static Result Build(Materials mats, Transform parent)
         {
             var res = new Result();
             var root = new GameObject("Room");
@@ -90,7 +105,7 @@ namespace EchoChamber.Editor
 
             // structure
             B("Floor", t, new Vector3(5f, 0.05f, 4.6f), new Vector3(0f, -0.025f, 0.4f), floorMat, false);
-            B("Ceiling", t, new Vector3(5f, 0.06f, 4.6f), new Vector3(0f, 3.03f, 0.4f), ceilMat, false);
+            B("Ceiling", t, new Vector3(5f, 0.06f, 4.6f), new Vector3(0f, 3.03f, 0.4f), ceilMat);
             for (int i = 0; i < 4; i++) B("Beam", t, new Vector3(0.14f, 0.16f, 4.6f), new Vector3(-1.5f + i, 2.93f, 0.4f), deskDark);
             B("WainBack", t, new Vector3(5.7f, 0.75f, 0.12f), new Vector3(0f, 0.375f, -1.6f), wainMat);
             B("WallBackL", t, new Vector3(1.6f, 2.25f, 0.12f), new Vector3(-2.05f, 1.875f, -1.6f), wallMat);
@@ -118,14 +133,28 @@ namespace EchoChamber.Editor
             B("MullionH", t, new Vector3(2.5f, 0.03f, 0.05f), new Vector3(0f, 1.6f, -1.6f), frameMat);
             var glass = Quad("Glass", new Vector2(2.5f, 1.55f), Mat("#CFE3FF", 0.03f, 0f, null, 1f, 0.07f), P(0f, 1.52f, -1.62f), t);
 
-            // blinds closed (day 1 and 2): horizontal slats over the whole window
+            // clicking the window looks at the street up close
+            var look = new GameObject("WindowHit");
+            look.transform.SetParent(t, false);
+            look.transform.position = P(0f, 1.52f, -1.5f);
+            look.AddComponent<BoxCollider>().size = new Vector3(2.5f, 1.55f, 0.02f);
+            var lookClick = look.AddComponent<RoomClickable>();
+            lookClick.action = ClickAction.LookOutside;
+            lookClick.view = ViewId.Window;
+            lookClick.tooltip = "Janela (clica para ver a rua)";
+
+            // blinds (closed on days 1 and 2): horizontal slats over the whole window, pulled up by WindowBlinds
             {
                 var slatMat = Mat("#CDBF9E", 0.9f);
                 var slatDark = Mat("#8C7F66", 0.9f);
+                var blindsGo = new GameObject("Blinds");
+                blindsGo.transform.SetParent(t, false);
+                res.blinds = blindsGo.AddComponent<WindowBlinds>();
                 for (int i = 0; i < 26; i++)
                 {
                     float y = 0.79f + i * 0.0595f;
-                    B("Slat", t, new Vector3(2.5f, 0.05f, 0.012f), new Vector3(0f, y, -1.515f), i % 2 == 0 ? slatMat : slatDark, false);
+                    var slat = B("Slat", blindsGo.transform, new Vector3(2.5f, 0.05f, 0.012f), new Vector3(0f, y, -1.515f), i % 2 == 0 ? slatMat : slatDark, false);
+                    res.blinds.slats.Add(slat.transform);
                 }
                 B("BlindsHeadrail", t, new Vector3(2.56f, 0.05f, 0.04f), new Vector3(0f, 2.31f, -1.5f), slatDark);
             }
@@ -175,42 +204,14 @@ namespace EchoChamber.Editor
             Box("DeskMat", new Vector3(1.0f, 0.006f, 0.62f), TextureGen.TexMat("tex_mat", Vector2.one, 0.85f), P(0f, dy + 0.003f, 0.3f), t, false);
 
 
-            // LCD 16:9 (replaces the CRT): the Central de Feeds is drawn into lcdMaterial
-            {
-                float sw = 0.8f, sh = 0.45f;
-                float cy = dy + 0.11f + sh / 2f + 0.03f;
-                var lcd = G("LCD", t, new Vector3(0f, dy, -0.2f));
-                var black = Mat("#0B0B0F", 0.35f, 0.2f);
-                B("LcdFoot", lcd, new Vector3(0.34f, 0.018f, 0.2f), new Vector3(0f, 0.009f, 0.03f), Mat("#1B1B22", 0.4f, 0.6f));
-                B("LcdNeck", lcd, new Vector3(0.07f, 0.12f, 0.035f), new Vector3(0f, 0.07f, -0.03f), Mat("#1B1B22", 0.4f, 0.6f));
-                B("LcdBack", lcd, new Vector3(sw + 0.06f, sh + 0.06f, 0.035f), new Vector3(0f, cy - dy, -0.03f), black);
-                B("LcdBezel", lcd, new Vector3(sw + 0.06f, sh + 0.06f, 0.012f), new Vector3(0f, cy - dy, 0.0f), black);
-                var screenQuad = Quad("LcdScreen", new Vector2(sw, sh), lcdMaterial, P(0f, cy - dy, 0.0075f), lcd);
-                var rend = screenQuad.GetComponent<Renderer>();
-                rend.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                foreach (var oc in screenQuad.GetComponents<Collider>()) Object.DestroyImmediate(oc);
-                var mc = screenQuad.AddComponent<BoxCollider>();
-                mc.size = new Vector3(1f, 1f, 0.002f);
-                var rc = screenQuad.AddComponent<RoomClickable>();
-                rc.action = ClickAction.Zoom;
-                rc.view = ViewId.Crt;
-                rc.tooltip = "Central de Feeds (clica para ver de perto)";
-                Box("LcdLed", new Vector3(0.012f, 0.006f, 0.004f), Mat("#3DFF8A", 0.5f, 0f, "#3DFF8A", 2f), P(0.3f, cy - dy - sh / 2f - 0.017f, 0.008f), lcd, false);
-                res.lcdScreen = rend;
-                res.lcdCollider = mc;
-                res.lcdCenter = screenQuad.transform;
-                var glow = new GameObject("LcdGlow").AddComponent<Light>();
-                glow.transform.SetParent(t, false);
-                glow.transform.localPosition = P(0f, cy, 0.35f);
-                glow.type = LightType.Point;
-                glow.color = Hex("#7FA2FF");
-                glow.range = 2.2f;
-                glow.intensity = 0.45f;
-                glow.shadows = LightShadows.None;
-                res.lcdGlow = glow;
-            }
+            BuildMonitor(res, t, mats.monitorScreen);
+            BuildStation(res, t, mats);
+            BuildClock(res, t);
+            BuildCalendar(res, t);
+
             // phone
-            var phone = G("Phone", t, new Vector3(0.4f, dy, -0.44f), -0.35f);
+            var phone = G("Phone", t, new Vector3(0.7f, dy, -0.14f), -0.35f);
+            phone.localScale = Vector3.one * 1.15f;
             var pbase = B("PhoneBase", phone, new Vector3(0.2f, 0.09f, 0.2f), new Vector3(0f, 0.045f, 0f), Mat("#B83227", 0.3f));
             Hit(pbase, Vector3.one, Vector3.zero, ClickAction.Phone, "Telefone");
             
@@ -226,11 +227,11 @@ namespace EchoChamber.Editor
             handset.gameObject.AddComponent<PhoneView>().handset = handset;
 
             // desk clutter
-            Cyl("PenCup", 0.045f, 0.04f, 0.11f, Mat("#E8B53A", 0.5f), P(0.75f, dy + 0.055f, 0.1f), t);
+            Cyl("PenCup", 0.045f, 0.04f, 0.11f, Mat("#E8B53A", 0.5f), P(1.22f, dy + 0.055f, 0.3f), t);
             string[] penCols = { "#C0392B", "#2980B9", "#27AE60", "#8E44AD", "#1E2333" };
             for (int i = 0; i < 5; i++)
             {
-                var pen = Cyl("Pen", 0.005f, 0.005f, 0.19f, Mat(penCols[i]), P(0.75f + (i - 2) * 0.01f, dy + 0.14f, 0.1f + (i % 2 - 0.5f) * 0.02f), t, false);
+                var pen = Cyl("Pen", 0.005f, 0.005f, 0.19f, Mat(penCols[i]), P(1.22f + (i - 2) * 0.01f, dy + 0.14f, 0.3f + (i % 2 - 0.5f) * 0.02f), t, false);
                 pen.transform.localRotation = Quaternion.Euler((i - 2) * 6f, 0f, (i - 2) * 5f);
             }
             var nb = B("Notebook", t, new Vector3(0.2f, 0.016f, 0.26f), new Vector3(0.1f, dy + 0.008f, -0.45f), Mat("#2E4A3F", 0.7f));
@@ -273,14 +274,215 @@ namespace EchoChamber.Editor
             Inst("kk-papertowel", t, new InstOptions { height = 0.2f, pos = new Vector3(1.62f, cabTop, -1.38f) });
             Inst("kk-cactus_small_A", t, new InstOptions { height = 0.12f, pos = new Vector3(1.64f, cabTop, -0.78f) });
             Inst("kk-rug_rectangle_stripes_A", t, new InstOptions { length = 2.6f, pos = new Vector3(0f, 0.002f, 0.9f) });
-            Inst("mug-1", t, new InstOptions { height = 0.09f, pos = new Vector3(-0.32f, dy, 0.05f) });
-            Inst("soda-can", t, new InstOptions { height = 0.1f, pos = new Vector3(-0.2f, dy, -0.45f), rotY = 0.4f });
+            Inst("mug-1", t, new InstOptions { height = 0.09f, pos = new Vector3(-1.27f, dy, 0.34f) });
+            Inst("soda-can", t, new InstOptions { height = 0.1f, pos = new Vector3(0.45f, dy, -0.5f), rotY = 0.4f });
             Frame(t, "kk-pictureframe_medium", -1.79f, 1.95f, -1.12f, Mathf.PI / 2f, 0.62f, 0);
             Frame(t, "kk-pictureframe_medium", -1.79f, 2.0f, 0.75f, Mathf.PI / 2f, 0.56f, 1);
             Frame(t, "kk-pictureframe_medium", 1.79f, 1.7f, 0.5f, -Mathf.PI / 2f, 0.5f, 2);
 
             // window fill (soft key light from the window)
             return res;
+        }
+
+        /// <summary>The old beige monitor (as in v1) whose screen shows the Central de Feeds.</summary>
+        private static void BuildMonitor(Result res, Transform t, Material screenMaterial)
+        {
+            float sw = MonitorWidth, sh = MonitorHeight;
+            var beige = Mat("#E0D6BD", 0.55f);
+            var beigeDark = Mat("#BFB399", 0.6f);
+            var dark = Mat("#24262E", 0.5f);
+            var crt = G("Monitor", t, new Vector3(-0.8f, DeskY, -0.14f), 0.36f);
+
+            Cyl("CrtBase", 0.17f, 0.21f, 0.035f, beigeDark, P(0f, 0.018f, 0f), crt);
+            B("CrtNeck", crt, new Vector3(0.18f, 0.05f, 0.16f), new Vector3(0f, 0.055f, 0f), beigeDark);
+            float cy = 0.08f + (sh + 0.12f) / 2f;
+            B("CrtFront", crt, new Vector3(sw + 0.1f, sh + 0.12f, 0.1f), new Vector3(0f, cy, 0.17f), beige);
+            B("CrtBackA", crt, new Vector3(sw - 0.04f, sh, 0.16f), new Vector3(0f, cy - 0.01f, 0.04f), beige);
+            B("CrtBackB", crt, new Vector3(sw * 0.62f, sh * 0.68f, 0.18f), new Vector3(0f, cy - 0.01f, -0.12f), beige);
+            for (int i = 0; i < 6; i++) B("Vent", crt, new Vector3(0.26f, 0.004f, 0.012f), new Vector3(0f, cy + sh / 2f - 0.002f, -0.04f + i * 0.03f), dark, false);
+            float scy = cy + 0.022f;
+            B("CrtBezel", crt, new Vector3(sw + 0.035f, sh + 0.035f, 0.012f), new Vector3(0f, scy, 0.22f), dark, false);
+
+            var screen = Quad("MonitorScreen", new Vector2(sw, sh), screenMaterial, P(0f, scy, 0.2275f), crt);
+            var col = screen.AddComponent<BoxCollider>();
+            col.size = new Vector3(1f, 1f, 0.002f);
+            var rc = screen.AddComponent<RoomClickable>();
+            rc.action = ClickAction.Zoom;
+            rc.view = ViewId.Crt;
+            rc.tooltip = "Monitor (clica para ver de perto)";
+            res.monitorCollider = col;
+            res.monitorScreen = screen.transform;
+
+            Box("CrtLed", new Vector3(0.012f, 0.012f, 0.006f), Mat("#3DFF8A", 0.5f, 0f, "#3DFF8A", 2f), P(0.28f, 0.1f, 0.222f), crt, false);
+            foreach (float x in new[] { 0.19f, 0.23f })
+            {
+                var k = Cyl("CrtKnob", 0.012f, 0.012f, 0.012f, dark, P(x, 0.1f, 0.222f), crt, false);
+                k.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            }
+            FrontText("CrtBrand", "VZ-14 COLOR", crt, P(-0.2f, 0.1f, 0.2215f), 0.16f, "#6B6455");
+            var kb = B("KeyboardBase", crt, new Vector3(0.5f, 0.028f, 0.17f), new Vector3(0f, 0.014f, 0.37f), beige);
+            kb.transform.localRotation = Quaternion.Euler(0.05f * Mathf.Rad2Deg, 0f, 0f);
+            for (int r = 0; r < 4; r++) B("Keys", crt, new Vector3(0.46f, 0.012f, 0.024f), new Vector3(0f, 0.036f + r * 0.0015f, 0.31f + r * 0.03f), Mat("#ECE5D3", 0.5f), false);
+
+            var glow = new GameObject("MonitorGlow").AddComponent<Light>();
+            glow.transform.SetParent(t, false);
+            glow.transform.localPosition = P(-0.6f, DeskY + 0.3f, 0.55f);
+            glow.type = LightType.Point;
+            glow.color = Hex("#5FD0FF");
+            glow.range = 1.8f;
+            glow.intensity = 0.12f;
+            glow.shadows = LightShadows.None;
+            res.monitorGlow = glow;
+        }
+
+        /// <summary>
+        /// The "Gerigonça Quem é quem": a tablet with the post about to be sent and, in front of it, a flip-card
+        /// board with one card, lamp and name per neighbour, a button for everyone and the send lever.
+        /// </summary>
+        private static void BuildStation(Result res, Transform t, Materials mats)
+        {
+            const float cardW = 0.1f, cardH = 0.125f;
+            var red = Mat("#C8322B", 0.35f);
+            var redDark = Mat("#8F201C", 0.5f);
+            var yellow = Mat("#F2C230", 0.4f);
+            var white = Unlit("#E9E4D8");
+            var dark = Mat("#15161C", 0.4f, 0.3f);
+            var station = G("Station", t, new Vector3(-0.02f, DeskY, 0.36f));
+            var view = station.gameObject.AddComponent<GuessBoardView>();
+            res.board = view;
+            view.lampOn = Unlit("#4DFF8E");
+            view.lampOff = Unlit("#39201D");
+
+            // red base: clicking it from anywhere moves the camera here
+            var baseBox = B("BoardBase", station, new Vector3(0.58f, 0.026f, 0.4f), new Vector3(0f, 0.013f, 0f), red);
+            Clickable(baseBox, Vector3.one, Vector3.zero, ClickAction.Zoom, "Quem é quem (clica para ver de perto)");
+            B("BoardRim", station, new Vector3(0.58f, 0.012f, 0.012f), new Vector3(0f, 0.031f, 0.194f), redDark);
+
+            // eight places in two rows; the neighbours fill the front row first
+            var xs = new[] { -0.195f, -0.065f, 0.065f, 0.195f };
+            var zs = new[] { 0.09f, -0.1f };
+            // the back row stands on a step, as in the board game, so the front cards do not hide it
+            const float step = 0.05f;
+            B("BackStep", station, new Vector3(0.54f, step, 0.082f), new Vector3(0f, 0.026f + step / 2f, -0.082f), red);
+            for (int place = 0; place < 8; place++)
+            {
+                float x = xs[place % 4], z = zs[place / 4];
+                float y = place / 4 * step;
+                B("Hinge", station, new Vector3(cardW + 0.012f, 0.008f, 0.014f), new Vector3(x, y + 0.029f, z), redDark, false);
+                if (place >= mats.profiles.Count)
+                {
+                    B("EmptyPlace", station, new Vector3(cardW, 0.002f, 0.05f), new Vector3(x, y + 0.027f, z + 0.03f), redDark, false);
+                    continue;
+                }
+                var prof = mats.profiles[place];
+                var slot = new GuessBoardView.Slot { key = prof.key };
+
+                var pivot = G("Card_" + prof.key, station, new Vector3(x, y + 0.033f, z));
+                B("Frame", pivot, new Vector3(cardW, cardH, 0.01f), new Vector3(0f, cardH / 2f, 0f), yellow);
+                var front = G("Front", pivot, Vector3.zero);
+                Quad("CardPaper", new Vector2(cardW - 0.014f, cardH - 0.016f), white, P(0f, cardH / 2f, 0.0056f), front);
+                float face = cardW - 0.022f;
+                Quad("CardFace", new Vector2(face, face), mats.faces[place], P(0f, cardH / 2f + 0.008f, 0.0062f), front);
+                slot.front = front.gameObject;
+                Clickable(pivot.gameObject, new Vector3(cardW, cardH, 0.016f), new Vector3(0f, cardH / 2f, 0f), ClickAction.CardToggle,
+                    prof.name + " (levanta para receber)", place);
+                slot.pivot = pivot;
+
+                var lamp = Sphere("Lamp_" + prof.key, 0.009f, view.lampOff, P(x - 0.045f, y + 0.031f, z + 0.026f), station);
+                slot.lamp = lamp.GetComponent<Renderer>();
+
+                var plate = B("NamePlate_" + prof.key, station, new Vector3(0.076f, 0.004f, 0.026f), new Vector3(x + 0.014f, y + 0.028f, z + 0.026f), Mat("#F1ECE0", 0.8f), false);
+                Clickable(plate, new Vector3(1f, 4f, 1f), Vector3.zero, ClickAction.CardToggle, prof.name + " (levanta para receber)", place);
+                slot.label = FlatLabel("Name_" + prof.key, prof.key, station, P(x + 0.014f, y + 0.0312f, z + 0.026f), 0.17f, "#1E2333");
+                view.slots.Add(slot);
+            }
+
+            // side button: everyone up or down
+            var buttonBase = Cyl("ButtonBase", 0.032f, 0.036f, 0.02f, dark, P(0.35f, 0.01f, 0.1f), station);
+            var button = Cyl("Button", 0.024f, 0.024f, 0.022f, Mat("#F2C230", 0.3f), P(0.35f, 0.03f, 0.1f), station);
+            Clickable(button, new Vector3(1.6f, 2.4f, 1.6f), Vector3.zero, ClickAction.ToggleAll, "Todos: levantar ou baixar");
+            view.button = button.transform;
+            FlatLabel("ButtonLabel", "TODOS", station, P(0.35f, 0.009f, 0.17f), 0.25f, "#FFE9C2");
+
+            // send lever
+            var lever = G("Lever", station, new Vector3(0.46f, 0f, -0.01f));
+            B("LeverBase", lever, new Vector3(0.1f, 0.06f, 0.2f), new Vector3(0f, 0.03f, 0f), Mat("#2B2E38", 0.4f, 0.5f));
+            B("LeverSlot", lever, new Vector3(0.022f, 0.004f, 0.14f), new Vector3(0f, 0.061f, 0f), Mat("#0B0C10"), false);
+            var arm = G("LeverArm", lever, new Vector3(0f, 0.05f, 0f));
+            arm.localRotation = Quaternion.Euler(view.leverRest, 0f, 0f);
+            Cyl("LeverRod", 0.009f, 0.011f, 0.22f, Mat("#C9CED8", 0.2f, 0.9f), P(0f, 0.11f, 0f), arm);
+            Sphere("LeverKnob", 0.032f, Mat("#E0473E", 0.25f), P(0f, 0.23f, 0f), arm, true);
+            FrontText("LeverLabel", "ENVIAR", lever, P(0f, 0.03f, 0.102f), 0.2f, "#FFB547");
+            var hit = G("LeverHit", lever, new Vector3(0f, 0.15f, 0f));
+            Clickable(hit.gameObject, new Vector3(0.11f, 0.28f, 0.2f), Vector3.zero, ClickAction.Lever, "Alavanca: enviar o post");
+            view.leverArm = arm;
+
+            // tablet standing behind the board
+            var tablet = G("Tablet", t, new Vector3(-0.02f, DeskY + 0.115f, 0.07f));
+            tablet.localRotation = Quaternion.Euler(-12f, 0f, 0f);
+            float tw = TabletWidth, th = TabletHeight;
+            var body = B("TabletBody", tablet, new Vector3(tw + 0.03f, th + 0.03f, 0.018f), new Vector3(0f, th / 2f, -0.011f), dark);
+            Clickable(body, Vector3.one, Vector3.zero, ClickAction.Zoom, "Tablet: o próximo post");
+            var scr = Quad("TabletScreen", new Vector2(tw, th), mats.tabletScreen, P(0f, th / 2f, 0f), tablet);
+            res.tabletScreen = scr.transform;
+            B("TabletStand", t, new Vector3(0.18f, 0.13f, 0.05f), new Vector3(-0.02f, DeskY + 0.065f, 0.035f), dark);
+        }
+
+        private static void Clickable(GameObject host, Vector3 size, Vector3 center, ClickAction action, string tip, int index = 0)
+        {
+            var col = host.AddComponent<BoxCollider>();
+            col.size = size;
+            col.center = center;
+            var rc = host.AddComponent<RoomClickable>();
+            rc.action = action;
+            rc.tooltip = tip;
+            rc.view = ViewId.Station;
+            rc.neighbourIndex = index;
+            rc.zoomFirst = action != ClickAction.Zoom;
+        }
+
+        /// <summary>Text lying on a horizontal surface, readable from the player's side.</summary>
+        private static TMPro.TextMeshPro FlatLabel(string name, string text, Transform parent, Vector3 localPos, float size, string hex)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(90f, 180f, 0f);
+            return WorldText(go, text, size, TextAnchor.MiddleCenter, Hex(hex));
+        }
+
+        /// <summary>Text on a vertical face looking at +Z.</summary>
+        private static TMPro.TextMeshPro FrontText(string name, string text, Transform parent, Vector3 localPos, float size, string hex, string font = "FamiljenGrotesk-Bold")
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            return WorldText(go, text, size, TextAnchor.MiddleCenter, Hex(hex), font);
+        }
+
+        private static void BuildClock(Result res, Transform t)
+        {
+            var clock = G("DigitalClock", t, new Vector3(0.9f, DeskY, 0.16f), -0.35f);
+            B("ClockBody", clock, new Vector3(0.22f, 0.09f, 0.07f), new Vector3(0f, 0.045f, 0f), Mat("#2B2E38", 0.4f, 0.3f));
+            Quad("ClockFace", new Vector2(0.19f, 0.064f), Unlit("#0B0D12"), P(0f, 0.047f, 0.0356f), clock);
+            var view = clock.gameObject.AddComponent<DeskClockView>();
+            view.digits = FrontText("ClockDigits", "9:00", clock, P(0f, 0.047f, 0.0365f), 0.5f, "#FF6B4A", "JetBrainsMono-Bold");
+            res.clock = view;
+        }
+
+        private static void BuildCalendar(Result res, Transform t)
+        {
+            var cal = G("DeskCalendar", t, new Vector3(1.08f, DeskY, -0.12f), -0.4f);
+            B("CalFoot", cal, new Vector3(0.19f, 0.016f, 0.09f), new Vector3(0f, 0.008f, 0f), Mat("#5E3B28", 0.6f));
+            B("CalBlock", cal, new Vector3(0.17f, 0.2f, 0.024f), new Vector3(0f, 0.116f, 0f), Mat("#F4F0E6", 0.9f));
+            Quad("CalHeader", new Vector2(0.17f, 0.05f), Unlit("#C0392B"), P(0f, 0.19f, 0.0126f), cal);
+            foreach (float x in new[] { -0.05f, 0.05f }) Cyl("CalRing", 0.006f, 0.006f, 0.035f, Mat("#C9CED8", 0.25f, 0.9f), P(x, 0.222f, 0f), cal, false);
+            var view = cal.gameObject.AddComponent<DeskCalendarView>();
+            view.weekday = FrontText("CalWeekday", "SEGUNDA", cal, P(0f, 0.19f, 0.0135f), 0.22f, "#FFF7E8");
+            view.number = FrontText("CalNumber", "1", cal, P(0f, 0.105f, 0.0135f), 0.95f, "#1E2333");
+            FrontText("CalCaption", "DIA", cal, P(0f, 0.04f, 0.0135f), 0.18f, "#7A6A55");
+            res.calendar = view;
         }
 
         private static void Frame(Transform parent, string model, float x, float y, float z, float ry, float h, int poster)

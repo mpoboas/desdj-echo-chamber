@@ -17,6 +17,8 @@ namespace EchoChamber
         public SpriteRenderer iconDisc;
         public TMP_Text iconGlyph;
         public GameObject protestSign;
+        public GameObject phoneProp;
+        public float greetSeconds = 3f;
         public float catchUpSpeed = 1.35f;
 
         private NavMeshAgent agent;
@@ -24,6 +26,7 @@ namespace EchoChamber
         private float bob;
         private Camera cam;
         private Vector3 lastPos;
+        private float greetedAt = -1f;
 
         public Neighbour State => GameManager.Instance != null && GameManager.Instance.Sim != null
             ? GameManager.Instance.Sim.Neighbours[index] : null;
@@ -107,19 +110,34 @@ namespace EchoChamber
             bool moving = (transform.position - lastPos).sqrMagnitude > 0.0000025f || n.IsMoving && !n.Waiting;
             lastPos = transform.position;
             RigPose.Mode mode = RigPose.Mode.Idle;
-            if (moving) mode = RigPose.Mode.Walk;
-            else if (n.Place == PlaceId.Junta) mode = RigPose.Mode.Protest;
+            bool headDown = n.Signal == FeedSignal.HeadDown;
+            Neighbour partner = !moving && n.With >= 0 ? sim.Neighbours[n.With] : null;
+            if (partner != null && partner.Path.Count > 0) partner = null;
+            bool arguing = partner != null && (n.Signal == FeedSignal.ArguesInSquare || partner.Signal == FeedSignal.ArguesInSquare);
+            if (partner == null) greetedAt = -1f;
+            else if (greetedAt < 0f) greetedAt = Time.time;
+            if (moving) mode = headDown ? RigPose.Mode.WalkPhone : RigPose.Mode.Walk;
+            else if (arguing) mode = RigPose.Mode.Argue;
+            else if (partner != null) mode = Time.time - greetedAt < greetSeconds ? RigPose.Mode.Wave : RigPose.Mode.Chat;
+            else if (headDown) mode = RigPose.Mode.Phone;
+            else if (n.Place == PlaceId.Junta && (n.Protester || sim.Phase != GamePhase.Free)) mode = RigPose.Mode.Protest;
             else if (sim.Rings.FestaActive && n.Place == PlaceId.Praca) mode = RigPose.Mode.Party;
             else if (n.Action == ActionKind.Ecra) mode = RigPose.Mode.Phone;
             else if (n.Stress > 0.68f) mode = RigPose.Mode.Tense;
             rig.Apply(mode, Time.time, bob, n.Stress > sim.Tuning.fastStressThreshold);
+            if (phoneProp != null) phoneProp.SetActive(mode == RigPose.Mode.Phone || mode == RigPose.Mode.WalkPhone);
 
             if (!moving)
             {
                 Quaternion face = Quaternion.identity; // towards the window / camera (+Z)
+                if (partner != null)
+                {
+                    Vector3 to = WorldMap.ToWorld(partner.X, partner.Y) - WorldMap.ToWorld(n.X, n.Y);
+                    if (to.sqrMagnitude > 0.0001f) face = Quaternion.LookRotation(to.normalized);
+                }
                 transform.rotation = Quaternion.Slerp(transform.rotation, face, Time.deltaTime * 6f);
             }
-            if (protestSign != null) protestSign.SetActive(n.Place == PlaceId.Junta && n.Id % 2 == 0);
+            if (protestSign != null) protestSign.SetActive(n.Place == PlaceId.Junta && (n.Protester || sim.Phase != GamePhase.Free && n.Id % 2 == 0));
         }
 
         private void UpdateIcon(Neighbour n)

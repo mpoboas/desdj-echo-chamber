@@ -70,6 +70,62 @@ namespace EchoChamber.Editor
             return t;
         }
 
+        /// <summary>Cartoon face of a neighbour for the board, the cork cards and the monitor (face_&lt;key&gt;).</summary>
+        public static Texture2D Face(string key, Color shirt)
+        {
+            const int n = 256;
+            Color skin = C("#F0C29A"), hair = C("#4A3020"), bg = C("#BFD8E8"), ink = C("#2B1712");
+            if (key == "Rosa") { hair = C("#B9B4AE"); skin = C("#F2C9A8"); }
+            if (key == "Armando") { hair = C("#8A857E"); skin = C("#E6B08A"); }
+            if (key == "Tiago") hair = C("#2E1F16");
+            if (key == "Leonor") { hair = C("#6B2F1E"); skin = C("#D9A074"); }
+            if (key == "Hugo") { hair = C("#1B1512"); skin = C("#C98E64"); }
+
+            bool In(float x, float y, float cx, float cy, float rx, float ry)
+            {
+                float dx = (x - cx) / rx, dy = (y - cy) / ry;
+                return dx * dx + dy * dy <= 1f;
+            }
+
+            var tex = Make(n, n, (px, py) =>
+            {
+                float x = px / (float)n, y = py / (float)n; // y = 0 at the bottom
+                Color c = bg;
+                // hair behind the head
+                if (key == "Leonor" && In(x, y, 0.5f, 0.52f, 0.34f, 0.40f)) c = hair;
+                if (key == "Rosa" && In(x, y, 0.5f, 0.83f, 0.13f, 0.12f)) c = hair;
+                if (In(x, y, 0.5f, 0.02f, 0.38f, 0.24f)) c = shirt;
+                if (Mathf.Abs(x - 0.5f) < 0.08f && y > 0.2f && y < 0.34f) c = skin;
+                if (In(x, y, 0.28f, 0.52f, 0.05f, 0.07f) || In(x, y, 0.72f, 0.52f, 0.05f, 0.07f)) c = skin;
+                if (In(x, y, 0.5f, 0.54f, 0.23f, 0.28f)) c = skin;
+                // hair on top
+                bool top = In(x, y, 0.5f, 0.57f, 0.25f, 0.29f) && y > (key == "Armando" ? 0.78f : 0.70f);
+                if (key == "Armando") top = In(x, y, 0.5f, 0.54f, 0.245f, 0.285f) && y > 0.54f && Mathf.Abs(x - 0.5f) > 0.17f;
+                if (top) c = hair;
+                if (key == "Tiago")
+                {
+                    if (In(x, y, 0.5f, 0.70f, 0.25f, 0.18f) && y > 0.70f) c = C("#E04A2B");
+                    if (x > 0.48f && x < 0.86f && y > 0.69f && y < 0.735f) c = C("#B23A20");
+                }
+                if (key == "Hugo" && In(x, y, 0.5f, 0.54f, 0.23f, 0.28f) && y < 0.43f && !In(x, y, 0.5f, 0.40f, 0.09f, 0.035f)) c = hair;
+                // face
+                if (In(x, y, 0.41f, 0.57f, 0.025f, 0.032f) || In(x, y, 0.59f, 0.57f, 0.025f, 0.032f)) c = ink;
+                if (In(x, y, 0.5f, 0.49f, 0.024f, 0.045f)) c = Color.Lerp(skin, ink, 0.18f);
+                bool mouth = In(x, y, 0.5f, 0.41f, 0.075f, 0.045f) && y < 0.40f;
+                if (key == "Armando") mouth = Mathf.Abs(x - 0.5f) < 0.06f && Mathf.Abs(y - 0.37f) < 0.011f;
+                if (mouth) c = C("#8F3A32");
+                if (key == "Armando" && In(x, y, 0.5f, 0.425f, 0.1f, 0.028f)) c = hair;
+                if (key == "Armando" || key == "Leonor")
+                    foreach (float ex in new[] { 0.41f, 0.59f })
+                        if (In(x, y, ex, 0.57f, 0.075f, 0.065f) && !In(x, y, ex, 0.57f, 0.058f, 0.048f)) c = ink;
+                if ((key == "Armando" || key == "Leonor") && Mathf.Abs(x - 0.5f) < 0.02f && Mathf.Abs(y - 0.575f) < 0.008f) c = ink;
+                if (key == "Rosa" && (In(x, y, 0.37f, 0.47f, 0.035f, 0.025f) || In(x, y, 0.63f, 0.47f, 0.035f, 0.025f))) c = Color.Lerp(skin, C("#E0605A"), 0.45f);
+                c.a = 1f;
+                return c;
+            });
+            return Save(tex, "face_" + key, false, 100, false);
+        }
+
         public static void GenerateAll()
         {
             // wallpaper: vertical stripes on terracotta

@@ -7,6 +7,8 @@ namespace EchoChamber
         Mixer,
         Board,
         Window,
-        Stand
+        Street,
+        /// <summary>The "Quem é quem" board with the tablet.</summary>
+        Station
     }
 }

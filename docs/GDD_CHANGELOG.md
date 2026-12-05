@@ -76,6 +76,22 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-11-27 | Painel de demonstração da IA na cena `AiSandbox` (ramo do graph, estados escondidos, utilidade, rota, NavMesh, contágio). Ferramenta para explicar a IA, não faz parte do jogo. Pode entrar no GDD v3 como "como se demonstra a feature de IA". | 4, 5 | Feito (cena `AiSandbox`) | DECISIONS, `docs/AI.md` 8b |
 | 2026-11-30 | UI de ecrã (menu principal, pausa, legendas com retratos do Valente e da Sara, HUD, cartões de papel) em uGUI + TextMeshPro, com a arte e as fontes do Guilherme; o LCD continua em UI Toolkit. | 9, 11 | Feito | DECISIONS 2026-11-30 |
 | 2026-11-30 | UI do dia passa para dentro do LCD (chamadas com retrato, cartão do dia, resumo, toque, hora e avisos) e o LCD adota a paleta e as fontes do Guilherme; menus ficam em ecrã inteiro. | 9, 11 | Feito | DECISIONS 2026-11-30 |
+| 2026-12-03 | Rework da secretária: monitor antigo, tablet com tabuleiro "Quem é quem" e alavanca, telefone fixo, cortiça, calendário e relógio. Substitui o LCD único e o arrastar do post. | 3.1, 3.2, 5, 7 | Feito | DECISIONS 2026-12-03 |
+| 2026-12-03 | Cada post vai para um ou vários vizinhos; a app pré-levanta metade com base nos gostos. | 3.2, 4.4 | Feito | DECISIONS, `FeedDay` |
+| 2026-12-03 | Cortiça desde o início com os gostos; medos e irritações depois dos estores. | 5 | Feito (textos por rever) | `feed_profiles.json` |
+| 2026-12-03 | Estabilidade dos negócios e tensão voltam ao monitor depois dos estores. | 3.4, 4.6 | Só visual | DECISIONS |
+| 2026-12-04 | Volta o arco da v1 (terreno, livraria Letra Viva, assaltos, fundo) nos 5 dias; 45 posts. Corrige a nota de que a história tinha saído. | 6.1, 8 | Feito (texto) | DECISIONS 2026-12-04, `feed_story.json` |
+| 2026-12-04 | Posts do dia: 2 ou 3 fixos pela história, os restantes sorteados. | 6.1 | Feito | `FeedDay` |
+| 2026-12-04 | O jornal volta como uma manchete no cartão de fim de dia. | 3.1, 5 | Feito | DECISIONS |
+| 2026-12-04 | A rua do jogo passa a ter os vizinhos a viver sozinhos (simulação em modo livre): 5 identificados por cor e 9 figurantes. | 4, 6.2 | Passo 1 feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | Os 6 sinais passam a ver-se na rua, com vista próxima da praça; "sorri" é representado por aceno e conversa. | 5, 6.2 | Feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | Os vídeos de fundo pesam muito menos do que os posts enviados pelo jogador e não incluem posts da história. | 5, 6.2 | Feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | A rua mostra acontecimentos da história (PSP, cartaz do fundo, protesto, mercearia, Letra Viva, praça cheia) conforme o que o bairro viu. | 5, 6.2 | Feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | Negócios e tensão no monitor passam a mostrar o estado real da rua. | 4, 11 | Feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | Finais refeitos: seis, avaliados por estado do bairro, avisos e tempo à janela; vista da praça e cartão. | 5, 7, 10 | Feito | DECISIONS 2026-12-04 |
+| 2026-12-04 | Metas passam a 5, 8, 8, 12, 13; memes e desporto enviados prendem mais tempo. | 6, 9 | Feito, falta playtest | DECISIONS 2026-12-04 |
+| 2026-12-05 | Tutorial guiado pela Sara no dia 1 (cada ferramenta, com post de treino) e no dia 3 (o que há de novo, só quando o jogador vai ver cada coisa). O chefe só liga depois do tutorial. | 8, 9 | Feito, falta playtest | DECISIONS 2026-12-05 |
+| 2026-12-05 | Clicar fora da ferramenta volta à secretária (além do Esc). | 11 | Feito | DECISIONS 2026-12-05 |
 
 ## 3. Notas para escrever o GDD v3
 

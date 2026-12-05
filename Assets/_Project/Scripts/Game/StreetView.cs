@@ -13,6 +13,9 @@ namespace EchoChamber
         public GameObject policeBlue;
         public GameObject policeRed;
         public GameObject squareLights;
+        public GameObject fundPoster;
+        public GameObject bookshopBanner;
+        public GameObject bookshopClosedSign;
 
         private float merceariaClose = 0.02f;
         private float livrariaClose = 0.02f;
@@ -42,7 +45,10 @@ namespace EchoChamber
             }
 
             if (squareLights != null)
-                squareLights.SetActive(sim.Rings.FestaActive || sim.IsNightTurn);
+                squareLights.SetActive(sim.Rings.FestaActive || sim.IsNightTurn || sim.Street.SquareFull);
+            if (fundPoster != null) fundPoster.SetActive(sim.Street.FundPoster);
+            if (bookshopBanner != null) bookshopBanner.SetActive(sim.Street.BookshopResists);
+            if (bookshopClosedSign != null) bookshopClosedSign.SetActive(sim.Street.BookshopClosed);
         }
 
         private void SetShutter(Transform t, float k)

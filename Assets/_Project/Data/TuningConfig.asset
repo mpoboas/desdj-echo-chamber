@@ -161,6 +161,10 @@ MonoBehaviour:
     histInterval: 1.5
     daysCount: 3
     turnsPerDay: 3
+    dilemmaChance: 0.5
+    endingBalanceUnderstanding: 0.4
+    epilogueMid: 0.35
+    epilogueHigh: 0.65
     hidesPerTurn: 2
     hiddenAuthorDesc: 0.35
     hiddenAuthorPert: 0.2
@@ -223,3 +227,21 @@ MonoBehaviour:
     pedWalkEnd: 13.6
     pedBlinkEnd: 15.2
     trafficDecideScale: 0.4
+    freeRunWarmup: 45
+    freeHabitPenalty: 0.7
+    freeHabitKeep: 0.75
+    freeRestPert: 0.5
+    freePertReturn: 0.05
+    protestBonus: 4
+    squareFullBonus: 1
+    protestPeople: 5
+    signalStayHome: 4
+    signalHeadDown: 0.5
+    signalSquare: 1.2
+    signalVisit: 0.6
+    signalCafe: 0.7
+    signalRethink: 4
+    meetRadius: 70
+    meetOffset: 26
+    meetSeconds: 14
+    avoidRadius: 110

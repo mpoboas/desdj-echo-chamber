@@ -9,6 +9,8 @@ namespace EchoChamber
     {
         public Camera cam;
         public LayerMask mask = ~0;
+        [Tooltip("Margin around a tool, as a share of the screen height, that still counts as the tool.")]
+        public float toolMargin = 0.03f;
 
         public static RoomInput Instance { get; private set; }
         public RoomClickable Hovered { get; private set; }
@@ -36,7 +38,9 @@ namespace EchoChamber
             if (InputBlocked) return;
             if (Mouse.current.leftButton.wasPressedThisFrame && !PointerOverUi())
             {
-                if (Hovered != null) Dispatch(Hovered);
+                // up close on a tool, a click on nothing goes back to the desk; another tool is taken straight away
+                if (ClickedAway(pos)) RoomEvents.RaiseViewRequested(ViewId.Home);
+                else if (Hovered != null) Dispatch(Hovered);
             }
 
             var kb = Keyboard.current;
@@ -49,6 +53,44 @@ namespace EchoChamber
                 if (atHome && pause != null && !pause.ClosedThisFrame) pause.Show(FeedGameController.BackToMenu);
                 else RoomEvents.RaiseViewRequested(ViewId.Home);
             }
+        }
+
+        /// <summary>
+        /// True when the camera is on a tool (monitor, cork, board and tablet, window) and the click is on neither
+        /// it nor another tool. The street has no outside.
+        /// </summary>
+        public bool ClickedAway(Vector2 screenPos)
+        {
+            var view = CameraRig.Instance != null ? CameraRig.Instance.Current : ViewId.Home;
+            if (view == ViewId.Home || view == ViewId.Street) return false;
+            // between the parts of a tool (the mat between cards and lever, the monitor's case) is still the tool
+            return Pick(screenPos) == null && !ToolArea(view).Contains(screenPos);
+        }
+
+        /// <summary>Screen rectangle around everything clickable that belongs to a view.</summary>
+        private Rect ToolArea(ViewId view)
+        {
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
+            foreach (var c in FindObjectsByType<RoomClickable>(FindObjectsSortMode.None))
+            {
+                if (c.view != view) continue;
+                var col = c.GetComponent<Collider>();
+                if (col == null) continue;
+                var b = col.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents,
+                        new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f));
+                    var p = cam.WorldToScreenPoint(corner);
+                    if (p.z <= 0f) continue;
+                    min = Vector2.Min(min, p);
+                    max = Vector2.Max(max, p);
+                }
+            }
+            if (min.x > max.x) return Rect.zero;
+            float pad = Screen.height * toolMargin;
+            return Rect.MinMaxRect(min.x - pad, min.y - pad, max.x + pad, max.y + pad);
         }
 
         private static bool PointerOverUi()
@@ -75,6 +117,11 @@ namespace EchoChamber
 
         private void Dispatch(RoomClickable c)
         {
+            if (c.zoomFirst && CameraRig.Instance != null && CameraRig.Instance.Current != c.view)
+            {
+                RoomEvents.RaiseViewRequested(c.view);
+                return;
+            }
             switch (c.action)
             {
                 case ClickAction.Zoom:

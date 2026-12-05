@@ -15,6 +15,8 @@
    "openness": 0.7,
    "social": 0.8,
    "key": "Rosa",
+   "fear": "Ficar sozinha",
+   "trigger": "Quem fala mal dos vizinhos",
    "bio": "Reformada. Vive sozinha, cozinha para toda a rua."
   },
   {
@@ -32,6 +34,8 @@
    "openness": 0.3,
    "social": 0.4,
    "key": "Armando",
+   "fear": "Que decidam o bairro sem o ouvir",
+   "trigger": "Negócios escondidos da Junta",
    "bio": "Ex-funcionário da Câmara. Desconfia de tudo."
   },
   {
@@ -49,6 +53,8 @@
    "openness": 0.5,
    "social": 0.6,
    "key": "Tiago",
+   "fear": "Ficar de fora",
+   "trigger": "Sermões sobre o telemóvel",
    "bio": "22 anos. Sempre com o telemóvel na mão."
   },
   {
@@ -66,6 +72,8 @@
    "openness": 0.8,
    "social": 0.5,
    "key": "Leonor",
+   "fear": "Que o bairro deixe de conversar",
+   "trigger": "Opiniões aos gritos",
    "bio": "Professora. Passa as tardes na livraria."
   },
   {
@@ -83,6 +91,8 @@
    "openness": 0.4,
    "social": 0.7,
    "key": "Hugo",
+   "fear": "Que a loja feche",
+   "trigger": "Quem afasta os clientes da rua",
    "bio": "Gere uma loja de eletrónica. Vive de promoções."
   }
  ]

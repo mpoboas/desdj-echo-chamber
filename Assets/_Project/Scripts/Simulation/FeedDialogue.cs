@@ -10,6 +10,8 @@ namespace EchoChamber
         public string text;
         /// <summary>Optional portrait expression (e.g. "annoyed", "pointing"); empty means neutral.</summary>
         public string mood;
+        /// <summary>Optional scene action fired when the line appears (e.g. "openBlinds"); empty means none.</summary>
+        public string action;
     }
 
     [Serializable]

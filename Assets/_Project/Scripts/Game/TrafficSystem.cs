@@ -33,7 +33,7 @@ namespace EchoChamber
             var gm = GameManager.Instance;
             if (gm == null || gm.Sim == null) return;
             var sim = gm.Sim;
-            float mul = (sim.Phase == GamePhase.Simulate ? 1f : 0.35f) * (sim.IsNightTurn ? 0.7f : 1f);
+            float mul = (sim.Phase == GamePhase.Simulate || sim.Phase == GamePhase.Free ? 1f : 0.35f) * (sim.IsNightTurn ? 0.7f : 1f);
             CarLight light = sim.Traffic.Car;
             float dt = Time.deltaTime;
 

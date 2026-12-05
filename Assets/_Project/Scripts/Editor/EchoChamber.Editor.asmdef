@@ -6,6 +6,7 @@
         "EchoChamber.Game",
         "Unity.InputSystem",
         "Unity.AI.Navigation",
+        "Unity.Behavior",
         "Unity.AI.Navigation.Editor",
         "Unity.Cinemachine",
         "Unity.ugui",

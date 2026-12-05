@@ -18,5 +18,8 @@ namespace EchoChamber
         public float aggression;
         public float openness;
         public float social;
+        /// <summary>What this person is afraid of and what winds them up; shown on the cork board after the blinds open.</summary>
+        public string fear;
+        public string trigger;
     }
 }

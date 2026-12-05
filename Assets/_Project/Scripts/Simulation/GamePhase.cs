@@ -7,6 +7,8 @@ namespace EchoChamber
         Simulate,
         Report,
         DayEnd,
-        End
+        End,
+        /// <summary>v2: the street lives on its own, with no turns, posts or crisis rings.</summary>
+        Free
     }
 }

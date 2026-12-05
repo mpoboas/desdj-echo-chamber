@@ -25,9 +25,9 @@ namespace EchoChamber.Tests
         }
 
         [Test]
-        public void ContentHas39PostsAnd5Profiles()
+        public void ContentHas45PostsAnd5Profiles()
         {
-            Assert.AreEqual(39, content.posts.FindAll(p => !p.filler).Count);
+            Assert.AreEqual(45, content.posts.FindAll(p => !p.filler).Count);
             Assert.AreEqual(8, content.posts.FindAll(p => p.filler).Count);
             Assert.AreEqual(5, content.profiles.Count);
         }
@@ -151,6 +151,61 @@ namespace EchoChamber.Tests
             var a = s.Find("Armando");
             for (int i = 0; i < 6; i++) s.Give(Post(7), a);
             Assert.AreEqual(FeedSignal.ArguesInSquare, s.Signal(a));
+        }
+
+        [Test]
+        public void WhatIsWatchedDecidesTheMorningStreet()
+        {
+            var tuning = new FeedTuning { jitter = 0f };
+            var s = Sys();
+            var calm = StreetState.From(s, tuning, 1);
+            Assert.IsFalse(calm.MerceariaShut || calm.Protest || calm.Police || calm.FundPoster);
+
+            var a = s.Find("Armando");
+            for (int i = 0; i < 6; i++)
+            {
+                s.Give(Post(43), a); // assaults
+                s.Give(Post(41), a); // the Junta and the developers
+            }
+            var tense = StreetState.From(s, tuning, 5);
+            Assert.IsTrue(tense.MerceariaShut);
+            Assert.IsTrue(tense.Protest);
+            Assert.IsTrue(tense.FundPoster);
+            Assert.IsTrue(tense.BookshopClosed, "nobody helped the bookshop");
+            Assert.Greater(tense.Tension, calm.Tension);
+            Assert.IsTrue(StreetState.From(s, tuning, 4).Police);
+
+            for (int i = 0; i < 6; i++) s.Give(Post(42), a); // buy a book this week
+            Assert.IsTrue(StreetState.From(s, tuning, 5).BookshopResists);
+        }
+
+        [Test]
+        public void EndingFollowsWarningsNeighboursAndWhetherAnyoneLooked()
+        {
+            var t = new FeedTuning { jitter = 0f };
+            var s = Sys();
+            var street = StreetState.From(s, t, 1);
+            Assert.AreEqual(Ending.Fired, Endings.Evaluate(s, street, 3, 99f, t));
+            Assert.AreEqual(Ending.Balance, Endings.Evaluate(s, street, 0, t.finalLookSeconds, t));
+            Assert.AreEqual(Ending.Gentry, Endings.Evaluate(s, street, 0, 0f, t), "met the goals and never looked");
+            Assert.AreEqual(Ending.Alive, Endings.Evaluate(s, street, 1, 0f, t));
+
+            foreach (var p in s.People) p.Apathy = 0.5f;
+            Assert.AreEqual(Ending.Asleep, Endings.Evaluate(s, street, 0, 99f, t));
+            foreach (var p in s.People) p.Aggression = 0.9f;
+            Assert.AreEqual(Ending.Locked, Endings.Evaluate(s, street, 0, 99f, t));
+        }
+
+        [Test]
+        public void EveryEndingHasItsText()
+        {
+            foreach (Ending e in System.Enum.GetValues(typeof(Ending)))
+            {
+                var f = content.Final(e);
+                Assert.IsNotNull(f, e.ToString());
+                Assert.IsNotEmpty(f.title);
+                Assert.IsNotEmpty(f.text);
+            }
         }
     }
 }

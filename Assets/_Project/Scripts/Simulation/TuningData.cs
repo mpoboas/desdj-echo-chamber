@@ -265,5 +265,30 @@ namespace EchoChamber
         public float pedWalkEnd = 13.6f;
         public float pedBlinkEnd = 15.2f;
         public float trafficDecideScale = 0.4f;
+        /// <summary>Seconds simulated before a free run is first shown, so people are already out and about.</summary>
+        public float freeRunWarmup = 45f;
+        // free run has no posts or nights to break habits, so these keep people from piling up at one place
+        /// <summary>Utility taken from an action for each recent time it was chosen.</summary>
+        public float freeHabitPenalty = 0.7f;
+        /// <summary>Share of that memory kept after each new decision.</summary>
+        public float freeHabitKeep = 0.75f;
+        /// <summary>Resting value and return speed of belonging, which otherwise climbs to the maximum.</summary>
+        public float freeRestPert = 0.5f;
+        public float freePertReturn = 0.05f;
+        // v2 signals: utility added to the favoured action, and how meetings and avoidance work (logical units)
+        // neighbourhood events in the v2 street
+        public float protestBonus = 4f;
+        public float squareFullBonus = 1f;
+        public int protestPeople = 5;
+        public float signalStayHome = 4f;
+        public float signalHeadDown = 0.5f;
+        public float signalSquare = 1.2f;
+        public float signalVisit = 0.6f;
+        public float signalCafe = 0.7f;
+        public float signalRethink = 4f;
+        public float meetRadius = 70f;
+        public float meetOffset = 26f;
+        public float meetSeconds = 14f;
+        public float avoidRadius = 110f;
     }
 }

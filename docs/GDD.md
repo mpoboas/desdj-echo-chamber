@@ -22,15 +22,15 @@ Mal-estar que cresce devagar e se torna responsabilidade. Começa leve, quase si
 
 ## 4. Loop central (60 a 90 segundos por post)
 
-1. Chega um post à secretária, com autor e texto.
-2. Tens à frente os perfis dos vizinhos (nome, foto, interesses públicos).
-3. **Arrastas o post para o feed de um vizinho**, ou para o lixo.
-4. Resposta imediata (menos de 5 segundos): o post aparece no feed dessa pessoa na **Central de Feeds** e ela reage (pára, reage, ou passa). O seu **tempo na app** sobe ou não.
+1. Chega um post ao **tablet**, com autor, vídeo e texto.
+2. À frente do tablet está o **tabuleiro dos vizinhos** (tipo "Quem é quem"): um quadrado por vizinho, com uma luz que diz se está no telemóvel. A app já levanta metade deles, os que prevê prender melhor.
+3. **Escolhes quem recebe:** quadrado levantado recebe, quadrado baixado não. Um botão levanta ou baixa todos. A **alavanca** envia. Alavanca com todos baixados é deitar o post fora.
+4. Resposta imediata (menos de 5 segundos): o post aparece no feed dessas pessoas no **monitor** e elas reagem. O **tempo na app** sobe ou não.
 5. 4 a 6 posts por dia. No fim do dia, o chefe liga: bateste ou não a meta.
 
 ### A Central de Feeds (ecrã principal do jogo)
 
-O CRT é substituído por um **LCD 16:9** (decidido a 2026-11-08, ver DECISIONS). É a **central de controlo dos feeds do bairro**: **um telemóvel em foco** (grande) e os outros vizinhos em cartões pequenos que só sinalizam eventos (3 no dia 1, até 5 no dia 5). O jogador escolhe quem ver e vê essa pessoa a fazer doomscroll em tempo real: vídeos curtos animados, likes, comentários.
+A Central corre num **monitor antigo 4:3** na secretária (decidido a 2026-12-03, ver DECISIONS). Clicar aproxima. Mostra também a meta de tempo na app, os avisos e a velocidade; depois de abrir os estores, estabilidade dos negócios e tensão da rua (o estado real do bairro nessa manhã). É a **central de controlo dos feeds do bairro**: **um telemóvel em foco** (grande) e os outros vizinhos em cartões pequenos que só sinalizam eventos (3 no dia 1, até 5 no dia 5). O jogador escolhe quem ver e vê essa pessoa a fazer doomscroll em tempo real: vídeos curtos animados, likes, comentários.
 
 - O feed de cada pessoa corre sozinho com **posts de fundo** gerados pelo sistema (desporto, memes, anúncios, notícias). É o "algoritmo por defeito".
 - Os posts que o jogador dá a uma pessoa **entram nesse feed** passados poucos segundos, no meio do ruído, e a pessoa reage à frente dele.
@@ -76,6 +76,10 @@ Cada efeito tem um comportamento visível e inequívoco, sempre o mesmo:
 - Visita outros e sorri (saudável).
 - Vai ao café (social).
 
+Na rua veem-se assim: telemóvel aceso na mão; braços à frente na discussão; aceno e conversa calma na visita. Cada um dos 5 vizinhos tem um disco da sua cor. Os sinais mudam no início de cada dia.
+
+Além dos sinais de cada pessoa, o bairro tem acontecimentos visíveis, atualizados de manhã: PSP a patrulhar (dia 4), cartaz do fundo na praça (dia 5), protesto na Junta, estores da mercearia fechados, Letra Viva a fechar ou a resistir (dia 5) e praça cheia.
+
 Esta lista é fixa e aprende-se. Se o jogador não conseguir descrever o que viu, falhámos.
 
 ## 6. Objetivo em três camadas
@@ -119,26 +123,46 @@ Cada dia introduz uma única novidade.
 | 4 | + Hugo | Valente aperta. Pode **misturar** conteúdo entre pessoas (quebrar uma bolha). | Primeiro dilema real: engagement ou bairro. | Investigador |
 | 5 | os 5 | Meta final impossível sem inflamar. | O jogador escolhe quem sacrifica. | Responsável |
 
+### Tutorial
+
+A playtest de 2026-12-05 mostrou que um jogador novo se perdia a maior parte do tempo. A colega (Sara) passa a guiar, uma frase curta de cada vez, com um círculo sobre a ferramenta; cada passo só avança quando o jogador faz a ação. O relógio do dia fica parado e há "Saltar tutorial". A Sara nunca explica o que os posts fazem às pessoas.
+
+- **Dia 1:** o primeiro telefonema é a própria Sara, a testar. Telefone, tablet, quadrados, luzes, botão TODOS, alavanca (com um post de treino que não conta nem afeta ninguém), voltar à secretária, monitor, barra da meta, cortiça e uma despedida. Só depois o telefone volta a tocar com o Dr. Valente.
+- **A partir do dia 3:** sem anúncio nem seta. A primeira vez que o jogador vai à janela, à cortiça ou ao monitor, a Sara explica o que há de novo ali; o relógio espera.
+- No monitor: da secretária, o círculo indica o monitor; já aproximado, uma moldura marca só o cartão a clicar (um em concreto) e depois só a barra da meta.
+
+Textos e passos em `docs/data/feed_tutorial.json`.
+
 ## 10. Finais
 
-Dependem do estado do bairro **e do que o jogador percebeu**.
+Avaliados por esta ordem no fim da semana (ou ao terceiro aviso). Dependem do estado do bairro, dos avisos e **de o jogador ter olhado para a rua**.
 
-- **Bairro dividido:** inflamou até ao fim, as pessoas já não se falam.
-- **Bairro adormecido:** só memes e conteúdo passivo, ninguém sai de casa.
-- **Cego:** cumpriu as metas sem nunca perceber o que fez.
-- **Despedido:** quebrou as metas por proteger o bairro, perdeu o emprego, o bairro sobrevive.
-- **Equilíbrio difícil:** percebeu o sistema e encontrou um meio-termo, a custo.
+| Final | Quando |
+|---|---|
+| **Despedido** | 3 avisos |
+| **Bairro trancado** | 3 dos 5 a discutir ou a evitar alguém, ou protesto com a mercearia fechada |
+| **Bairro adormecido** | 3 dos 5 em casa ou de cabeça baixa |
+| **Equilíbrio raro** | bairro bem, sem avisos e pelo menos 20 s à janela depois dos estores |
+| **Bairro vivo, app em perda** | bairro bem, com 1 ou 2 avisos |
+| **Gentrificação silenciosa** | tudo o resto, incluindo cumprir as metas sem nunca olhar |
+
+"Bairro bem": pelo menos 3 dos 5 sem sinais negativos e a Letra Viva a resistir. Depois da chamada do último dia mostra-se a praça como a semana a deixou, sem texto, e a seguir um cartão com o título, um texto e "Recomeçar" (`docs/data/feed_finals.json`).
+
+Metas de tempo na app por dia: 5, 8, 8, 12 e 13 minutos (calibradas com jogador automático; falta playtest). Memes e desporto enviados pelo jogador prendem a pessoa durante mais vídeos.
 
 ## 11. Ferramentas e como se ligam ao sistema
 
 | Objeto | Função |
 |---|---|
-| Telefone | Chefe e colega. Substitui o ecrã de boas-vindas. |
-| Secretária + posts | O post atual e os perfis dos vizinhos. |
-| CRT / Central de Feeds | Parede de ecrãs com o feed de cada vizinho em direto. Ver secção 4. Sem mapa do bairro: a rua vê-se pela janela. |
+| Telefone fixo | Chefe e colega. Toca e atende-se clicando nele. |
+| Quadro de cortiça | Desde o início: o que cada vizinho gosta. Depois de abrir os estores: do que tem medo e o que o irrita. Clicar aproxima. |
+| Monitor antigo (Central de Feeds) | Reações dos vizinhos e meta do dia. Depois dos estores: negócios e tensão, com o estado real da rua. Ver secção 4. Sem mapa: a rua vê-se pela janela. |
+| Tablet e tabuleiro "Quem é quem" | O post a enviar, quem o recebe, quem está no telemóvel e a alavanca de envio. |
+| Calendário e relógio digital | Dia e hora. Só decorativos. |
 | Janela | Começa fechada. É onde se vê o efeito. |
-| Caderno e cortiça | Desbloqueia ao dia 3. Serve para anotar o que se aprende de cada pessoa (o que gosta, o que lhe faz mal, com quem fala). |
-| Impressora, carimbos, alavanca, mesa de mistura | **Saem.** Não têm função neste modelo. |
+| Impressora, carimbos, mesa de mistura | **Saem.** Não têm função neste modelo. |
+
+**Navegação:** clicar numa ferramenta aproxima-a, e dá para passar direto de uma para outra. Esc, ou um clique fora de todas, volta à secretária (na rua só Esc).
 
 ## 12. Tom e arte
 
@@ -172,12 +196,13 @@ Dependem do estado do bairro **e do que o jogador percebeu**.
 Decididas (2026-11-08, por delegação do dono do projeto):
 
 - **Colega:** fica ambígua. Ajuda, mas tem medo de perder o emprego. O destino decide-se na escrita narrativa.
-- **Misturar:** é o mesmo gesto de arrastar. Dar a uma pessoa um post de quem pensa diferente conta como misturar.
+- **Misturar:** é o mesmo gesto de escolher quem recebe. Dar a uma pessoa um post de quem pensa diferente conta como misturar.
 - **Limite de consciência:** o lixo existe e tem custo para o chefe (post descartado = menos tempo na app).
 - **Mapa do bairro no CRT:** não há. O CRT é a Central de Feeds.
 
 - **Nome da colega:** Sara.
-- **Posts:** lista completa de 39 em `docs/GDD_Posts.md`, com papéis (base, armadilha, ponte, pista, ruído).
+- **História (2026-12-04):** o arco da v1 volta aos 5 dias (terreno da praça, livraria Letra Viva, assaltos, fundo). Cada dia tem 2 ou 3 posts fixos e os restantes sorteados; o Dr. Valente comenta e o cartão de fim de dia traz uma manchete do jornal do bairro.
+- **Posts:** lista completa de 45 em `docs/GDD_Posts.md`, com papéis (base, armadilha, ponte, pista, ruído).
 
 Por decidir (só com o jogo a correr):
 
