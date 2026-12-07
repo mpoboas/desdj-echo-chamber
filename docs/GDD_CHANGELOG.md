@@ -92,6 +92,9 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-12-04 | Metas passam a 5, 8, 8, 12, 13; memes e desporto enviados prendem mais tempo. | 6, 9 | Feito, falta playtest | DECISIONS 2026-12-04 |
 | 2026-12-05 | Tutorial guiado pela Sara no dia 1 (cada ferramenta, com post de treino) e no dia 3 (o que há de novo, só quando o jogador vai ver cada coisa). O chefe só liga depois do tutorial. | 8, 9 | Feito, falta playtest | DECISIONS 2026-12-05 |
 | 2026-12-05 | Clicar fora da ferramenta volta à secretária (além do Esc). | 11 | Feito | DECISIONS 2026-12-05 |
+| 2026-12-06 | Os sinais (menos cabeça baixa) e os acontecimentos da rua têm som. | 10 | Feito | DECISIONS 2026-12-06 |
+| 2026-12-06 | Na rua, passar o rato num utilizador da app mostra o nome. | 11 | Feito | DECISIONS 2026-12-06 |
+| 2026-12-05 | Sons da secretária e dos estores, e trânsito que abafa dentro do escritório. | 10 | Feito | DECISIONS 2026-12-05 |
 
 ## 3. Notas para escrever o GDD v3
 

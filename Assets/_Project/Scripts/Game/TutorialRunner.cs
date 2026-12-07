@@ -176,6 +176,10 @@ namespace EchoChamber
             if (board == null) return null;
             switch (target)
             {
+                case "board":
+                    // the middle of the "Quem é quem" base
+                    var middle = board.transform.Find("BoardBase");
+                    return middle != null ? Middle(middle) : board.transform.position;
                 case "all": return board.button != null ? board.button.position : (Vector3?)null;
                 case "lever": return board.leverArm != null ? Top(board.leverArm) : (Vector3?)null;
                 case "card":

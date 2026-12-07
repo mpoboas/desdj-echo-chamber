@@ -8,22 +8,23 @@
     {"speaker": "Sara", "text": "Sou só eu a testar-te, mas está atento.", "mood": "encouraging"}
    ],
    "steps": [
-   {"id": "phone", "target": "phone", "wait": "answer", "text": "O telefone tocou? Clica nele para atender. Atende sempre."},
-   {"id": "station", "target": "tablet", "wait": "view", "view": "Station", "text": "Os posts chegam ao tablet. Clica para te aproximares."},
-   {"id": "toggle", "target": "card", "wait": "toggle", "view": "Station", "place": "left", "text": "Quem está de pé recebe o post. Clica num quadrado para o levantar ou baixar. Os que já estão de pé são sugestão da app."},
-   {"id": "lamps", "target": "lamp", "wait": "button", "view": "Station", "place": "left", "text": "Luz acesa quer dizer que a pessoa está agora no telemóvel."},
+   {"id": "phone", "target": "phone", "wait": "answer", "text": "O telefone está a tocar? Clica nele para atender. Atende sempre."},
+   {"id": "station", "target": "tablet", "wait": "view", "view": "Station", "text": "Chegou um post ao Tablet. Clica para te aproximares e veres."},
+   {"id": "board", "target": "board", "wait": "button", "view": "Station", "place": "left", "text": "Neste tabuleiro decides quem vê o post. O sistema dá uma sugestão de quem vê, mas tu podes mudar como entenderes."},
+   {"id": "toggle", "target": "card", "wait": "toggle", "view": "Station", "place": "left", "text": "Quem está de pé recebe o post. Clica num quadrado para o levantar ou baixar."},
+   {"id": "lamps", "target": "lamp", "wait": "button", "view": "Station", "place": "left", "text": "Luz acesa indica que a pessoa está agora no telemóvel."},
    {"id": "all", "target": "all", "wait": "all", "view": "Station", "place": "left", "text": "Este botão levanta ou baixa todos de uma vez."},
    {"id": "lever", "target": "lever", "wait": "send", "view": "Station", "place": "left", "text": "Quando estiveres satisfeito, puxa a alavanca. Se estiverem todos baixados, o post vai para o lixo."},
    {"id": "back", "target": "", "wait": "view", "view": "Home", "text": "Carrega em Esc, ou clica fora, para voltares à secretária."},
    {"id": "monitor", "target": "monitor", "wait": "focus", "view": "Crt", "card": 1, "place": "left", "text": "Aqui vês o que cada um está a ver. Clica num cartão para acompanhar essa pessoa."},
-   {"id": "goal", "target": "goal", "wait": "button", "view": "Crt", "place": "left", "text": "Esta barra é o tempo na app. Tem de encher até ao fim do dia. Três falhas e vais para a rua."},
-   {"id": "cork", "target": "cork", "wait": "visit", "view": "Board", "place": "corner", "text": "Na cortiça está o que cada um gosta. Dá-lhe uma espreitadela antes de enviar."},
+   {"id": "goal", "target": "goal", "wait": "button", "view": "Crt", "place": "left", "text": "Esta barra é a meta de tempo na app. Tem de encher até ao fim do dia. Falhas três metas e vais para a rua."},
+   {"id": "cork", "target": "cork", "wait": "visit", "view": "Board", "place": "corner", "text": "No quadro de cortiça está o que cada um gosta. Dá-lhe uma espreitadela antes de enviar."},
    {"id": "done", "target": "", "wait": "button", "text": "Pronto, agora já sabes tudo o que precisas de saber. Boa sorte!"}
   ]}
  ],
  "tips": {"day": 3, "steps": [
-  {"id": "street", "target": "", "wait": "button", "view": "Street", "text": "Os teus são os que têm um círculo de cor no chão."},
-  {"id": "cork3", "target": "", "wait": "button", "view": "Board", "place": "corner", "text": "A cortiça tem coisas novas: do que cada um tem medo e o que o irrita."},
-  {"id": "monitor3", "target": "shops", "wait": "button", "view": "Crt", "place": "left", "text": "E o monitor agora mostra os negócios e a tensão da rua."}
+  {"id": "street", "target": "", "wait": "button", "view": "Street", "text": "Os teus utilizadores são os que têm um círculo de cor no chão."},
+  {"id": "cork3", "target": "", "wait": "button", "view": "Board", "place": "corner", "text": "O quadro de cortiça tem coisas novas: medos e irritações."},
+  {"id": "monitor3", "target": "shops", "wait": "button", "view": "Crt", "place": "left", "text": "O monitor agora mostra a estabilidade dos negócios e a tensão da rua."}
  ]}
 }

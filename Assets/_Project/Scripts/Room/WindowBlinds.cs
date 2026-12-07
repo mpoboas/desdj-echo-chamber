@@ -39,6 +39,8 @@ namespace EchoChamber
         public void SetOpen(bool open, bool instant)
         {
             Init();
+            // only heard when they are seen going up
+            if (open && !instant && openness < 1f) GameAudio.Blinds();
             target = open ? 1f : 0f;
             if (instant)
             {

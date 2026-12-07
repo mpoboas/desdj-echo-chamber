@@ -988,28 +988,35 @@ MonoBehaviour:
           wait: answer
           view: 
           place: 
-          text: O telefone tocou? Clica nele para atender. Atende sempre.
+          text: "O telefone est\xE1 a tocar? Clica nele para atender. Atende sempre."
           card: 0
         - id: station
           target: tablet
           wait: view
           view: Station
           place: 
-          text: Os posts chegam ao tablet. Clica para te aproximares.
+          text: Chegou um post ao Tablet. Clica para te aproximares e veres.
+          card: 0
+        - id: board
+          target: board
+          wait: button
+          view: Station
+          place: left
+          text: "Neste tabuleiro decides quem v\xEA o post. O sistema d\xE1 uma sugest\xE3o de quem v\xEA, mas tu podes mudar como entenderes."
           card: 0
         - id: toggle
           target: card
           wait: toggle
           view: Station
           place: left
-          text: "Quem est\xE1 de p\xE9 recebe o post. Clica num quadrado para o levantar ou baixar. Os que j\xE1 est\xE3o de p\xE9 s\xE3o sugest\xE3o da app."
+          text: "Quem est\xE1 de p\xE9 recebe o post. Clica num quadrado para o levantar ou baixar."
           card: 0
         - id: lamps
           target: lamp
           wait: button
           view: Station
           place: left
-          text: "Luz acesa quer dizer que a pessoa est\xE1 agora no telem\xF3vel."
+          text: "Luz acesa indica que a pessoa est\xE1 agora no telem\xF3vel."
           card: 0
         - id: all
           target: all
@@ -1044,14 +1051,14 @@ MonoBehaviour:
           wait: button
           view: Crt
           place: left
-          text: "Esta barra \xE9 o tempo na app. Tem de encher at\xE9 ao fim do dia. Tr\xEAs falhas e vais para a rua."
+          text: "Esta barra \xE9 a meta de tempo na app. Tem de encher at\xE9 ao fim do dia. Falhas tr\xEAs metas e vais para a rua."
           card: 0
         - id: cork
           target: cork
           wait: visit
           view: Board
           place: corner
-          text: "Na corti\xE7a est\xE1 o que cada um gosta. D\xE1-lhe uma espreitadela antes de enviar."
+          text: "No quadro de corti\xE7a est\xE1 o que cada um gosta. D\xE1-lhe uma espreitadela antes de enviar."
           card: 0
         - id: done
           target: 
@@ -1069,21 +1076,21 @@ MonoBehaviour:
           wait: button
           view: Street
           place: 
-          text: "Os teus s\xE3o os que t\xEAm um c\xEDrculo de cor no ch\xE3o."
+          text: "Os teus utilizadores s\xE3o os que t\xEAm um c\xEDrculo de cor no ch\xE3o."
           card: 0
         - id: cork3
           target: 
           wait: button
           view: Board
           place: corner
-          text: "A corti\xE7a tem coisas novas: do que cada um tem medo e o que o irrita."
+          text: "O quadro de corti\xE7a tem coisas novas: medos e irrita\xE7\xF5es."
           card: 0
         - id: monitor3
           target: shops
           wait: button
           view: Crt
           place: left
-          text: "E o monitor agora mostra os neg\xF3cios e a tens\xE3o da rua."
+          text: "O monitor agora mostra a estabilidade dos neg\xF3cios e a tens\xE3o da rua."
           card: 0
     finals:
     - id: fired

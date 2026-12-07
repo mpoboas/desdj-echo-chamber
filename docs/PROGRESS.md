@@ -1,40 +1,59 @@
 # Progress
 
-## RETOMAR AQUI (fecho da sessão, 2026-12-05)
+## RETOMAR AQUI (fecho da sessão, 2026-12-07)
 
-**Estado:** os 5 dias jogam-se de ponta a ponta no ramo `room-rework`, com sala e rua na mesma cena, secretária com várias ferramentas, arco do bairro (texto, rua e seis finais) e tutorial. **Nada desta sessão está em commit.**
+**Estado:** os 5 dias jogam-se de ponta a ponta no ramo `room-rework`, com sala e rua na mesma cena, secretária com várias ferramentas, arco do bairro (texto, rua e seis finais), tutorial, sons e nomes dos utilizadores na rua. O trabalho até 2026-12-05 está no commit `94681c3`; o dono faz o commit do que veio depois (tutorial revisto, sons, nomes na rua).
 
 **Como correr:** `Assets/_Project/Scenes/Game.unity` e Play. F1 abre o menu de dev (saltar dias, sinais, acontecimentos, finais). Depois de mudar JSON: `Echo Chamber/Import Feed Content (v2)`. Depois de mudar builders ou valores de `FeedTuning`: `Echo Chamber/Build Game Scene (v2)`.
 
 **Textos:** tutorial em `docs/data/feed_tutorial.json`; telefonemas em `feed_dialogue.json`; posts em `feed_posts.json`; perfis (cortiça) em `feed_profiles.json`; manchetes e posts fixos em `feed_story.json`; finais em `feed_finals.json`.
 
 **Por fazer, por ordem:**
-1. Jogar à mão, com o rato, o tutorial e as explicações do dia 3, e experimentar o clicar fora junto às bordas das ferramentas.
-2. Commit.
+1. Jogar à mão, com o rato: tutorial (incluindo o passo novo no "Quem é quem"), explicações do dia 3, clicar fora das ferramentas e nomes na rua.
+2. Ouvir os sons com o jogo a correr: o dono vai trocar os que não parecem o que deviam (ficheiro em `Audio/Resources/Sounds` com o nome do som; para já só os sons da rua são substituídos assim).
 3. Playtest com uma pessoa que não conheça o jogo.
 4. Recalibrar as metas (5, 8, 8, 12, 13 foram calibradas só com jogador automático).
 5. Rever textos: post de treino, medos e irritações na cortiça, falas, finais. A frase do monitor no tutorial diz "Clica num cartão", mas só o cartão marcado faz avançar.
+6. Antes da entrega: confirmar no site de origem a licença dos dois sons gravados (`CREDITS.md`).
 
 **Conhecido:**
-- Não há `.gitattributes` nem `git lfs`: o repositório já guarda os binários (cerca de 40 MB, incluindo os vídeos) no Git normal. Por commitar há só 11 imagens pequenas (cerca de 100 KB), por isso não bloqueia o commit.
+- Não há `.gitattributes` nem `git lfs`: o repositório guarda os binários no Git normal.
 - O carro da PSP passa tapado pelas árvores; a rua só muda de manhã; no dia 5 a manchete já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
 - Se um jogador se perder, pode faltar ainda explicar porque falhou a meta (não tratado).
 
-## ATUAL (2026-12-05): tutorial dos dias 1 e 3, por commitar
+## ATUAL (2026-12-06): sons da rua
+
+- **Atualização (2026-12-07):** café e praça cheia (pássaros) passam a gravações do dono; "cabeça baixa" sem som.
+- **Feito:** som para os 6 sinais e os 7 acontecimentos (lista em `docs/DECISIONS.md`, 2026-12-06).
+- **Verificado:** em Play Mode pelo menu de dev, todos disparam; nada antes dos estores. Testes EditMode a passar.
+- **Por fazer:** o dono ouvir e avaliar (F1: secções de sinais e acontecimentos).
+
+## ATUAL (2026-12-06): nomes na rua
+
+- **Feito:** na vista da rua, passar o rato num utilizador da app mostra o nome.
+- **Verificado:** em Play Mode, com o rato injetado e captura. Falta experimentar à mão.
+
+## ATUAL (2026-12-05): sons
+
+- **Feito:** campainha por cada post que chega, botão TODOS, alavanca, quadrados, estores e carros a passar (abafados no escritório, mesmo a olhar para a janela com os estores em baixo; nítidos só na vista da rua). Volumes no `FeedGameController`, campo `sound`. Passo novo no tutorial a apresentar o tabuleiro "Quem é quem".
+- **Verificado:** 139 testes EditMode a passar; em Play Mode os sons disparam e o trânsito muda de volume e filtro com a vista.
+- **Por fazer:** ouvir e ajustar à mão (ninguém ouviu ainda); ver o passo novo do tutorial no ecrã. Botões do menu e das falas sem som.
+
+## ATUAL (2026-12-05): tutorial dos dias 1 e 3
 
 - **Navegação:** além do Esc, um clique que não apanha nenhuma ferramenta volta à secretária; clicar noutra ferramenta passa direto para ela; na rua só Esc.
 - **Feito:** dia 1 guiado pela Sara (11 passos, relógio parado, post de treino, "Saltar tutorial"), com o chefe a ligar só no fim; a partir do dia 3, três explicações que aparecem quando o jogador vai à janela, cortiça ou monitor. No monitor, uma moldura marca o cartão a clicar e depois só a barra da meta. Textos em `docs/data/feed_tutorial.json` (depois de os mudar: menu `Import Feed Content (v2)`).
 - **Verificado:** 139 testes EditMode a passar; dia 1 e dicas do dia 3 percorridos em Play Mode (ações disparadas por script, não com o rato); "Saltar tutorial" e saltos do menu de dev.
 - **Por fazer:** jogar o tutorial com o rato; o dono rever o texto do post de treino; novo playtest com uma pessoa de fora.
 
-## ATUAL (2026-12-04): parte 3 (finais), por commitar
+## ATUAL (2026-12-04): parte 3 (finais)
 
 - **Feito:** seis finais, vista final da praça e cartão; metas novas (5, 8, 8, 12, 13); memes prendem mais; secção "Finais" no menu de dev (F1; F2 salta a vista da praça).
 - **Verificado:** 134 testes EditMode a passar; simulação de 60 partidas por estratégia; dia 5 completo até ao cartão em Play Mode; finais vistos pelo menu de dev; "Recomeçar" volta ao menu.
 - **Conhecido:** metas calibradas só com jogador automático; a manchete do dia 5 já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
 - **Próximo:** playtest dos 5 dias com uma pessoa e recalibrar; rever textos.
 
-## ATUAL (2026-12-04): parte 2, passo 3 (acontecimentos na rua), por commitar
+## ATUAL (2026-12-04): parte 2, passo 3 (acontecimentos na rua)
 
 - **Feito:** cada manhã a rua mostra o estado do bairro (PSP no dia 4, cartaz do fundo no dia 5, protesto, estores da mercearia, Letra Viva fecha ou resiste, praça cheia); as barras do monitor passam a ser o estado real; acontecimentos no menu de dev (F1, secção abaixo dos sinais, com scroll).
 - **Corrigido pelo caminho:** o texto das placas ficava atrás delas (os nomes das lojas eram só uma faixa escura); apareciam cartazes de protesto sem haver protesto.
@@ -42,7 +61,7 @@
 - **Conhecido:** o carro da PSP passa tapado pelas árvores nas pontas da rua; os acontecimentos só mudam de manhã, por isso o que se envia no dia 5 já não se vê na rua (fica para os finais).
 - **Próximo:** parte 3 (finais); playtest dos 5 dias.
 
-## ATUAL (2026-12-04): parte 2, passo 2 (os 6 sinais na rua), por commitar
+## ATUAL (2026-12-04): parte 2, passo 2 (os 6 sinais na rua)
 
 - **Feito:** os 6 sinais do GDD veem-se na rua, ligados ao que cada um viu; vista próxima da praça (clicar na janela com os estores abertos); telemóvel aceso na mão de quem anda de cabeça baixa.
 - **Corrigido pelo caminho:** os vídeos de fundo pesavam tanto como os enviados pelo jogador e podiam mostrar posts da história antes de chegarem ao tablet.
@@ -51,14 +70,14 @@
 - **Conhecido:** "fica em casa" é só ausência; visitar e discutir precisam de alguém na rua; os sinais só mudam no início de cada dia; duas pessoas no mesmo caminho podem sobrepor-se.
 - **Próximo:** passo 3 (acontecimentos na rua e barras do monitor com o estado real).
 
-## ATUAL (2026-12-04): parte 2, passo 1 (vizinhos na rua), por commitar
+## ATUAL (2026-12-04): parte 2, passo 1 (vizinhos na rua)
 
 - **Feito:** vizinhos visíveis e a andar na rua (14: os 5 da app com disco de cor, 9 figurantes), behavior graphs na `Game.unity`, janela clicável.
 - **Verificado:** 127 testes EditMode a passar; Play Mode com 14 graphs a decidir e captura da janela.
 - **Conhecido:** da janela as pessoas são pequenas; os discos do Armando e da Leonor (cores escuras) notam-se pouco. O que o jogador faz ainda não muda nada na rua.
 - **Próximo:** passo 2 (os 6 sinais), passo 3 (acontecimentos) e ligar as barras do monitor ao estado real.
 
-## ATUAL (2026-12-04): arco da v1, parte 1 (texto), por commitar
+## ATUAL (2026-12-04): arco da v1, parte 1 (texto)
 
 - **Feito:** 6 posts novos (45 no total), posts fixos por dia em `feed_story.json` misturados com sorteados, falas do Valente sobre o bairro, manchete no cartão de fim de dia, livraria chamada Letra Viva nos posts.
 - **Verificado:** 125 testes EditMode a passar (um novo garante os posts fixos em 20 sementes); cartão de fim de dia visto em Play Mode.

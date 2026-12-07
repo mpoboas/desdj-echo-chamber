@@ -198,3 +198,28 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 ## 2026-12-05: proposta rejeitada, só a etiqueta decidir o clique
 
 - Chegou a ser proposto que, aproximado de uma ferramenta, só um clique com etiqueta por baixo ficasse nas ferramentas e todos os outros voltassem à secretária (incluindo a rua). **O dono não quis.** Mantém-se a regra anterior, com a margem à volta de cada ferramenta e a rua só com Esc.
+
+## 2026-12-05: sons da secretária e trânsito
+
+- **Pedido do dono:** campainha de um toque quando chega um post, sons do botão TODOS, da alavanca, dos quadrados do "Quem é quem" e dos estores, e carros ao longe, abafados dentro do escritório e nítidos à janela.
+- **Feito em código:** `ProceduralAudio` foi reescrito para o v2 (os sons e ambientes do v1 saíram; já não estava na cena). O `FeedGameController` acrescenta-o ao arrancar, por isso não é preciso reconstruir a cena. Volumes e filtro em `AudioMix`, no inspetor do `FeedGameController`.
+- **Abafado:** filtro passa-baixo e menos volume; abre nas vistas Janela e Rua, mesmo com os estores fechados.
+- **Trânsito:** ciclo de 24 s, não sincronizado com os carros que se veem na rua.
+- Os botões do menu e das falas continuam sem som (não pedidos).
+- O trânsito só deixa de estar abafado na vista da Rua (estores abertos); na vista da Janela, com os estores em baixo, continua abafado (correção do dono em 2026-12-06).
+- No menu principal não há som do jogo: o trânsito só arranca com a partida (correção do dono no mesmo dia).
+
+## 2026-12-06: nome do vizinho ao passar o rato na rua
+
+- **Pedido do dono:** além do círculo de cor, ao passar o rato num utilizador da app aparece uma etiqueta com o nome.
+- Só na vista da rua e só para os utilizadores que já entraram na app; os figurantes continuam sem nome. Mostra o nome curto do "Quem é quem", sem qualquer estado.
+
+## 2026-12-06: sons dos sinais e dos acontecimentos na rua
+
+- **Pedido do dono:** som para os sinais e acontecimentos, ao critério de quem implementa, para avaliar depois.
+- **Sinais** (`StreetSounds`, só na vista da rua): porta e chave (fica em casa), notificações (cabeça baixa), vozes a discutir, "hmpf" e passos (evita), olá e riso (visita), chávena e colher (café).
+- **Acontecimentos:** estore metálico (mercearia), corrente e cadeado (livraria fecha), sineta e palmas (livraria resiste), cântico (protesto), sirene (PSP), papel ao vento (cartaz do fundo), conversa e pássaros (praça cheia). No escritório ouvem-se baixos e abafados.
+- **Regras:** só seguem o que já se vê na rua; nada antes de os estores abrirem; a vista final continua em silêncio de sinais e acontecimentos. Volumes em `AudioMix`. Peças de síntese partilhadas em `Synth`.
+- **Afinação após o dono ouvir (2026-12-07):** a praça cheia estava alta e repetitiva. Passa a conversas curtas e espaçadas, três variações, volume próprio (`square`) e mais baixo; olá e café repetem metade das vezes; cada repetição varia um pouco o tom.
+- **Sons do dono (2026-12-07):** café passa a ser uma gravação de colher na chávena e a praça cheia passa a ser só pássaros (sem vozes). O sinal "cabeça baixa" deixa de ter som. Um ficheiro em `Audio/Resources/Sounds` com o nome de um som substitui o sintetizado (para já só nos sons da rua).
+

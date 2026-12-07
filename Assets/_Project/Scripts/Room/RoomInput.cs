@@ -31,7 +31,8 @@ namespace EchoChamber
             var tip = TooltipView.Instance;
             if (tip != null)
             {
-                if (Hovered != null && !string.IsNullOrEmpty(Hovered.tooltip)) tip.Show(Hovered.tooltip, pos);
+                string text = Hovered != null ? Hovered.tooltip : PersonAt(pos);
+                if (!string.IsNullOrEmpty(text)) tip.Show(text, pos);
                 else tip.Hide();
             }
 
@@ -53,6 +54,14 @@ namespace EchoChamber
                 if (atHome && pause != null && !pause.ClosedThisFrame) pause.Show(FeedGameController.BackToMenu);
                 else RoomEvents.RaiseViewRequested(ViewId.Home);
             }
+        }
+
+        /// <summary>Out in the street, the name of the app neighbour under the mouse.</summary>
+        private string PersonAt(Vector2 screenPos)
+        {
+            if (InputBlocked || CameraRig.Instance == null || CameraRig.Instance.Current != ViewId.Street) return null;
+            var game = FeedGameController.Instance;
+            return game != null && game.streetPeople != null ? game.streetPeople.NameAt(cam, screenPos) : null;
         }
 
         /// <summary>

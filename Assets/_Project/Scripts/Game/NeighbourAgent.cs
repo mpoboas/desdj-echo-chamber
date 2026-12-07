@@ -28,6 +28,9 @@ namespace EchoChamber
         private Vector3 lastPos;
         private float greetedAt = -1f;
 
+        /// <summary>What the body is visibly doing.</summary>
+        public RigPose.Mode Pose { get; private set; }
+
         public Neighbour State => GameManager.Instance != null && GameManager.Instance.Sim != null
             ? GameManager.Instance.Sim.Neighbours[index] : null;
 
@@ -124,6 +127,7 @@ namespace EchoChamber
             else if (sim.Rings.FestaActive && n.Place == PlaceId.Praca) mode = RigPose.Mode.Party;
             else if (n.Action == ActionKind.Ecra) mode = RigPose.Mode.Phone;
             else if (n.Stress > 0.68f) mode = RigPose.Mode.Tense;
+            Pose = mode;
             rig.Apply(mode, Time.time, bob, n.Stress > sim.Tuning.fastStressThreshold);
             if (phoneProp != null) phoneProp.SetActive(mode == RigPose.Mode.Phone || mode == RigPose.Mode.WalkPhone);
 

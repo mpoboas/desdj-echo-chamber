@@ -1,23 +1,19 @@
-using UnityEngine;
-
 namespace EchoChamber
 {
-    /// <summary>Sound effects entry points. Bodies are filled in at M7 (procedural audio).</summary>
+    /// <summary>Sound effect entry points; <see cref="ProceduralAudio"/> plays them. The phone bell lives in PhoneView.</summary>
     public static class GameAudio
     {
         public static bool Muted { get; set; }
 
-        public static void Dots() => Play("dots");
-        public static void Tear() => Play("tear");
-        public static void Stamp() => Play("stamp");
+        /// <summary>A post reached the tablet.</summary>
+        public static void Post() => Play("post");
+        /// <summary>The side button of the "Quem é quem" board.</summary>
+        public static void Button() => Play("button");
         public static void Lever() => Play("lever");
-        public static void Tube() => Play("tube");
-        public static void Ring() => Play("ring");
-        public static void Good() => Play("good");
-        public static void Alarm() => Play("alarm");
-        public static void Note() => Play("note");
-        public static void Tick() => Play("tick");
-        public static void Deliver() => Play("deliver");
+        /// <summary>A neighbour card flipping up or down.</summary>
+        public static void Flip() => Play("flip");
+        public static void Blinds() => Play("blinds");
+        /// <summary>Menu and dialogue buttons: no sound yet.</summary>
         public static void Click() => Play("click");
 
         public static System.Action<string> Hook;

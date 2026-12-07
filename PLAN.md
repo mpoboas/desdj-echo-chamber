@@ -47,7 +47,7 @@ Objetivo: provar que o loop "dar post a alguém, ver a reação" é legível e a
 - [ ] Art bible de uma página (paleta, tipografia, referências Retro Story)
 - [ ] UI da Central de Feeds e da secretária
 - [x] Posts em vídeo (clips curtos em loop): feito na Fase 1, falta só regravar a mais resolução se for preciso
-- [ ] Áudio
+- [ ] Áudio (sons da secretária, estores e trânsito feitos a 2026-12-05; falta ouvir e afinar)
 - [ ] Calibração dos dias (metas, duração, nº de posts de fundo)
 - [ ] Build e documentação final
 
@@ -124,7 +124,7 @@ Motivo: a UI de ecrã (HUD, legendas, cartões) sobrepunha-se ao LCD. Menu princ
 - [x] Clicar fora da ferramenta volta à secretária
 - [ ] Jogar o tutorial à mão, com o rato
 - [ ] Playtest com uma pessoa que não conheça o jogo
-- [ ] Commit do ramo `room-rework`
+- [x] Commit do ramo `room-rework` (`94681c3`, 2026-12-05)
 
 ## Notas
 

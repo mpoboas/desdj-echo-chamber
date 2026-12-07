@@ -42,6 +42,7 @@ namespace EchoChamber
         [Tooltip("Show the title menu first and start the day on Novo Jogo (when a MainMenuView is in the scene).")]
         public bool showMainMenu = true;
         public FeedTuning tuning = new FeedTuning();
+        public AudioMix sound = new AudioMix();
         [Tooltip("Logo shown on the day card inside the LCD.")]
         public Sprite logo;
         [Tooltip("Call portraits by speaker and mood (set by GameSceneBuilder from Art/Characters).")]
@@ -59,6 +60,8 @@ namespace EchoChamber
         private float suggestAfter;
         private TutorialRunner tutorial;
         private FeedPost practicePost;
+        // posts already announced with the bell
+        private readonly HashSet<FeedPost> rung = new HashSet<FeedPost>();
 
         private class Pres
         {
@@ -105,6 +108,9 @@ namespace EchoChamber
             Hud.Build(Prepare(overlayDocument), logo);
             Hud.LineAction += OnLineAction;
             tutorial = new TutorialRunner(Hud, cam, board, View);
+            // added before the first day starts, so no sound is missed
+            gameObject.AddComponent<ProceduralAudio>().mix = sound;
+            gameObject.AddComponent<StreetSounds>().mix = sound;
             RoomEvents.Clicked += OnRoomClicked;
             PauseMenuView.PauseChanged += OnPauseChanged;
             if (showMainMenu && !autoStartDay && MainMenuView.Instance != null)
@@ -156,12 +162,12 @@ namespace EchoChamber
                     break;
                 case ClickAction.CardToggle:
                     if (board != null) board.Toggle(c.neighbourIndex);
-                    GameAudio.Tick();
+                    GameAudio.Flip();
                     tutorial.Did("toggle");
                     break;
                 case ClickAction.ToggleAll:
                     if (board != null) board.ToggleAll();
-                    GameAudio.Click();
+                    GameAudio.Button();
                     tutorial.Did("all");
                     break;
                 case ClickAction.Lever:
@@ -407,6 +413,7 @@ namespace EchoChamber
         private void UpdateStation(FeedDay day)
         {
             bool live = day.Running || day.Practice;
+            RingForNewPosts(day);
             var post = day.Practice ? practicePost : day.Running && day.Dock.Count > 0 ? day.Dock[0] : null;
             if (post != shownPost && (post == null || Time.time >= suggestAfter))
             {
@@ -442,6 +449,15 @@ namespace EchoChamber
                 int i = SlotOf(p.viewer);
                 if (i >= 0) board.SetLamp(i, live && !p.viewer.Resting);
             }
+        }
+
+        /// <summary>One bell for each post that reaches the tablet, even when others are still waiting.</summary>
+        private void RingForNewPosts(FeedDay day)
+        {
+            bool arrived = day.Practice && practicePost != null && rung.Add(practicePost);
+            if (day.Running)
+                foreach (var p in day.Dock) arrived |= rung.Add(p);
+            if (arrived) GameAudio.Post();
         }
 
         private int SlotOf(FeedViewer v)
@@ -498,6 +514,7 @@ namespace EchoChamber
             if (calendar != null) calendar.Show(Mathf.Min(Career.Day, tuning.dayGoals.Length));
             shownPost = null;
             suggestAfter = 0f;
+            rung.Clear();
             if (board != null)
             {
                 for (int i = 0; i < board.slots.Count; i++)
@@ -934,6 +951,8 @@ namespace EchoChamber
         // ---- Ending ----
 
         private bool endingShot, skipShot;
+        /// <summary>True while the last look at the square is on, which is silent.</summary>
+        public bool EndingShot { get { return endingShot; } }
         /// <summary>Seconds spent looking out of the window since the blinds opened.</summary>
         public float SecondsLooked { get; private set; }
 
