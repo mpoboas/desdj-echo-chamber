@@ -25,6 +25,22 @@ namespace EchoChamber.Tests
         }
 
         [Test]
+        public void TheMorningCallFollowsHowTheDayBeforeWent()
+        {
+            var day = new FeedDialogueDay();
+            day.call.Add(new FeedLine { text = "good", after = "met" });
+            day.call.Add(new FeedLine { text = "bad", after = "missed" });
+            day.call.Add(new FeedLine { text = "always" });
+            CollectionAssert.AreEqual(new[] { "good", "always" }, day.Call(true).Select(l => l.text));
+            CollectionAssert.AreEqual(new[] { "bad", "always" }, day.Call(false).Select(l => l.text));
+
+            var c = new FeedCareer(content, new FeedTuning { dayGoals = new[] { 999f, 0f, 0f } }, new SimRandom(3));
+            Assert.IsTrue(c.LastMet);
+            c.EndDay();
+            Assert.IsFalse(c.LastMet);
+        }
+
+        [Test]
         public void DayOneOnlyReleasesBasePosts()
         {
             var c = new FeedCareer(content, new FeedTuning(), new SimRandom(3));

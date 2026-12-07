@@ -111,15 +111,14 @@
 
 .lcd-paper { position: absolute; left: 50%; top: 50%; background-color: #F1ECE0; border-radius: 18px; padding: 40px 48px; display: none; rotate: -0.4deg; }
 .lcd-card { width: 640px; margin-left: -320px; margin-top: -230px; }
-.lcd-summary { width: 640px; margin-left: -320px; margin-top: -210px; }
+.lcd-summary { width: 640px; margin-left: -320px; margin-top: -160px; }
 .lcd-logo { width: 330px; height: 190px; align-self: center; -unity-background-scale-mode: scale-to-fit; margin-bottom: 18px; }
 .lcd-eyebrow { font-size: 14px; letter-spacing: 3px; color: #B23A62; margin-bottom: 6px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/JetBrainsMono-Bold.ttf"); }
 .lcd-title { font-size: 36px; color: #1E2333; letter-spacing: 1px; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/RubikMonoOne-Regular.ttf"); }
 .lcd-para { font-size: 22px; color: #1E2333; white-space: normal; margin-top: 10px; }
-.lcd-news { margin-top: 18px; }
+.lcd-summary--final { margin-top: -210px; }
 .lcd-summary--final .lcd-day-only { display: none; }
 .lcd-summary--final .lcd-title { font-size: 30px; white-space: normal; }
-.lcd-headline { font-size: 28px; color: #1E2333; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Newsreader-ExtraBold.ttf"); }
 .lcd-rule { height: 2px; background-color: #D7CFBD; margin-top: 20px; margin-bottom: 14px; }
 .lcd-stat { flex-direction: row; align-items: center; }
 .lcd-stat-label { flex-grow: 1; font-size: 20px; color: #1E2333; }
@@ -149,6 +148,24 @@
 .cf-glow--on { display: flex; }
 
 .lcd-layer .lcd--on { display: flex; }
+
+/* between days: dark (not pure black) screen and folded newspaper */
+.lcd-black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #1C1C1C; align-items: center; justify-content: center; display: none; }
+.lcd-np { width: 760px; }
+.lcd-np-under { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #BDB7AA; rotate: 3.5deg; translate: -14px 10px; }
+.lcd-np-sheet { background-color: #EDEAE2; padding: 30px 44px 36px 44px; rotate: -2.5deg; border-bottom-width: 10px; border-bottom-color: #D3CEC2; }
+.lcd-np-masthead { font-size: 50px; color: #14161C; -unity-text-align: middle-center; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Newsreader-ExtraBold.ttf"); }
+.lcd-np-rule { height: 6px; border-top-width: 3px; border-bottom-width: 1px; border-color: #14161C; margin-top: 4px; margin-bottom: 16px; }
+.lcd-np-headline { font-size: 36px; color: #14161C; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Newsreader-ExtraBold.ttf"); }
+.lcd-np-row { flex-direction: row; margin-top: 18px; }
+.lcd-np-photo { width: 250px; height: 160px; flex-shrink: 0; margin-right: 24px; background-color: #C6C2B8; overflow: hidden; }
+.lcd-np-photo-sun { position: absolute; left: 34px; top: 26px; width: 44px; height: 44px; border-radius: 44px; background-color: #E3E0D8; }
+.lcd-np-photo-block { position: absolute; left: 90px; right: 22px; bottom: 0; height: 96px; background-color: #8F8B82; }
+.lcd-np-article { flex-grow: 1; flex-shrink: 1; font-size: 24px; color: #26282F; white-space: normal; -unity-font-definition: url("project://database/Assets/_Project/UI/Fonts/Newsreader-Italic.ttf"); }
+.lcd-np-columns { flex-direction: row; justify-content: space-between; margin-top: 22px; }
+.lcd-np-column { width: 31%; }
+.lcd-np-line { height: 5px; margin-bottom: 8px; background-color: #B4B0A6; }
+.lcd-np-hint { position: absolute; bottom: 30px; left: 0; right: 0; font-size: 16px; color: rgba(241,236,224,0.75); -unity-text-align: middle-center; }
 
 /* monitor: day goal and street indicators */
 .cf-goal { padding: 14px 28px 0 28px; flex-shrink: 0; }

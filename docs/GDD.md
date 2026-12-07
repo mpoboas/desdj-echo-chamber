@@ -201,7 +201,7 @@ Decididas (2026-11-08, por delegação do dono do projeto):
 - **Mapa do bairro no CRT:** não há. O CRT é a Central de Feeds.
 
 - **Nome da colega:** Sara.
-- **História (2026-12-04):** o arco da v1 volta aos 5 dias (terreno da praça, livraria Letra Viva, assaltos, fundo). Cada dia tem 2 ou 3 posts fixos e os restantes sorteados; o Dr. Valente comenta e o cartão de fim de dia traz uma manchete do jornal do bairro.
+- **História (2026-12-04):** o arco da v1 volta aos 5 dias (terreno da praça, livraria Letra Viva, assaltos, fundo). Cada dia tem 2 ou 3 posts fixos e os restantes sorteados; o Dr. Valente comenta. Depois do telefonema final vem o cartão da meta, com os avisos e o botão do dia seguinte; o botão traz o jornal do bairro (título e texto curto) sobre um fundo escuro, e um clique passa ao dia seguinte.
 - **Posts:** lista completa de 45 em `docs/GDD_Posts.md`, com papéis (base, armadilha, ponte, pista, ruído).
 
 Por decidir (só com o jogo a correr):

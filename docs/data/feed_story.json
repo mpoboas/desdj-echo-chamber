@@ -1,10 +1,10 @@
 {
- "note": "posts: ids that always come out that day, in this order; the other slots are drawn at random. headline: end of day newspaper line.",
+ "note": "posts: ids that always come out that day, in this order; the other slots are drawn at random. headline and article: the end of day newspaper (day 5 goes straight to the ending, so it has no article).",
  "days": [
-  {"day": 1, "posts": [6, 4], "headline": "Gato preto desaparecido na Rua das Flores"},
-  {"day": 2, "posts": [7, 40, 23], "headline": "Moradores querem explicações sobre o terreno"},
-  {"day": 3, "posts": [16, 41, 42], "headline": "Letra Viva: fecho ou boato?"},
-  {"day": 4, "posts": [43, 45, 44], "headline": "PSP: zero ocorrências esta semana"},
+  {"day": 1, "posts": [6, 4], "headline": "Gato preto desaparecido na Rua das Flores", "article": "Dona Olga procura o Bigodes, que tem uma orelha cortada. Quem o vir deve avisar na rua."},
+  {"day": 2, "posts": [7, 40, 23], "headline": "Moradores querem explicações sobre o terreno", "article": "A Junta diz que o terreno da praça não foi vendido e que está a avaliar propostas. Há quem não acredite."},
+  {"day": 3, "posts": [16, 41, 42], "headline": "Letra Viva: fecho ou boato?", "article": "Fala-se de um fundo interessado no prédio. A livraria diz que este mês entraram poucos clientes."},
+  {"day": 4, "posts": [43, 45, 44], "headline": "PSP: zero ocorrências esta semana", "article": "A polícia desmente a vaga de assaltos. Ainda assim, há vizinhos a falar em patrulhas à noite."},
   {"day": 5, "posts": [37, 38, 39], "headline": "Fundo quer a praça. Há abaixo-assinado"}
  ]
 }

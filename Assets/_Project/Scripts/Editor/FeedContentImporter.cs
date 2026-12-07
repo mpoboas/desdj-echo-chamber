@@ -86,7 +86,7 @@ namespace EchoChamber.Editor
             }
             foreach (var s in Read("feed_story.json")["days"])
             {
-                var story = new FeedStoryDay { day = (int)s["day"], headline = (string)s["headline"] };
+                var story = new FeedStoryDay { day = (int)s["day"], headline = (string)s["headline"], article = (string)s["article"] };
                 foreach (var id in s["posts"]) story.posts.Add((int)id);
                 set.story.Add(story);
             }
@@ -132,7 +132,7 @@ namespace EchoChamber.Editor
 
         private static FeedLine Line(JToken l)
         {
-            return new FeedLine { speaker = (string)l["speaker"], text = (string)l["text"], mood = (string)l["mood"], action = (string)l["action"] };
+            return new FeedLine { speaker = (string)l["speaker"], text = (string)l["text"], mood = (string)l["mood"], action = (string)l["action"], after = (string)l["after"] };
         }
 
         private static FeedTheme ParseTheme(string s)

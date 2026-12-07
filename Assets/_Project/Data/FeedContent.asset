@@ -982,6 +982,7 @@ MonoBehaviour:
           text: "Sou s\xF3 eu a testar-te, mas est\xE1 atento."
           mood: encouraging
           action: 
+          after: 
         steps:
         - id: phone
           target: phone
@@ -1214,15 +1215,23 @@ MonoBehaviour:
           text: "Ol\xE1! Sou a Sara, trabalho aqui ao lado. Primeiro dia, n\xE3o \xE9?"
           mood: encouraging
           action: 
+          after: 
         call:
         - speaker: Dr. Valente
-          text: "Bom dia! Dr. Valente. Hoje o objetivo s\xE3o {goal} minutos de tempo na app. Simples, n\xE3o \xE9?"
+          text: "Bom dia e bem-vindo! Sou o teu chefe, Dr. Valente. Aqui lucramos com o tempo de utiliza\xE7\xE3o dos utilizadores, quanto mais tempo na app, mais felizes os investidores ficam."
           mood: 
           action: 
+          after: 
         - speaker: Dr. Valente
-          text: Gente pacata. Vamos animar isso.
+          text: Vais controlar o algoritmo de um bairro do Porto. Gente pacata. Vamos animar isso.
           mood: 
           action: 
+          after: 
+        - speaker: Dr. Valente
+          text: "Hoje o objetivo s\xE3o {goal} minutos de tempo na app. Simples, n\xE3o \xE9?"
+          mood: 
+          action: 
+          after: 
       - day: 2
         title: Dia 2
         subtitle: "Mais uma manh\xE3"
@@ -1232,14 +1241,22 @@ MonoBehaviour:
           text: 'Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.'
           mood: satisfied
           action: 
+          after: met
+        - speaker: Dr. Valente
+          text: "Ontem fic\xE1mos aqu\xE9m. Mesmo assim, hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor."
+          mood: annoyed
+          action: 
+          after: missed
         - speaker: Dr. Valente
           text: "H\xE1 conversa sobre a pra\xE7a. \xD3timo."
           mood: satisfied
           action: 
+          after: 
         - speaker: Sara
           text: "Ouvi dizer que as pol\xE9micas rendem. N\xE3o fui eu que disse."
           mood: 
           action: 
+          after: 
       - day: 3
         title: Dia 3
         subtitle: Um dia diferente
@@ -1249,14 +1266,17 @@ MonoBehaviour:
           text: 'Meta de hoje: {goal} minutos. Ah, mandei abrir os estores, isto estava muito escuro.'
           mood: 
           action: openBlinds
+          after: 
         - speaker: Dr. Valente
-          text: "A livraria d\xE1 cliques. Aproveite enquanto dura."
+          text: "A livraria d\xE1 cliques. Aproveita enquanto dura."
           mood: satisfied
           action: 
+          after: 
         - speaker: Sara
           text: "Agora podes ver a rua. Eu n\xE3o olharia demasiado."
           mood: 
           action: 
+          after: 
       - day: 4
         title: Dia 4
         subtitle: Segunda metade da semana
@@ -1266,51 +1286,63 @@ MonoBehaviour:
           text: '{goal} minutos. O Hugo entra hoje. Preciso de mais, e sem desculpas.'
           mood: annoyed
           action: 
+          after: 
         - speaker: Dr. Valente
           text: "O medo prende. N\xE3o fui eu que o inventei."
           mood: 
           action: 
+          after: 
       - day: 5
         title: Dia 5
         subtitle: "\xDAltimo dia"
         pre: []
         call:
         - speaker: Dr. Valente
-          text: "\xDAltimo dia. {goal} minutos. Sei que consegue."
+          text: "\xDAltimo dia. {goal} minutos. Sei que consegues."
           mood: nervous
           action: 
+          after: 
         - speaker: Dr. Valente
           text: "Os investidores chegam hoje. O fundo tamb\xE9m anuncia connosco."
           mood: nervous
           action: 
+          after: 
       met:
       - speaker: Dr. Valente
         text: Meta cumprida. Excelente trabalho.
         mood: satisfied
         action: 
+        after: 
       missed:
       - speaker: Dr. Valente
         text: "N\xE3o cheg\xE1mos \xE0 meta. Isto fica registado."
         mood: annoyed
         action: 
+        after: 
       fired:
       - speaker: Dr. Valente
         text: Vamos ter de nos despedir.
         mood: furious
         action: 
+        after: 
     story:
     - day: 1
       posts: 0600000004000000i
       headline: Gato preto desaparecido na Rua das Flores
+      article: Dona Olga procura o Bigodes, que tem uma orelha cortada. Quem o vir deve avisar na rua.
     - day: 2
       posts: 070000002800000017000000i
       headline: "Moradores querem explica\xE7\xF5es sobre o terreno"
+      article: "A Junta diz que o terreno da pra\xE7a n\xE3o foi vendido e que est\xE1 a avaliar propostas. H\xE1 quem n\xE3o acredite."
     - day: 3
       posts: 10000000290000002a000000i
       headline: 'Letra Viva: fecho ou boato?'
+      article: "Fala-se de um fundo interessado no pr\xE9dio. A livraria diz que este m\xEAs entraram poucos clientes."
     - day: 4
       posts: 2b0000002d0000002c000000i
       headline: "PSP: zero ocorr\xEAncias esta semana"
+      article: "A pol\xEDcia desmente a vaga de assaltos. Ainda assim, h\xE1 vizinhos a falar em patrulhas \xE0 noite."
     - day: 5
       posts: 250000002600000027000000i
       headline: "Fundo quer a pra\xE7a. H\xE1 abaixo-assinado"
+      article: 

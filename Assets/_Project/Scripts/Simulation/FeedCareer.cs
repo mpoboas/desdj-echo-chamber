@@ -13,6 +13,8 @@ namespace EchoChamber
 
         public int Day { get; private set; }
         public int Warnings { get; private set; }
+        /// <summary>Whether the day before met its goal (true on the first day and after a dev jump).</summary>
+        public bool LastMet { get; private set; } = true;
         public bool Fired { get { return Warnings >= t.warningsToBeFired; } }
         public bool Finished { get { return Fired || Day > t.dayGoals.Length; } }
         public FeedDay Current { get; private set; }
@@ -46,6 +48,7 @@ namespace EchoChamber
         {
             Day = day < 1 ? 1 : (day > t.dayGoals.Length ? t.dayGoals.Length : day);
             if (clearWarnings) Warnings = 0;
+            LastMet = true;
             StartDay();
         }
 
@@ -55,6 +58,7 @@ namespace EchoChamber
             foreach (var p in Current.Given) used.Add(p.id);
             bool met = Current.GoalMet;
             if (!met) Warnings++;
+            LastMet = met;
             Day++;
             if (!Finished) StartDay();
             return met;

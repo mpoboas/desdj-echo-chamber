@@ -7,7 +7,7 @@ namespace EchoChamber
 {
     /// <summary>
     /// Day flow UI drawn over the room (screen space): ringing notice, phone calls with portraits, day card,
-    /// end-of-day summary and the hint to leave a close-up. Style lives in CentralFeeds.uss (lcd-* classes).
+    /// end-of-day summary and newspaper, and the hint to leave a close-up. Style lives in CentralFeeds.uss (lcd-* classes).
     /// The controller passes clicks, mapped to panel space, to <see cref="TryClick"/>.
     /// </summary>
     public class DayOverlay
@@ -17,8 +17,8 @@ namespace EchoChamber
         /// <summary>Raised when a dialogue line that carries an action appears (e.g. "openBlinds").</summary>
         public event Action<string> LineAction;
 
-        private VisualElement ring, call, portrait, dim, card, cardLogo, summary, summaryBtn, warns, news;
-        private Label backHint, callWho, callText, cardTitle, cardSub, sumTitle, sumBody, sumBtnText, sumStat, sumHeadline;
+        private VisualElement ring, call, portrait, dim, card, cardLogo, summary, summaryBtn, warns;
+        private Label backHint, callWho, callText, cardTitle, cardSub, sumTitle, sumBody, sumBtnText, sumStat;
         private Action onAnswered, onDialogueDone, onSummary, cardDone;
         private List<FeedLine> lines;
         private int lineIndex;
@@ -30,8 +30,17 @@ namespace EchoChamber
         private Label guideWho, guideText;
         private Action onGuideNext, onGuideSkip;
 
+        // between days: the screen fades to dark, the newspaper comes up, a click, and the next day starts
+        private const float FadeSeconds = 0.8f, PaperSeconds = 0.5f, ReadSeconds = 1f;
+        private enum News { Off, FadeIn, Reading, FadeOut }
+        private News newsState;
+        private VisualElement black, paper;
+        private Label paperHeadline, paperArticle;
+        private float newsStart = -1f, newsClock;
+        private Action onNewsDone;
+
         public bool Ringing { get; private set; }
-        /// <summary>True while a call, the day card or the summary is up (room clicks and the feed are blocked).</summary>
+        /// <summary>True while a call, the day card, the newspaper or the summary is up (room clicks and the feed are blocked).</summary>
         public bool Modal { get; private set; }
 
         public void Build(VisualElement parent, Sprite logo)
@@ -90,10 +99,6 @@ namespace EchoChamber
             sumBody = Text("", "lcd-para");
             summary.Add(sumTitle);
             summary.Add(sumBody);
-            news = Add(summary, "lcd-news");
-            news.Add(Text("JORNAL DO BAIRRO", "lcd-eyebrow"));
-            sumHeadline = Text("", "lcd-headline");
-            news.Add(sumHeadline);
             Add(summary, "lcd-rule").AddToClassList("lcd-day-only");
             var stat = Add(summary, "lcd-stat");
             stat.AddToClassList("lcd-day-only");
@@ -104,6 +109,36 @@ namespace EchoChamber
             summaryBtn = Add(summary, "lcd-paper-btn");
             sumBtnText = Text("", "lcd-paper-btn-text");
             summaryBtn.Add(sumBtnText);
+
+            BuildNewspaper();
+        }
+
+        /// <summary>A folded newspaper over a dark screen: only the headline and a short text can be read.</summary>
+        private void BuildNewspaper()
+        {
+            // added last, so it covers everything else on the overlay
+            black = Add(Root, "lcd-black");
+            paper = Add(black, "lcd-np");
+            Add(paper, "lcd-np-under");
+            var sheet = Add(paper, "lcd-np-sheet");
+            sheet.Add(Text("JORNAL DO BAIRRO", "lcd-np-masthead"));
+            Add(sheet, "lcd-np-rule");
+            paperHeadline = Text("", "lcd-np-headline");
+            sheet.Add(paperHeadline);
+            var row = Add(sheet, "lcd-np-row");
+            var photo = Add(row, "lcd-np-photo");
+            Add(photo, "lcd-np-photo-sun");
+            Add(photo, "lcd-np-photo-block");
+            paperArticle = Text("", "lcd-np-article");
+            row.Add(paperArticle);
+            var columns = Add(sheet, "lcd-np-columns");
+            for (int c = 0; c < 3; c++)
+            {
+                var column = Add(columns, "lcd-np-column");
+                for (int i = 0; i < 6; i++)
+                    Add(column, "lcd-np-line").style.width = Length.Percent(i == 5 ? 55f : 100f - (i + c) % 3 * 6f);
+            }
+            black.Add(Text("clica para continuar", "lcd-np-hint"));
         }
 
         private static VisualElement Add(VisualElement parent, string cls)
@@ -127,6 +162,58 @@ namespace EchoChamber
         public void Tick(float time)
         {
             if (cardDone != null && time >= cardUntil) FinishCard();
+            if (newsState != News.Off) TickNewspaper(time);
+        }
+
+        public void ShowNewspaper(string headline, string article, Action done)
+        {
+            Modal = true;
+            onNewsDone = done;
+            paperHeadline.text = headline;
+            paperArticle.text = article ?? "";
+            newsState = News.FadeIn;
+            newsStart = -1f;
+            newsClock = 0f;
+            black.style.opacity = 0f;
+            paper.style.opacity = 0f;
+            Show(black, true);
+        }
+
+        private void TickNewspaper(float time)
+        {
+            if (newsStart < 0f) newsStart = time;
+            newsClock = time - newsStart;
+            if (newsState == News.FadeOut)
+            {
+                black.style.opacity = 1f - Mathf.Clamp01(newsClock / FadeSeconds);
+                if (newsClock >= FadeSeconds) FinishNewspaper();
+                return;
+            }
+            black.style.opacity = Mathf.Clamp01(newsClock / FadeSeconds);
+            float k = Mathf.SmoothStep(0f, 1f, (newsClock - FadeSeconds) / PaperSeconds);
+            paper.style.opacity = k;
+            paper.style.scale = new Scale(Vector3.one * Mathf.Lerp(0.94f, 1f, k));
+            if (newsState == News.FadeIn && newsClock >= FadeSeconds + PaperSeconds) newsState = News.Reading;
+        }
+
+        /// <summary>The click that closes the newspaper only counts once it has been on screen for a moment.</summary>
+        private void CloseNewspaper()
+        {
+            if (newsState != News.Reading || newsClock < FadeSeconds + ReadSeconds) return;
+            GameAudio.Click();
+            newsState = News.FadeOut;
+            newsStart = -1f;
+            paper.style.opacity = 0f;
+        }
+
+        private void FinishNewspaper()
+        {
+            newsState = News.Off;
+            Show(black, false);
+            Modal = false;
+            var cb = onNewsDone;
+            onNewsDone = null;
+            cb?.Invoke();
         }
 
         /// <summary>Mouse press mapped to panel space. Returns true when the overlay used it.</summary>
@@ -134,6 +221,7 @@ namespace EchoChamber
         {
             // the click that answered the phone must not also skip the first line
             if (Time.frameCount == openedFrame) return true;
+            if (newsState != News.Off) { CloseNewspaper(); return true; }
             if (lines != null) { NextLine(); return true; }
             if (onSummary != null)
             {
@@ -298,7 +386,7 @@ namespace EchoChamber
             if (!string.IsNullOrEmpty(l.action)) LineAction?.Invoke(l.action);
         }
 
-        public void ShowSummary(string title, string body, string headline, int warnings, int maxWarnings, string button, Action done)
+        public void ShowSummary(string title, string body, int warnings, int maxWarnings, string button, Action done)
         {
             Modal = true;
             onSummary = done;
@@ -306,8 +394,6 @@ namespace EchoChamber
             sumTitle.text = title;
             sumBody.text = body ?? "";
             sumBody.style.display = string.IsNullOrEmpty(body) ? DisplayStyle.None : DisplayStyle.Flex;
-            sumHeadline.text = headline ?? "";
-            news.style.display = string.IsNullOrEmpty(headline) ? DisplayStyle.None : DisplayStyle.Flex;
             sumStat.text = warnings + " de " + maxWarnings;
             sumStat.EnableInClassList("lcd-stat-value--bad", warnings > 0);
             warns.Clear();
@@ -324,7 +410,7 @@ namespace EchoChamber
         /// <summary>The last card of the week: only the ending, its text and a button.</summary>
         public void ShowEnding(string title, string text, string button, Action done)
         {
-            ShowSummary(title, text, null, 0, 0, button, done);
+            ShowSummary(title, text, 0, 0, button, done);
             summary.AddToClassList("lcd-summary--final");
         }
 
@@ -344,6 +430,7 @@ namespace EchoChamber
         public bool DevSkip()
         {
             if (cardDone != null) { FinishCard(); return true; }
+            if (newsState != News.Off) { FinishNewspaper(); return true; }
             if (Ringing) { AnswerRing(); return true; }
             if (lines != null) { lineIndex = lines.Count; NextLine(); return true; }
             if (onSummary != null) { CloseSummary(); return true; }
@@ -353,11 +440,12 @@ namespace EchoChamber
         /// <summary>Dev helper: drops every pending callback and hides all overlays, so the day flow can be restarted cleanly.</summary>
         public void DevReset()
         {
-            cardDone = onAnswered = onDialogueDone = onSummary = null;
+            cardDone = onAnswered = onDialogueDone = onSummary = onNewsDone = null;
+            newsState = News.Off;
             lines = null;
             Ringing = false;
             Modal = false;
-            foreach (var e in new[] { ring, call, card, summary, dim }) Show(e, false);
+            foreach (var e in new[] { ring, call, card, summary, dim, black }) Show(e, false);
             HideGuide();
         }
     }

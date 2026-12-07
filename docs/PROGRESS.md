@@ -6,7 +6,7 @@
 
 **Como correr:** `Assets/_Project/Scenes/Game.unity` e Play. F1 abre o menu de dev (saltar dias, sinais, acontecimentos, finais). Depois de mudar JSON: `Echo Chamber/Import Feed Content (v2)`. Depois de mudar builders ou valores de `FeedTuning`: `Echo Chamber/Build Game Scene (v2)`.
 
-**Textos:** tutorial em `docs/data/feed_tutorial.json`; telefonemas em `feed_dialogue.json`; posts em `feed_posts.json`; perfis (cortiça) em `feed_profiles.json`; manchetes e posts fixos em `feed_story.json`; finais em `feed_finals.json`.
+**Textos:** tutorial em `docs/data/feed_tutorial.json`; telefonemas em `feed_dialogue.json`; posts em `feed_posts.json`; perfis (cortiça) em `feed_profiles.json`; jornal (título e texto) e posts fixos em `feed_story.json`; finais em `feed_finals.json`.
 
 **Por fazer, por ordem:**
 1. Jogar à mão, com o rato: tutorial (incluindo o passo novo no "Quem é quem"), explicações do dia 3, clicar fora das ferramentas e nomes na rua.
@@ -20,6 +20,12 @@
 - Não há `.gitattributes` nem `git lfs`: o repositório guarda os binários no Git normal.
 - O carro da PSP passa tapado pelas árvores; a rua só muda de manhã; no dia 5 a manchete já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
 - Se um jogador se perder, pode faltar ainda explicar porque falhou a meta (não tratado).
+
+## ATUAL (2026-12-07): jornal no fim do dia
+
+- **Feito:** depois do telefonema, cartão da meta com avisos e "Dia N"; o botão mostra o jornal (título e texto curto) sobre um fundo escuro; um clique passa ao dia seguinte.
+- **Verificado:** 139 testes EditMode a passar; fim do dia 2 em Play Mode, com clique de rato injetado e capturas.
+- **Por fazer:** o dono jogar à mão, avaliar o ritmo (tempos em `DayOverlay`) e rever os quatro textos.
 
 ## ATUAL (2026-12-06): sons da rua
 

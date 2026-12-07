@@ -877,7 +877,7 @@ namespace EchoChamber
                 if (dd != null)
                 {
                     done = false;
-                    Hud.ShowDialogue(dd.call, goal, () => done = true);
+                    Hud.ShowDialogue(dd.Call(Career.LastMet), goal, () => done = true);
                     yield return new WaitUntil(() => done);
                 }
                 yield return new WaitUntil(() => blindsShot == null);
@@ -894,7 +894,6 @@ namespace EchoChamber
                 Hud.ShowDialogue(met ? dlg.met : dlg.missed, goal, () => done = true);
                 yield return new WaitUntil(() => done);
                 var story = content.content.Story(Career.Day);
-                string headline = story != null ? story.headline : null;
                 Career.EndDay();
                 if (Career.Fired)
                 {
@@ -914,8 +913,14 @@ namespace EchoChamber
                 string body = null;
                 string button = "Dia " + Career.Day;
                 done = false;
-                Hud.ShowSummary(title, body, headline, Career.Warnings, tuning.warningsToBeFired, button, () => done = true);
+                Hud.ShowSummary(title, body, Career.Warnings, tuning.warningsToBeFired, button, () => done = true);
                 yield return new WaitUntil(() => done);
+                if (story != null && !string.IsNullOrEmpty(story.headline))
+                {
+                    done = false;
+                    Hud.ShowNewspaper(story.headline, story.article, () => done = true);
+                    yield return new WaitUntil(() => done);
+                }
             }
         }
 

@@ -14,11 +14,15 @@
    "call": [
     {
      "speaker": "Dr. Valente",
-     "text": "Bom dia! Dr. Valente. Hoje o objetivo são {goal} minutos de tempo na app. Simples, não é?"
+     "text": "Bom dia e bem-vindo! Sou o teu chefe, Dr. Valente. Aqui lucramos com o tempo de utilização dos utilizadores, quanto mais tempo na app, mais felizes os investidores ficam."
     },
     {
      "speaker": "Dr. Valente",
-     "text": "Gente pacata. Vamos animar isso."
+     "text": "Vais controlar o algoritmo de um bairro do Porto. Gente pacata. Vamos animar isso."
+    },
+    {
+     "speaker": "Dr. Valente",
+     "text": "Hoje o objetivo são {goal} minutos de tempo na app. Simples, não é?"
     }
    ]
   },
@@ -31,7 +35,14 @@
     {
      "speaker": "Dr. Valente",
      "text": "Ontem correu bem. Hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.",
-     "mood": "satisfied"
+     "mood": "satisfied",
+     "after": "met"
+    },
+    {
+     "speaker": "Dr. Valente",
+     "text": "Ontem ficámos aquém. Mesmo assim, hoje subimos a fasquia: {goal} minutos. E temos uma nova utilizadora, a Leonor.",
+     "mood": "annoyed",
+     "after": "missed"
     },
     {
      "speaker": "Dr. Valente",
@@ -57,7 +68,7 @@
     },
     {
      "speaker": "Dr. Valente",
-     "text": "A livraria dá cliques. Aproveite enquanto dura.",
+     "text": "A livraria dá cliques. Aproveita enquanto dura.",
      "mood": "satisfied"
     },
     {
@@ -91,7 +102,7 @@
    "call": [
     {
      "speaker": "Dr. Valente",
-     "text": "Último dia. {goal} minutos. Sei que consegue.",
+     "text": "Último dia. {goal} minutos. Sei que consegues.",
      "mood": "nervous"
     },
     {
