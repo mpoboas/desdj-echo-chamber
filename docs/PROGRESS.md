@@ -21,6 +21,11 @@
 - O carro da PSP passa tapado pelas árvores; a rua só muda de manhã; no dia 5 a manchete já não aparece; nos finais Despedido e Gentrificação a rua fica como estava.
 - Se um jogador se perder, pode faltar ainda explicar porque falhou a meta (não tratado).
 
+## ATUAL (2026-12-08): GDD v3
+
+- **Feito:** `docs/GDD_v3.md`, versão final do GDD, com a estrutura do GDD v1 (capítulos 1 a 14) e o conteúdo do jogo tal como está implementado (GDD v2, DECISIONS, CHANGELOG, dados e `FeedTuning`).
+- **Por fazer:** o grupo rever o texto; exportar para PDF; atualizar os números se as metas forem recalibradas depois do playtest.
+
 ## ATUAL (2026-12-07): jornal no fim do dia
 
 - **Feito:** depois do telefonema, cartão da meta com avisos e "Dia N"; o botão mostra o jornal (título e texto curto) sobre um fundo escuro; um clique passa ao dia seguinte.
@@ -31,7 +36,8 @@
 
 - Promo de 30 s (primeira versão): planos em `docs/videos/promo_shots.json`, gravados com `TrailerCapture` (Play Mode, via MCP), montados com `bash docs/videos/build_promo.sh`. Saída em `Recordings/promo_build/echo_chamber_promo.mp4` (pasta fora do Git).
 - Para regravar: Play, novo jogo, preparar o estado com as funções de dev, `TrailerCapture.Ensure().Record(lista, plano, "Recordings/promo/<plano>")` por plano; `Still(...)` tira um fotograma de teste para enquadrar.
-- Falta: rever com o dono, regravar com as mudanças do Guilherme, fazer a demo de 2 min.
+- Gravar gameplay livre: pacote Unity Recorder 5.1.8. Em Play Mode, menu `Echo Chamber/Record Gameplay` (Cmd+Shift+R) liga e desliga; sair do Play Mode também para. MP4 H.264 1920x1080 a 30 fps com áudio, em `Recordings/gameplay/` (`GameplayRecorder.cs`).
+- Promo aprovado pelo dono (commit `48fe50d`, ramo `videos`). A demo de gameplay (máx. 2 min) é gravada pelo dono.
 
 ## ATUAL (2026-12-06): sons da rua
 

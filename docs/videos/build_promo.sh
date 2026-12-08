@@ -27,11 +27,11 @@ card foot "INVISIBLE SYSTEMS  ·  DESDJ  ·  ISEP" $F/JetBrainsMono-Regular.ttf 
 GRADE="eq=contrast=1.10:brightness=0.03:saturation=1.15:gamma=1.08,vignette=PI/5"
 BARS="drawbox=x=0:y=0:w=iw:h=104:color=black:t=fill,drawbox=x=0:y=ih-104:w=iw:h=104:color=black:t=fill"
 seg() {
-  ffmpeg -y -loglevel error -framerate $FPS -start_number "$2" -i "$SRC/$1/f_%04d.jpg" -frames:v "$3" \
+  ffmpeg -nostdin -y -loglevel error -framerate $FPS -start_number "$2" -i "$SRC/$1/f_%04d.jpg" -frames:v "$3" \
     -vf "$GRADE,$BARS,format=yuv420p" -c:v libx264 -crf 14 -preset fast -r $FPS "$B/seg/$1.mp4"
 }
 black() {
-  ffmpeg -y -loglevel error -f lavfi -i "color=c=black:s=1920x1080:r=$FPS:d=$2" -c:v libx264 -crf 14 -pix_fmt yuv420p "$B/seg/$1.mp4"
+  ffmpeg -nostdin -y -loglevel error -f lavfi -i "color=c=black:s=1920x1080:r=$FPS:d=$2" -c:v libx264 -crf 14 -pix_fmt yuv420p "$B/seg/$1.mp4"
 }
 black  00_black      2.0
 seg 01_room_reveal   0 120
@@ -49,12 +49,12 @@ seg 11_street_low   10 75
 seg 12_pullback      0 45
 
 # title: logo on the room's dark brown, slow push
-ffmpeg -y -loglevel error -f lavfi -i "color=c=0x140d0a:s=1920x1080:r=$FPS:d=3" -loop 1 -t 3 -i Assets/_Project/UI/Logo/echo-chamber-logo.png \
+ffmpeg -nostdin -y -loglevel error -f lavfi -i "color=c=0x140d0a:s=1920x1080:r=$FPS:d=3" -loop 1 -t 3 -i Assets/_Project/UI/Logo/echo-chamber-logo.png \
   -filter_complex "[1]scale=w='900*(1+0.04*t/3)':h=-1:eval=frame,format=rgba,fade=in:st=0.15:d=0.5:alpha=1[l];[0][l]overlay=x=(W-w)/2:y=(H-h)/2-70:eval=frame,vignette=PI/4,format=yuv420p" \
   -c:v libx264 -crf 14 -r $FPS "$B/seg/13_title.mp4"
 
 ls "$B"/seg/*.mp4 | sort | sed "s|^$B/seg/|file 'seg/|; s|$|'|" > "$B/concat.txt"
-ffmpeg -y -loglevel error -f concat -safe 0 -i "$B/concat.txt" -c copy "$B/cut.mp4"
+ffmpeg -nostdin -y -loglevel error -f concat -safe 0 -i "$B/concat.txt" -c copy "$B/cut.mp4"
 
 # --- cards over the cut -----------------------------------------------------------------------
 # card start end
@@ -76,10 +76,10 @@ FILTER+="${LAST}fade=out:st=29.4:d=0.6,format=yuv420p[vout]"
 
 # --- music ------------------------------------------------------------------------------------
 python3 docs/videos/promo_music.py "$B/music_raw.wav"
-ffmpeg -y -loglevel error -i "$B/music_raw.wav" \
+ffmpeg -nostdin -y -loglevel error -i "$B/music_raw.wav" \
   -af "aecho=0.8:0.6:60|130:0.25|0.15,acompressor=threshold=-18dB:ratio=3:attack=10:release=200,loudnorm=I=-14:TP=-1.0,afade=out:st=29.0:d=1.0" -ar 48000 \
   "$B/music.wav"
 
-ffmpeg -y -loglevel error "${INPUTS[@]}" -i "$B/music.wav" -filter_complex "$FILTER" -map "[vout]" -map "$i:a" \
+ffmpeg -nostdin -y -loglevel error "${INPUTS[@]}" -i "$B/music.wav" -filter_complex "$FILTER" -map "[vout]" -map "$i:a" \
   -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p -c:a aac -b:a 256k -t 30 -movflags +faststart "$B/echo_chamber_promo.mp4"
 echo "done: $B/echo_chamber_promo.mp4"

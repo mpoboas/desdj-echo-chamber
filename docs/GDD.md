@@ -1,6 +1,6 @@
 # Echo Chamber: Game Design Document v2 (em curso)
 
-Estado: proposta em iteração. [?] marca o que está por decidir. Substitui o GDD v1 (`docs/GDD_v1.pdf`, entregue no 2.2). A versão final será o GDD v3. Alterações registadas em `docs/GDD_CHANGELOG.md`. Últimas mudanças (2026-11-08): LCD 16:9, cansaço dos vizinhos, vários posts no dock, vídeos 2D já feitos (ver `docs/DECISIONS.md`).
+Estado: documento de trabalho. A versão final é o GDD v3 (`docs/GDD_v3.md`, 2026-12-08). [?] marca o que está por decidir. Substitui o GDD v1 (`docs/GDD_v1.pdf`, entregue no 2.2). A versão final será o GDD v3. Alterações registadas em `docs/GDD_CHANGELOG.md`. Últimas mudanças (2026-11-08): LCD 16:9, cansaço dos vizinhos, vários posts no dock, vídeos 2D já feitos (ver `docs/DECISIONS.md`).
 
 ## 1. Pitch
 

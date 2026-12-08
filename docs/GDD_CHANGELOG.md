@@ -96,6 +96,7 @@ Estados: **Feito** (implementado e verificado no Unity), **Parcial**, **Desenho*
 | 2026-12-06 | Na rua, passar o rato num utilizador da app mostra o nome. | 11 | Feito | DECISIONS 2026-12-06 |
 | 2026-12-05 | Sons da secretária e dos estores, e trânsito que abafa dentro do escritório. | 10 | Feito | DECISIONS 2026-12-05 |
 | 2026-12-07 | Fim de dia em dois momentos: cartão da meta e, ao avançar, jornal dobrado (título e texto curto) sobre um fundo escuro. | 5, 11 | Feito | DECISIONS 2026-12-07 |
+| 2026-12-08 | GDD v3 escrito (`docs/GDD_v3.md`). Fica registado que os avisos só levam ao despedimento: o chefe a escolher posts (GDD v2 §7) não foi feito. O relatório final com gráfico do v1 é substituído pela vista final da praça. | todas | Feito | DECISIONS 2026-12-08 |
 
 ## 3. Notas para escrever o GDD v3
 

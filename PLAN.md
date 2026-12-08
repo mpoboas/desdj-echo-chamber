@@ -50,6 +50,8 @@ Objetivo: provar que o loop "dar post a alguém, ver a reação" é legível e a
 - [ ] Áudio (sons da secretária, estores e trânsito feitos a 2026-12-05; falta ouvir e afinar)
 - [ ] Calibração dos dias (metas, duração, nº de posts de fundo)
 - [ ] Build e documentação final
+  - [x] GDD v3 (`docs/GDD_v3.md`, 2026-12-08)
+  - [ ] Exportar o GDD v3 para PDF e build macOS final
 
 ## IA dos vizinhos com Unity Behavior (branch `ai`, 2026-11-27)
 
@@ -130,8 +132,8 @@ Motivo: a UI de ecrã (HUD, legendas, cartões) sobrepunha-se ao LCD. Menu princ
 
 - [x] Ferramenta de captura `TrailerCapture` (câmara por planos JSON, fotogramas a 1080p30 em `Recordings/`)
 - [x] Promo de 30 s, primeira versão: 12 planos, legendas, música sintetizada (`docs/videos/`)
-- [ ] Rever o promo com o dono e regravar com a versão final do Guilherme
-- [ ] Demo de gameplay (máx. 2 min), legendas PT-PT sem voz
+- [x] Rever o promo com o dono (aprovado; a versão do Guilherme de 2026-12-07 não mexe na sala)
+- [ ] Demo de gameplay (máx. 2 min): gravada pelo dono
 
 ## Notas
 

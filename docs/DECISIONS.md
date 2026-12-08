@@ -232,3 +232,13 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 - **Montagem:** `docs/videos/build_promo.sh` com ffmpeg (cor, barras de cinema, legendas, logo). O ffmpeg instalado não tem `drawtext`, por isso as legendas são PNG feitos por `text_card.swift` com as fontes do jogo.
 - **Música:** sintetizada por nós (`promo_music.py`), sem material de terceiros. O toque do telefone é o mesmo do jogo (`PhoneView`).
 - **Promo:** não mostra finais nem explica o sistema; só sugere ("O que os prende... é o que os separa.").
+
+## 2026-12-08: GDD v3
+
+- **Decisão:** a versão final do GDD fica em `docs/GDD_v3.md`, com a estrutura de capítulos do GDD v1 e só o que está implementado descrito como feito. O `docs/GDD.md` (v2) fica como documento de trabalho.
+- **Diferenças face ao GDD v2 assumidas no v3:** acumular avisos não tira ferramentas nem liberdade (só o terceiro aviso tem efeito, o despedimento); o relatório final com gráfico do v1 foi substituído pela vista final da praça; o caderno não existe (a cortiça mostra os perfis). Motivo: descrever o jogo entregue, não o planeado.
+
+## 2026-12-08: gravação de gameplay
+
+- **Decisão:** gravar gameplay no editor com o Unity Recorder (`com.unity.recorder`) através do menu `Echo Chamber/Record Gameplay` (`GameplayRecorder`, editor), em MP4 1080p30 com áudio. O `TrailerCapture` fica só para planos de câmara guionados.
+- **Motivo:** o `TrailerCapture` grava fotogramas sem som; o Recorder dá vídeo com áudio e frame rate constante, sem montagem.
