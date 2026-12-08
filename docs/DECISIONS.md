@@ -224,3 +224,11 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 - **Sons do dono (2026-12-07):** café passa a ser uma gravação de colher na chávena e a praça cheia passa a ser só pássaros (sem vozes). O sinal "cabeça baixa" deixa de ter som. Um ficheiro em `Audio/Resources/Sounds` com o nome de um som substitui o sintetizado (para já só nos sons da rua).
 - **2026-12-07, fim de dia em dois momentos:** o jornal sai do cartão de fim de dia e passa a um ecrã próprio, depois do cartão da meta: o botão do dia seguinte escurece o ecrã (fundo opaco cinzento muito escuro, não preto puro), mostra o jornal dobrado desenhado em UI Toolkit, e um clique (só aceite passado 1 s) passa ao dia seguinte. O dono trocou a ordem depois de ver a primeira versão (jornal antes do cartão, fundo preto). Motivo: o dono achou o fim do dia rápido e com tudo colado. Os textos (`article` em `feed_story.json`) contam o bairro sem o ligar ao que o jogador enviou. Dia 5 e despedimento continuam a ir direto ao final.
 - **2026-12-07, telefonema da manhã segue o dia anterior:** uma fala de `feed_dialogue.json` pode ter `after` (`met` ou `missed`) e só é dita se o dia anterior correu assim. Usado no dia 2, que dizia "Ontem correu bem" mesmo com a meta falhada.
+
+## 2026-12-07: vídeos da entrega final (promo e demo)
+
+- **Pedido do dono:** os vídeos são feitos pelo Claude; o promo ao estilo de trailer Steam, com música e planos cinemáticos.
+- **Captura:** sem Unity Recorder. `TrailerCapture` desliga o CinemachineBrain, move a câmara principal por planos definidos em `docs/videos/promo_shots.json` e grava cada fotograma da câmara (sem HUD) com `Time.captureFramerate`, por isso a gravação não depende da velocidade do editor. O estado do jogo para cada plano monta-se com as funções de dev (saltar dia, forçar protesto e PSP, tocar o telefone).
+- **Montagem:** `docs/videos/build_promo.sh` com ffmpeg (cor, barras de cinema, legendas, logo). O ffmpeg instalado não tem `drawtext`, por isso as legendas são PNG feitos por `text_card.swift` com as fontes do jogo.
+- **Música:** sintetizada por nós (`promo_music.py`), sem material de terceiros. O toque do telefone é o mesmo do jogo (`PhoneView`).
+- **Promo:** não mostra finais nem explica o sistema; só sugere ("O que os prende... é o que os separa.").

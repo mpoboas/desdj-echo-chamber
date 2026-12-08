@@ -126,6 +126,13 @@ Motivo: a UI de ecrã (HUD, legendas, cartões) sobrepunha-se ao LCD. Menu princ
 - [ ] Playtest com uma pessoa que não conheça o jogo
 - [x] Commit do ramo `room-rework` (`94681c3`, 2026-12-05)
 
+## Vídeos da entrega final (2026-12-07)
+
+- [x] Ferramenta de captura `TrailerCapture` (câmara por planos JSON, fotogramas a 1080p30 em `Recordings/`)
+- [x] Promo de 30 s, primeira versão: 12 planos, legendas, música sintetizada (`docs/videos/`)
+- [ ] Rever o promo com o dono e regravar com a versão final do Guilherme
+- [ ] Demo de gameplay (máx. 2 min), legendas PT-PT sem voz
+
 ## Notas
 
 - O código v1 (impressora, carimbos, alavanca, mesa de mistura, jornal) é removido por fases, não de uma vez. O que não for usado na fase corrente pode ficar até a fase 2.

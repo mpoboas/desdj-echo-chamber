@@ -27,6 +27,12 @@
 - **Verificado:** 139 testes EditMode a passar; fim do dia 2 em Play Mode, com clique de rato injetado e capturas.
 - **Por fazer:** o dono jogar à mão, avaliar o ritmo (tempos em `DayOverlay`) e rever os quatro textos.
 
+## ATUAL (2026-12-07): vídeos da entrega
+
+- Promo de 30 s (primeira versão): planos em `docs/videos/promo_shots.json`, gravados com `TrailerCapture` (Play Mode, via MCP), montados com `bash docs/videos/build_promo.sh`. Saída em `Recordings/promo_build/echo_chamber_promo.mp4` (pasta fora do Git).
+- Para regravar: Play, novo jogo, preparar o estado com as funções de dev, `TrailerCapture.Ensure().Record(lista, plano, "Recordings/promo/<plano>")` por plano; `Still(...)` tira um fotograma de teste para enquadrar.
+- Falta: rever com o dono, regravar com as mudanças do Guilherme, fazer a demo de 2 min.
+
 ## ATUAL (2026-12-06): sons da rua
 
 - **Atualização (2026-12-07):** café e praça cheia (pássaros) passam a gravações do dono; "cabeça baixa" sem som.
