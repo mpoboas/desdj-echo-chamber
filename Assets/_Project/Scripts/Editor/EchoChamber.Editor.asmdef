@@ -16,7 +16,9 @@
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.Recorder",
-        "Unity.Recorder.Editor"
+        "Unity.Recorder.Editor",
+        "glTFast",
+        "glTFast.Export"
     ],
     "includePlatforms": [
         "Editor"

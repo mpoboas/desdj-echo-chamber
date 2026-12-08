@@ -26,6 +26,9 @@ namespace EchoChamber
             continueButton.Button.onClick.AddListener(() => Pick(onContinue));
             newGameButton.Button.onClick.AddListener(() => Pick(onNewGame));
             quitButton.Button.onClick.AddListener(() => Pick(Quit));
+#if UNITY_WEBGL && !UNITY_EDITOR
+            quitButton.gameObject.SetActive(false); // a browser tab can't be quit
+#endif
             root.SetActive(false);
         }
 

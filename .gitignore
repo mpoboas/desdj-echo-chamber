@@ -240,3 +240,6 @@ __pycache__/
 /Assets/Resources/PerformanceTestRun*
 /Assets/Resources.meta
 /Assets/Resources/
+
+# Unity WebGL build leftovers
+/Data/

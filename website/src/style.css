@@ -1,0 +1,114 @@
+@import '@fontsource/familjen-grotesk/400.css';
+@import '@fontsource/familjen-grotesk/600.css';
+@import '@fontsource/familjen-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/rubik-mono-one/400.css';
+@import 'tailwindcss';
+
+/* Colours and type taken from the game's UI (Assets/_Project/UI/*.uss and the main menu). */
+@theme {
+  --color-teal-950: #0c3640;
+  --color-teal-900: #0f3d47;
+  --color-teal-700: #16707c;
+  --color-teal-500: #1f8794;
+  --color-mist: #9dbfc2;
+  --color-sea: #6e9a9f;
+  --color-cream: #f7e6c8;
+  --color-paper: #f1ece0;
+  --color-cocoa: #2b1712;
+  --color-ink: #1e2333;
+  --color-flame: #e04a2b;
+  --color-sun: #ffb547;
+  --color-berry: #b23a62;
+  --color-mint: #2fb37e;
+
+  --font-sans: 'Familjen Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Rubik Mono One', 'Familjen Grotesk', sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-teal-900 font-sans text-cream antialiased;
+    background-image: url('/media/bg-teal.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+  }
+  ::selection { @apply bg-sun text-cocoa; }
+}
+
+@layer components {
+  /* The slanted dark buttons of the game's menus. */
+  .btn-slant {
+    @apply relative inline-flex items-center justify-center gap-2 px-8 py-3 text-lg font-bold text-cream transition;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    background: var(--color-cocoa);
+    filter: drop-shadow(0 6px 0 rgb(12 54 64 / 0.6));
+  }
+  .btn-slant:hover { @apply -translate-y-0.5 bg-flame; }
+  .btn-slant.ghost { background: rgb(15 61 71 / 0.75); @apply text-cream/80; }
+  .btn-slant.ghost:hover { background: var(--color-teal-700); @apply text-cream; }
+
+  .card {
+    @apply rounded-2xl border-2 border-cocoa bg-paper p-6 text-ink;
+    box-shadow: 6px 6px 0 var(--color-cocoa);
+  }
+  .tag { @apply font-mono text-xs uppercase tracking-[0.2em] text-mist; }
+  .section-title { @apply text-3xl font-bold text-cream md:text-5xl; text-shadow: 3px 3px 0 var(--color-cocoa); }
+  .frame { @apply overflow-hidden rounded-2xl border-4 border-cocoa bg-cocoa; box-shadow: 8px 8px 0 rgb(43 23 18 / 0.7); }
+}
+
+/* Hero: a 3D render of the street (transparent background) with the logo as a sticker. */
+@layer components {
+  .hero-glow {
+    background:
+      radial-gradient(60% 55% at 72% 52%, rgb(255 181 71 / 0.22), transparent 70%),
+      radial-gradient(40% 40% at 20% 30%, rgb(31 135 148 / 0.35), transparent 70%);
+  }
+  /* a static soft shadow under the model (a CSS filter on the live canvas would cost every frame) */
+  .hero-street::before {
+    content: '';
+    position: absolute;
+    inset: 45% 6% -4% 6%;
+    background: radial-gradient(closest-side, rgb(12 54 64 / 0.7), transparent);
+    pointer-events: none;
+  }
+  /* fade the model out on every side, so the cut edges of the canvas never show */
+  .diorama-fade {
+    --fade: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+      linear-gradient(to bottom, transparent, #000 9%, #000 88%, transparent);
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  /* phones: the model is full width, only the bottom edge fades */
+  @media (width < 40rem) {
+    .diorama-fade {
+      --fade: linear-gradient(to bottom, #000 80%, transparent);
+      -webkit-mask-composite: source-over;
+      mask-composite: add;
+    }
+  }
+  .hero-logo {
+    @apply rounded-3xl border-4 border-cocoa;
+    transform: rotate(-6deg) translate(-4%, -12%);
+    box-shadow: 8px 8px 0 var(--color-cocoa);
+  }
+  .hero-chip {
+    @apply hidden items-center gap-2 rounded-xl border-2 border-cocoa px-3 py-1.5 font-mono text-xs font-bold sm:inline-flex;
+    box-shadow: 4px 4px 0 var(--color-cocoa);
+    animation: bob 6s ease-in-out infinite;
+  }
+  .lang-switch { @apply flex overflow-hidden rounded-lg border-2 border-cocoa font-mono text-xs font-bold; }
+  .lang-switch button { @apply cursor-pointer px-2.5 py-1 text-cream/70 transition hover:text-cream; }
+  .lang-switch button[aria-pressed='true'] { @apply bg-sun text-cocoa; }
+}
+
+@keyframes bob {
+  0%, 100% { transform: rotate(var(--r, 0deg)) translateY(0); }
+  50% { transform: rotate(var(--r, 0deg)) translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-chip { animation: none; } }

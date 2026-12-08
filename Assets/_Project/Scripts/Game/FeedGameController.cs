@@ -430,7 +430,7 @@ namespace EchoChamber
                     tabletPlayer.Stop();
                     if (clip != null)
                     {
-                        tabletPlayer.clip = clip;
+                        VideoClipSource.Assign(tabletPlayer, clip);
                         tabletPlayer.Prepare();
                     }
                     tablet.Show(post, clips != null ? clips.Overlay(post.id) : null);
@@ -777,7 +777,7 @@ namespace EchoChamber
             if (clip == null) return;
             p.pendingTime = (float)(vis.NextDouble() * Mathf.Max(0.1f, (float)clip.length - 1.5f));
             p.player.Stop();
-            p.player.clip = clip;
+            VideoClipSource.Assign(p.player, clip);
             p.player.Prepare();
         }
 

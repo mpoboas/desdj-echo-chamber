@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="meta.title">Echo Chamber</title>
+    <meta name="description" content="Echo Chamber: um jogo narrativo 3D sobre um sistema invisível, o algoritmo de uma rede social. Numa mesa de cave escolhes o que cada vizinho vê no telemóvel, e só descobres o que isso fez quando abres a persiana." />
+    <meta property="og:title" content="Echo Chamber" />
+    <meta property="og:description" content="Tu decides o que cada vizinho vê no telemóvel. O chefe só quer tempo de ecrã." />
+    <meta property="og:image" content="/media/hero-street.webp" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Nav -->
+    <header class="sticky top-0 z-40 border-b-2 border-cocoa/60 bg-teal-950/85 backdrop-blur">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+        <a href="#top" class="flex items-center gap-2 font-display text-sm tracking-wide text-flame" style="text-shadow:2px 2px 0 #2b1712">
+          <img src="/favicon.png" alt="" class="h-7 w-7" /> <span class="hidden whitespace-nowrap sm:inline">ECHO CHAMBER</span>
+        </a>
+        <div class="hidden items-center gap-7 text-sm font-semibold text-cream/80 md:flex">
+          <a href="#about" class="hover:text-sun" data-i18n="nav.about"></a>
+          <a href="#trailer" class="hover:text-sun" data-i18n="nav.trailer"></a>
+          <a href="#screens" class="hover:text-sun" data-i18n="nav.screens"></a>
+          <a href="#system" class="hover:text-sun" data-i18n="nav.system"></a>
+          <a href="#download" class="hover:text-sun" data-i18n="nav.download"></a>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="lang-switch" role="group" aria-label="Idioma / Language">
+            <button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button>
+          </div>
+          <a href="/play.html" class="btn-slant !px-5 !py-2 !text-base"><i data-lucide="play" class="h-4 w-4"></i> <span data-i18n="nav.play"></span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <!-- Hero -->
+      <section class="relative overflow-hidden">
+        <div class="hero-glow pointer-events-none absolute inset-0"></div>
+        <div class="relative mx-auto grid max-w-7xl items-center gap-8 px-6 pb-16 pt-6 sm:pb-24 sm:pt-16 md:px-10 lg:grid-cols-[0.85fr_1.3fr] lg:pb-32 lg:pt-28">
+          <div class="order-2 text-center lg:order-1 lg:text-left">
+            <h1 class="mx-auto max-w-md text-[2.6rem] font-bold leading-[1.05] sm:max-w-none md:text-6xl" style="text-shadow:3px 3px 0 #2b1712" data-i18n="hero.title"></h1>
+            <div class="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
+              <a href="/play.html" class="btn-slant !bg-flame hover:!bg-sun hover:!text-cocoa"><i data-lucide="gamepad-2" class="h-5 w-5"></i> <span data-i18n="hero.play"></span></a>
+              <a href="#trailer" class="btn-slant ghost"><i data-lucide="clapperboard" class="h-5 w-5"></i> <span data-i18n="hero.trailer"></span></a>
+            </div>
+          </div>
+
+          <div class="relative order-1 lg:order-2">
+            <div id="diorama" class="hero-street relative -mx-6 aspect-[1.05] w-[calc(100%+3rem)] sm:mx-0 sm:aspect-[1.6] sm:w-full diorama-fade">
+            </div>
+            <img src="/media/logo.jpg" alt="Echo Chamber" class="hero-logo absolute left-2 top-0 z-10 w-[32%] max-w-[260px] sm:left-0 sm:w-[38%]" />
+            <div class="hero-chip absolute right-[6%] top-[8%] bg-mint text-cocoa" style="--r:3deg"><i data-lucide="chart-no-axes-column" class="h-4 w-4"></i> <span data-i18n="hero.chip1"></span></div>
+            <div class="hero-chip absolute bottom-[10%] right-[16%] bg-paper text-ink" style="--r:-3deg;animation-delay:-2s"><i data-lucide="house" class="h-4 w-4 text-flame"></i> <span data-i18n="hero.chip2"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Facts strip -->
+      <section class="border-y-2 border-cocoa bg-cocoa">
+        <div class="mx-auto grid max-w-6xl grid-cols-2 gap-px md:grid-cols-4">
+          <div class="px-5 py-6 text-center"><p class="font-display text-3xl text-sun">5</p><p class="tag mt-1" data-i18n="facts.days"></p></div>
+          <div class="px-5 py-6 text-center"><p class="font-display text-3xl text-flame">14</p><p class="tag mt-1" data-i18n="facts.neighbours"></p></div>
+          <div class="px-5 py-6 text-center"><p class="font-display text-3xl text-mint">45</p><p class="tag mt-1" data-i18n="facts.posts"></p></div>
+          <div class="px-5 py-6 text-center"><p class="font-display text-3xl text-cream">6</p><p class="tag mt-1" data-i18n="facts.endings"></p></div>
+        </div>
+      </section>
+
+      <!-- About / pillars -->
+      <section id="about" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <p class="tag" data-i18n="about.tag"></p>
+        <h2 class="section-title mt-2" data-i18n="about.title"></h2>
+        <p class="mt-4 max-w-3xl text-lg text-cream/85" data-i18n="about.body"></p>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+          <article class="card">
+            <i data-lucide="user-round" class="h-8 w-8 text-flame"></i>
+            <h3 class="mt-3 text-xl font-bold" data-i18n="about.p1t"></h3>
+            <p class="mt-2 text-ink/80" data-i18n="about.p1"></p>
+          </article>
+          <article class="card">
+            <i data-lucide="flame" class="h-8 w-8 text-flame"></i>
+            <h3 class="mt-3 text-xl font-bold" data-i18n="about.p2t"></h3>
+            <p class="mt-2 text-ink/80" data-i18n="about.p2"></p>
+          </article>
+          <article class="card">
+            <i data-lucide="blinds" class="h-8 w-8 text-flame"></i>
+            <h3 class="mt-3 text-xl font-bold" data-i18n="about.p3t"></h3>
+            <p class="mt-2 text-ink/80" data-i18n="about.p3"></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Trailer -->
+      <section id="trailer" class="scroll-mt-20 bg-teal-950/60 py-20">
+        <div class="mx-auto max-w-5xl px-5">
+          <p class="tag" data-i18n="trailer.tag"></p>
+          <h2 class="section-title mt-2" data-i18n="trailer.title"></h2>
+          <div class="frame mt-8">
+            <video src="/media/promo.mp4" poster="/media/promo-poster.jpg" controls playsinline preload="none" class="aspect-video w-full"></video>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screens -->
+      <section id="screens" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+        <p class="tag" data-i18n="screens.tag"></p>
+        <h2 class="section-title mt-2" data-i18n="screens.title"></h2>
+        <p class="mt-4 max-w-3xl text-lg text-cream/85" data-i18n="screens.body"></p>
+        <div id="gallery" class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- filled by src/main.js -->
+        </div>
+      </section>
+
+      <!-- The invisible system -->
+      <section id="system" class="scroll-mt-20 bg-teal-950/60 py-20">
+        <div class="mx-auto grid max-w-6xl gap-12 px-5 md:grid-cols-2">
+          <div>
+            <p class="tag" data-i18n="system.tag"></p>
+            <h2 class="section-title mt-2" data-i18n="system.title"></h2>
+            <p class="mt-4 text-lg text-cream/85" data-i18n="system.body"></p>
+            <ul class="mt-6 space-y-3 text-cream/90">
+              <li class="flex gap-3"><i data-lucide="brain" class="mt-1 h-5 w-5 shrink-0 text-sun"></i><span data-i18n-html="system.b1"></span></li>
+              <li class="flex gap-3"><i data-lucide="waves" class="mt-1 h-5 w-5 shrink-0 text-sun"></i><span data-i18n-html="system.b2"></span></li>
+              <li class="flex gap-3"><i data-lucide="git-fork" class="mt-1 h-5 w-5 shrink-0 text-sun"></i><span data-i18n-html="system.b3"></span></li>
+              <li class="flex gap-3"><i data-lucide="chart-no-axes-column" class="mt-1 h-5 w-5 shrink-0 text-sun"></i><span data-i18n-html="system.b4"></span></li>
+            </ul>
+          </div>
+          <div class="space-y-6">
+            <div class="frame"><img src="/media/shots/fig04_ai_demo_panel.jpg" data-i18n-attr="alt:system.img1" loading="lazy" class="w-full" /></div>
+            <div class="frame"><img src="/media/shots/fig02_rua_psp_discussao.jpg" data-i18n-attr="alt:system.img2" loading="lazy" class="w-full" /></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gameplay -->
+      <section class="mx-auto max-w-5xl px-5 py-20">
+        <p class="tag" data-i18n="gameplay.tag"></p>
+        <h2 class="section-title mt-2" data-i18n="gameplay.title"></h2>
+        <div class="frame mt-8">
+          <video src="/media/gameplay.mp4" poster="/media/gameplay-poster.jpg" controls playsinline preload="none" class="aspect-video w-full"></video>
+        </div>
+      </section>
+
+      <!-- Download / play -->
+      <section id="download" class="scroll-mt-20 border-y-2 border-cocoa bg-cocoa py-20">
+        <div class="mx-auto max-w-5xl px-5 text-center">
+          <h2 class="section-title" data-i18n="download.title"></h2>
+          <p class="mx-auto mt-4 max-w-2xl text-lg text-cream/80" data-i18n="download.body"></p>
+          <div class="mt-10 flex flex-wrap justify-center gap-4">
+            <a href="/play.html" class="btn-slant !bg-flame hover:!bg-sun hover:!text-cocoa"><i data-lucide="play" class="h-5 w-5"></i> <span data-i18n="download.play"></span></a>
+            <a href="https://github.com/mpoboas/desdj-echo-chamber/raw/final-prototype/Deliverables/EchoChamber-Windows.zip" class="btn-slant ghost"><i data-lucide="monitor" class="h-5 w-5"></i> Windows</a>
+            <a href="https://github.com/mpoboas/desdj-echo-chamber/raw/final-prototype/Deliverables/EchoChamber-macOS.zip" class="btn-slant ghost"><i data-lucide="laptop" class="h-5 w-5"></i> macOS</a>
+            <a href="https://github.com/mpoboas/desdj-echo-chamber" class="btn-slant ghost"><i data-lucide="code-xml" class="h-5 w-5"></i> <span data-i18n="download.source"></span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Credits -->
+      <section class="mx-auto max-w-6xl px-5 py-16">
+        <div class="grid gap-6 md:grid-cols-3">
+          <div class="card">
+            <p class="tag !text-sea" data-i18n="credits.team"></p>
+            <p class="mt-3 text-lg font-bold">Miguel Póvoas</p>
+            <p class="text-ink/70" data-i18n="credits.miguel"></p>
+            <p class="mt-3 text-lg font-bold">Guilherme Melo</p>
+            <p class="text-ink/70" data-i18n="credits.guilherme"></p>
+          </div>
+          <div class="card">
+            <p class="tag !text-sea" data-i18n="credits.built"></p>
+            <p class="mt-3 text-ink/80">Unity 6 · URP · Unity Behavior · UI Toolkit · AI Navigation · Input System</p>
+          </div>
+          <div class="card">
+            <p class="tag !text-sea" data-i18n="credits.assets"></p>
+            <p class="mt-3 text-ink/80" data-i18n="credits.assetsBody"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t-2 border-cocoa/60 bg-teal-950/85 py-6">
+      <p class="text-center font-mono text-xs tracking-[0.2em] text-mist" data-i18n="footer"></p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+# Showcase site (branch "website"). Netlify: deploy this branch, settings come from here.
+[build]
+  base = "website"
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Unity web build: compressed with decompression fallback, so no Content-Encoding headers are needed.
+[[headers]]
+  for = "/play/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/media/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

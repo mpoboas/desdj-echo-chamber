@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="meta.playTitle">Jogar Echo Chamber</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <header class="border-b-2 border-cocoa/60 bg-teal-950/85">
+      <nav class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
+        <a href="/" class="flex items-center gap-2 text-sm font-semibold text-cream/80 hover:text-sun"><i data-lucide="arrow-left" class="h-4 w-4"></i> <span data-i18n="play.back"></span></a>
+        <span class="font-display text-sm text-flame" style="text-shadow:2px 2px 0 #2b1712">ECHO CHAMBER</span>
+        <div class="flex items-center gap-4">
+          <div class="lang-switch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt">PT</button><button type="button" data-lang="en">EN</button></div>
+          <button id="fullscreen" class="btn-slant !px-4 !py-1.5 !text-sm" disabled><i data-lucide="maximize" class="h-4 w-4"></i> <span data-i18n="play.fullscreen"></span></button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex flex-1 flex-col items-center justify-center gap-5 px-4 py-6">
+      <div id="mobile-warning" class="card hidden max-w-xl text-center">
+        <i data-lucide="triangle-alert" class="mx-auto h-8 w-8 text-flame"></i>
+        <p class="mt-2 font-bold" data-i18n="play.mobile1"></p>
+        <p class="mt-1 text-ink/70" data-i18n="play.mobile2"></p>
+      </div>
+
+      <div class="frame relative w-full max-w-[min(100%,calc((100vh-11rem)*16/9))]">
+        <canvas id="unity-canvas" class="block aspect-video w-full bg-teal-950" tabindex="-1"></canvas>
+
+        <div id="loader" class="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-teal-950" style="background-image:url('/media/bg-teal.jpg');background-size:cover">
+          <img src="/media/logo.jpg" alt="Echo Chamber" class="hero-logo w-[40%] max-w-sm" style="transform:rotate(-4deg)" />
+          <div class="h-4 w-2/3 max-w-sm overflow-hidden rounded-full border-2 border-cocoa bg-cocoa/60">
+            <div id="bar" class="h-full w-0 bg-sun transition-[width]"></div>
+          </div>
+          <p id="status" class="font-mono text-xs uppercase tracking-[0.2em] text-cream/80" data-i18n="play.loading"></p>
+        </div>
+      </div>
+
+      <p class="font-mono text-xs text-mist"><span data-i18n="play.hint"></span> · <span data-i18n="play.note"></span></p>
+    </main>
+
+    <script type="module" src="/src/play.js"></script>
+  </body>
+</html>
