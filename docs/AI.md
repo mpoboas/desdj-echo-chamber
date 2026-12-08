@@ -45,7 +45,7 @@ Está na classe `Neighbour`. Os valores escondidos, todos entre 0 e 1:
 
 Os valores iniciais vêm de intervalos em `TuningData` (por exemplo `initStress`, `initPert`). Cada vizinho tem ainda um traço (`Trait`, como ansioso ou viciado) que altera as contas.
 
-**Estes números nunca são mostrados ao jogador.** É um pilar do jogo (`CLAUDE.md`): o jogador só vê comportamento, como ficar em casa, andar de cabeça baixa ou discutir na praça (`docs/GDD.md`, secção 5). `NeighbourAgent` só usa estes valores para escolher a animação e o símbolo de reação.
+**Estes números nunca são mostrados ao jogador.** É um pilar do jogo (`docs/GDD_v3.md`, secção 1.4): o jogador só vê comportamento, como ficar em casa, andar de cabeça baixa ou discutir na praça (`docs/GDD.md`, secção 5). `NeighbourAgent` só usa estes valores para escolher a animação e o símbolo de reação.
 
 ## 4. Decisão por utilidade (`UtilityBrain`)
 
@@ -178,9 +178,9 @@ Há três coisas visuais, todas na cena `AiSandbox.unity`. Nenhuma faz parte do 
 
 Há que ser claros sobre o estado atual:
 
-- A cena do jogo v2 (`Game.unity`) **ainda não mostra a rua** nem os vizinhos em 3D. A rua com estes vizinhos chega na Fase 2 do `PLAN.md`: os estores abrem ao dia 3 (`docs/GDD.md`).
-- Hoje, a IA vê-se na cena de verificação `AiSandbox.unity` (não faz parte do jogo final).
-- A visualização de dados do jogo v2 é a Central de Feeds (parede de ecrãs). A cortiça e o relatório final ficam para a Fase 2.
+- A partir do dia 3 a rua com estes vizinhos vê-se pela janela da secretária, em `Game.unity` (os estores abrem ao dia 3).
+- A IA também se vê sozinha na cena de verificação `AiSandbox.unity`, com o painel de demonstração (não faz parte do jogo).
+- A visualização de dados do jogo é a Central de Feeds, as barras do bairro no monitor, a cortiça e a vista final da praça (`docs/GDD_v3.md`, capítulo 5).
 - No jogo, o jogador deduz o sistema pelo comportamento (ficar em casa, discutir na praça, evitar alguém), nunca por números.
 
 ## 10. Perguntas prováveis

@@ -242,3 +242,9 @@ Trazidas no merge do `improve` (2026-11-30). Descrevem a UI feita sobre o v1; o 
 
 - **Decisão:** gravar gameplay no editor com o Unity Recorder (`com.unity.recorder`) através do menu `Echo Chamber/Record Gameplay` (`GameplayRecorder`, editor), em MP4 1080p30 com áudio. O `TrailerCapture` fica só para planos de câmara guionados.
 - **Motivo:** o `TrailerCapture` grava fotogramas sem som; o Recorder dá vídeo com áudio e frame rate constante, sem montagem.
+
+## 2026-12-08: preparação da entrega final (D3.1)
+
+- **Decisão:** a entrega final vive na branch `final-prototype`, com a pasta `Deliverables/` (GDD v3 em PDF, executáveis Windows e macOS em zip, vídeo promocional e vídeo de gameplay). Saíram do repositório os ficheiros de trabalho (`CLAUDE.md`, `PLAN.md`, `docs/PROGRESS.md`, `scripts/`, protótipo three.js, ferramentas dos vídeos, restos do template do Unity). Motivo: entregar só o que o GDD refere.
+- **Decisão:** builds de release com `BuildScript` (menu `Echo Chamber/Build`): Windows x64 e macOS Universal, versão 1.0.0, ecrã inteiro em janela, sem o menu de desenvolvimento (F1). A app de macOS leva assinatura ad hoc. Motivo: correr em Macs Intel e Apple Silicon e evitar que o Gatekeeper a dê como danificada.
+- **Decisão:** `BehaviorGraphRepair`. Nos builds, o clone do grafo que o `BehaviorGraphAgent` faz com `ScriptableObject.Instantiate` vinha com a árvore de nós estragada (filhos nulos ou a apontar para a raiz), e os vizinhos ficavam sem IA. O asset original carrega bem e o editor não tem o problema. O `NeighbourBehaviorDriver`, antes do primeiro tick, deteta clones estragados e volta a preenchê-los a partir do asset com `JsonUtility`. Motivo: Unity Behavior 1.0.16 com Unity 6000.6, só em player; a correção não mexe no editor.

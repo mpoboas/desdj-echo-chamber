@@ -2,7 +2,7 @@
 
 # Especificação do protótipo (fonte da verdade para a conversão)
 
-Este documento descreve o que o protótipo three.js (`prototipo/echo-chamber-3d.html`) faz, com os números exatos. A conversão para Unity deve reproduzir estas regras. Quando este ficheiro e o código do protótipo discordarem, vale o código do protótipo, e este ficheiro deve ser corrigido.
+Este documento descreve o que o protótipo three.js fazia, com os números exatos, e foi a base da conversão para Unity. O protótipo já não está nesta versão do repositório (fica no histórico do Git, branch `first-prototype`, em `prototipo/echo-chamber-3d.html`). Os valores usados pelo jogo estão nos ScriptableObjects `TuningConfig` e `FeedTuning`.
 
 Os valores são o ponto de partida e vão ser calibrados. Mantê-los todos em dados editáveis (ScriptableObjects), nunca espalhados pelo código.
 

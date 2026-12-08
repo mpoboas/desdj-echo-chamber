@@ -198,7 +198,7 @@ namespace EchoChamber.Editor
         {
             var graph = AssetDatabase.LoadAllAssetsAtPath(GraphPath).OfType<BehaviorGraph>().FirstOrDefault();
             if (graph == null) Debug.LogWarning("[EchoChamber] No behaviour graph; the simulation moves the neighbours by itself.");
-            else host.AddComponent<NeighbourBehaviorDriver>();
+            else host.AddComponent<NeighbourBehaviorDriver>().sourceGraph = graph;
 
             var people = host.AddComponent<StreetPeople>();
             foreach (var body in bodies)

@@ -21,6 +21,156 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+    - rid: 4130713647990177934
+      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14878425867100443396
+          m_Value1: 10597846713878456800
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: -2
+        m_Child:
+          rid: 4130713647990177935
+        Repeat: 1
+        AllowMultipleRepeatsPerTick: 0
+    - rid: 4130713647990177935
+      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 53193744790505605
+          m_Value1: 9314562155354276932
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177934
+        m_Children:
+        - rid: 4130713647990177937
+        - rid: 4130713647990177938
+        - rid: 4130713647990177939
+        - rid: 4130713647990177940
+        m_RegisteredObservers: []
+    - rid: 4130713647990177936
+      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 1
+          m_Value1: 0
+        Name: Self
+        m_Value: {fileID: 0}
+    - rid: 4130713647990177937
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 11803567368223676675
+          m_Value1: 10684397040452540812
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177935
+        m_Children:
+        - rid: 4130713647990177941
+        - rid: 4130713647990177942
+        m_RegisteredObservers: []
+    - rid: 4130713647990177938
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14060857604786034850
+          m_Value1: 14695708006317943773
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177935
+        m_Children:
+        - rid: 4130713647990177943
+        - rid: 4130713647990177944
+        m_RegisteredObservers: []
+    - rid: 4130713647990177939
+      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        ID:
+          m_Value0: 14498350244397272826
+          m_Value1: 8714520617655037680
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177935
+        m_Children:
+        - rid: 4130713647990177945
+        - rid: 4130713647990177946
+        m_RegisteredObservers: []
+    - rid: 4130713647990177940
+      type: {class: WaitAtPlaceAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 10521819211284901364
+          m_Value1: 11116634274262617677
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177935
+    - rid: 4130713647990177941
+      type: {class: IsWalkingAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 15320925317097342892
+          m_Value1: 13473117737757721607
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177937
+    - rid: 4130713647990177942
+      type: {class: FollowRouteAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 16952062169544662982
+          m_Value1: 6411257147542008082
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177937
+    - rid: 4130713647990177943
+      type: {class: HasNewPostAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 11306214234803030664
+          m_Value1: 12828511187331476406
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177938
+    - rid: 4130713647990177944
+      type: {class: ReactToPostAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 15029907811718026001
+          m_Value1: 15290933502293676933
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177938
+    - rid: 4130713647990177945
+      type: {class: IsWaitOverAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 4571974521569256646
+          m_Value1: 6145053042648683419
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177939
+    - rid: 4130713647990177946
+      type: {class: ChooseNextPlaceAction, ns: EchoChamber, asm: EchoChamber.Game}
+      data:
+        ID:
+          m_Value0: 9687650107666730986
+          m_Value1: 6678952107789810814
+        Graph:
+          rid: 4171383914849632787
+        m_Parent:
+          rid: 4130713647990177939
     - rid: 4171383914849632787
       type: {class: BehaviorGraphModule, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -32,8 +182,8 @@ MonoBehaviour:
           rid: 4171383914849632788
         BlackboardGroupReferences: []
         Root:
-          rid: 4171383914849632841
-        m_VersionTimestamp: 639313935140736580
+          rid: 4130713647990177934
+        m_VersionTimestamp: 639323546803510430
     - rid: 4171383914849632788
       type: {class: BlackboardReference, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -44,157 +194,7 @@ MonoBehaviour:
       type: {class: Blackboard, ns: Unity.Behavior, asm: Unity.Behavior}
       data:
         m_Variables:
-        - rid: 4171383914849632791
-    - rid: 4171383914849632791
-      type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        GUID:
-          m_Value0: 1
-          m_Value1: 0
-        Name: Self
-        m_Value: {fileID: 0}
-    - rid: 4171383914849632841
-      type: {class: Start, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 14878425867100443396
-          m_Value1: 10597846713878456800
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: -2
-        m_Child:
-          rid: 4171383914849632842
-        Repeat: 1
-        AllowMultipleRepeatsPerTick: 0
-    - rid: 4171383914849632842
-      type: {class: SelectorComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 53193744790505605
-          m_Value1: 9314562155354276932
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632841
-        m_Children:
-        - rid: 4171383914849632843
-        - rid: 4171383914849632844
-        - rid: 4171383914849632845
-        - rid: 4171383914849632846
-        m_RegisteredObservers: []
-    - rid: 4171383914849632843
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 11803567368223676675
-          m_Value1: 10684397040452540812
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632842
-        m_Children:
-        - rid: 4171383914849632847
-        - rid: 4171383914849632848
-        m_RegisteredObservers: []
-    - rid: 4171383914849632844
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 14060857604786034850
-          m_Value1: 14695708006317943773
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632842
-        m_Children:
-        - rid: 4171383914849632849
-        - rid: 4171383914849632850
-        m_RegisteredObservers: []
-    - rid: 4171383914849632845
-      type: {class: SequenceComposite, ns: Unity.Behavior, asm: Unity.Behavior}
-      data:
-        ID:
-          m_Value0: 14498350244397272826
-          m_Value1: 8714520617655037680
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632842
-        m_Children:
-        - rid: 4171383914849632851
-        - rid: 4171383914849632852
-        m_RegisteredObservers: []
-    - rid: 4171383914849632846
-      type: {class: WaitAtPlaceAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 10521819211284901364
-          m_Value1: 11116634274262617677
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632842
-    - rid: 4171383914849632847
-      type: {class: IsWalkingAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 15320925317097342892
-          m_Value1: 13473117737757721607
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632843
-    - rid: 4171383914849632848
-      type: {class: FollowRouteAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 16952062169544662982
-          m_Value1: 6411257147542008082
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632843
-    - rid: 4171383914849632849
-      type: {class: HasNewPostAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 11306214234803030664
-          m_Value1: 12828511187331476406
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632844
-    - rid: 4171383914849632850
-      type: {class: ReactToPostAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 15029907811718026001
-          m_Value1: 15290933502293676933
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632844
-    - rid: 4171383914849632851
-      type: {class: IsWaitOverAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 4571974521569256646
-          m_Value1: 6145053042648683419
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632845
-    - rid: 4171383914849632852
-      type: {class: ChooseNextPlaceAction, ns: EchoChamber, asm: EchoChamber.Game}
-      data:
-        ID:
-          m_Value0: 9687650107666730986
-          m_Value1: 6678952107789810814
-        Graph:
-          rid: 4171383914849632787
-        m_Parent:
-          rid: 4171383914849632845
+        - rid: 4130713647990177936
 --- !u!114 &-4430525043885045098
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -252,8 +252,8 @@ MonoBehaviour:
   m_Name: NeighbourBehavior Blackboard
   m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
   AssetID:
-    m_Value0: 0
-    m_Value1: 0
+    m_Value0: 3401394491213671385
+    m_Value1: 10928488584856752347
   m_Variables:
   - rid: 4171383914849632793
   m_VersionTimestamp: 639313935138966870
@@ -300,7 +300,7 @@ MonoBehaviour:
   - rid: 4171383914849632816
   - rid: 4171383914849632817
   - rid: 4171383914849632818
-  m_VersionTimestamp: 639313935140736580
+  m_VersionTimestamp: 639323546803510430
   m_SerializedVersion: 3
   m_DebugInfo: {fileID: -4430525043885045098}
   m_RuntimeGraph: {fileID: -5450266746926139762}

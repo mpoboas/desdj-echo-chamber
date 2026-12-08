@@ -17,4 +17,4 @@ Unity port: all other sound effects and ambience are synthesised in code (`Proce
 
 Fonts (SIL Open Font License 1.1, from Google Fonts, same as the prototype): Familjen Grotesk (Familjen STHLM AB), JetBrains Mono (JetBrains), Newsreader (Production Type) and Rubik Mono One (Hubert and Fischer). Files in `Assets/_Project/UI/Fonts`. TextMesh Pro Essential Resources (Unity) include Liberation Sans (OFL).
 
-Videos (promo and demo): footage captured from the game with `TrailerCapture`; music and sound synthesised by the group (`docs/videos/promo_music.py`); captions use the game fonts above.
+Videos (promo and demo): footage captured from the game with `TrailerCapture`; music and sound synthesised by the group; captions use the game fonts above.

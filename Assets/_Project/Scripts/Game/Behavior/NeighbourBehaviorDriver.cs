@@ -15,7 +15,11 @@ namespace EchoChamber
     [DefaultExecutionOrder(-40)]
     public class NeighbourBehaviorDriver : MonoBehaviour
     {
+        [Tooltip("Graph asset the neighbours run; used to repair broken graph instances in builds (see BehaviorGraphRepair).")]
+        public BehaviorGraph sourceGraph;
+
         private readonly List<BehaviorGraphAgent> agents = new List<BehaviorGraphAgent>();
+        private bool checkedGraphs;
 
         public int AgentCount => agents.Count;
 
@@ -48,6 +52,26 @@ namespace EchoChamber
                 agent.enabled = false; // no automatic Update: ticked in order below
                 agents.Add(agent);
             }
+            checkedGraphs = false;
+        }
+
+        /// <summary>Runs once before the first tick, when every agent has cloned its graph (their Awake has run).</summary>
+        private void RepairGraphs()
+        {
+            checkedGraphs = true;
+            int repaired = 0;
+            foreach (var agent in agents)
+                if (BehaviorGraphRepair.RepairIfBroken(agent, Source())) repaired++;
+            if (repaired > 0) Debug.Log($"[NeighbourBehaviorDriver] Repaired {repaired} graph instances from the source asset.");
+        }
+
+        /// <summary>The graph asset the agents were given: the serialized one, or the loaded graph that is not broken.</summary>
+        private BehaviorGraph Source()
+        {
+            if (sourceGraph != null) return sourceGraph;
+            foreach (var g in Resources.FindObjectsOfTypeAll<BehaviorGraph>())
+                if (!g.name.EndsWith("(Clone)") && !BehaviorGraphRepair.IsBroken(g)) return sourceGraph = g;
+            return null;
         }
 
         private void Claim()
@@ -58,6 +82,7 @@ namespace EchoChamber
 
         private void Update()
         {
+            if (!checkedGraphs) RepairGraphs();
             for (int i = 0; i < agents.Count; i++)
                 if (agents[i] != null) agents[i].Update();
         }

@@ -229,3 +229,14 @@ __pycache__/
 # Screenshots saved by the MCP game_view tool (relative to Assets/)
 /[Aa]ssets/Temp/
 /[Aa]ssets/Temp.meta
+
+# IDE and tool files
+.vscode/
+*.slnx
+.codegraph/
+.mcp.json
+
+# Created by the performance testing package during builds
+/Assets/Resources/PerformanceTestRun*
+/Assets/Resources.meta
+/Assets/Resources/
